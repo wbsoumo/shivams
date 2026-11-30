@@ -8,24 +8,22 @@
 @endsection
 
 @section('content')
-    <div class="card shadow-sm mb-3">
-        <div class="card-body py-2">
-            <form method="GET" action="{{ route('admin.imports.pending') }}" class="row align-items-center">
-                <div class="col-md-4 mb-2 mb-md-0">
-                    <select name="batch_id" class="form-control form-control-sm">
+    <div class="card mb-3">
+        <div class="card-body py-3">
+            <form method="GET" action="{{ route('admin.imports.pending') }}" class="shv-filter-bar">
+                <div class="shv-filter-select" style="flex: 1 1 260px;">
+                    <select name="batch_id" class="form-control">
                         <option value="">All Pending Batches</option>
                         @foreach($pendingBatches as $b)
                             <option value="{{ $b->id }}" {{ request('batch_id') == $b->id ? 'selected' : '' }}>{{ $b->batch_code }} ({{ $b->filename }})</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-4 mb-2 mb-md-0">
-                    <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Filter by SKU...">
+                <div class="shv-filter-grow">
+                    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Filter by SKU...">
                 </div>
-                <div class="col-md-4">
-                    <button type="submit" class="btn btn-sm btn-dark">Filter</button>
-                    <a href="{{ route('admin.imports.pending') }}" class="btn btn-sm btn-light border">Reset</a>
-                </div>
+                <button type="submit" class="btn btn-sm btn-dark">Filter</button>
+                <a href="{{ route('admin.imports.pending') }}" class="btn btn-sm btn-light border">Reset</a>
             </form>
         </div>
     </div>

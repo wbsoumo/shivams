@@ -50,23 +50,21 @@
 
     <!-- Filter & Gallery Grid -->
     <div class="card shadow-sm">
-        <div class="card-header bg-white">
-            <form method="GET" action="{{ route('admin.media.index') }}" class="row align-items-center">
-                <div class="col-md-5 mb-2 mb-md-0">
-                    <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Search image title or filename...">
+        <div class="card-header">
+            <form method="GET" action="{{ route('admin.media.index') }}" class="shv-filter-bar">
+                <div class="shv-filter-grow">
+                    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search image title or filename...">
                 </div>
-                <div class="col-md-4 mb-2 mb-md-0">
-                    <select name="folder" class="form-control form-control-sm">
+                <div class="shv-filter-select">
+                    <select name="folder" class="form-control">
                         <option value="all">All Folders</option>
                         @foreach($folders as $folder)
                             <option value="{{ $folder }}" {{ request('folder') === $folder ? 'selected' : '' }}>{{ ucfirst($folder) }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <button type="submit" class="btn btn-sm btn-dark">Filter</button>
-                    <a href="{{ route('admin.media.index') }}" class="btn btn-sm btn-light border">Reset</a>
-                </div>
+                <button type="submit" class="btn btn-sm btn-dark">Apply Filter</button>
+                <a href="{{ route('admin.media.index') }}" class="btn btn-sm btn-light border">Reset</a>
             </form>
         </div>
 

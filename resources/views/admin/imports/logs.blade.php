@@ -5,23 +5,21 @@
 
 @section('content')
     <div class="card card-shivam shadow-sm">
-        <div class="card-header bg-white">
-            <form method="GET" action="{{ route('admin.imports.logs') }}" class="row align-items-center">
-                <div class="col-md-4 mb-2 mb-md-0">
-                    <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Filter by SKU...">
+        <div class="card-header">
+            <form method="GET" action="{{ route('admin.imports.logs') }}" class="shv-filter-bar">
+                <div class="shv-filter-grow">
+                    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Filter by SKU...">
                 </div>
-                <div class="col-md-4 mb-2 mb-md-0">
-                    <select name="action" class="form-control form-control-sm">
+                <div class="shv-filter-select">
+                    <select name="action" class="form-control">
                         <option value="">All Actions</option>
                         @foreach(['created', 'updated', 'price_updated', 'rolled_back', 'deleted'] as $act)
                             <option value="{{ $act }}" {{ request('action') === $act ? 'selected' : '' }}>{{ strtoupper(str_replace('_', ' ', $act)) }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-4">
-                    <button type="submit" class="btn btn-sm btn-dark">Filter</button>
-                    <a href="{{ route('admin.imports.logs') }}" class="btn btn-sm btn-light border">Reset</a>
-                </div>
+                <button type="submit" class="btn btn-sm btn-dark">Filter</button>
+                <a href="{{ route('admin.imports.logs') }}" class="btn btn-sm btn-light border">Reset</a>
             </form>
         </div>
 

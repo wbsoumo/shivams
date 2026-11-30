@@ -1,114 +1,162 @@
 @extends('layouts.admin')
 
 @section('title', 'Website Settings & Social Links')
-@section('page_title', 'Website Settings, Price Access & Social Links')
+@section('page_title', 'Website Settings')
+@section('page_subtitle', 'Manage brand logo, wholesale price visibility rules, WhatsApp & Instagram links, and footer contact info')
 
 @section('content')
-    <div class="card card-shivam shadow-sm">
-        <div class="card-body">
-            <form action="{{ route('admin.cms.settings.update') }}" method="POST" enctype="multipart/form-data" class="row">
-                @csrf
-
-                <div class="col-12 mb-2"><h5 class="font-weight-bold text-danger border-bottom pb-2">Branding &amp; Header</h5></div>
-                <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Website Name *</label>
-                    <input type="text" name="site_name" class="form-control" required value="{{ old('site_name', $settings['site_name'] ?? "Shivam's") }}">
-                </div>
-                <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Tagline</label>
-                    <input type="text" name="site_tagline" class="form-control" value="{{ old('site_tagline', $settings['site_tagline'] ?? '') }}">
-                </div>
-                <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Website Logo</label>
-                    <input type="hidden" id="settingsSelectedLogo" name="selected_logo" value="{{ old('selected_logo', $settings['site_logo'] ?? '') }}">
-                    <div class="mb-2">
-                        <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" data-media-picker="1" data-mode="single" data-folder="settings" data-target-input="#settingsSelectedLogo" data-target-preview="#settingsLogoPreview">
-                            <i class="fas fa-images mr-1"></i> Choose or Upload Logo
-                        </button>
+    <form action="{{ route('admin.cms.settings.update') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="row">
+            <!-- Left Main Column (8 cols) -->
+            <div class="col-lg-8">
+                <!-- Branding Card -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fas fa-tag text-danger"></i> Brand Identity</h3></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label>Website Name *</label>
+                                <input type="text" name="site_name" class="form-control" required value="{{ old('site_name', $settings['site_name'] ?? "Shivam's") }}">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label>Brand Tagline</label>
+                                <input type="text" name="site_tagline" class="form-control" value="{{ old('site_tagline', $settings['site_tagline'] ?? '') }}">
+                            </div>
+                            <div class="col-12 form-group mb-0">
+                                <label>Footer About Summary</label>
+                                <textarea name="footer_about" rows="2" class="form-control">{{ old('footer_about', $settings['footer_about'] ?? '') }}</textarea>
+                            </div>
+                        </div>
                     </div>
-                    <input type="file" name="site_logo" class="form-control-file" accept="image/*">
-                    <div class="mt-2 d-flex align-items-center" style="gap: 10px;">
-                        <img id="settingsLogoPreview" src="{{ !empty($settings['site_logo']) ? asset(ltrim($settings['site_logo'], '/')) : '' }}" alt="Logo" class="{{ !empty($settings['site_logo']) ? '' : 'd-none' }}" style="height: 38px; border: 1px solid #E5E7EB; border-radius: 6px; padding: 2px; background: #fff;">
+                </div>
+
+                <!-- Price Visibility Card -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fas fa-lock" style="color: #5B21B6;"></i> Price Visibility &amp; Ordering Rules</h3></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-9 form-group">
+                                <label>Global Price Visibility Mode *</label>
+                                @php $mode = old('price_visibility_mode', $settings['price_visibility_mode'] ?? 'approved_only'); @endphp
+                                <select name="price_visibility_mode" class="form-control">
+                                    <option value="approved_only" {{ $mode === 'approved_only' ? 'selected' : '' }}>Only Approved Customers (Hidden from guests &amp; unapproved accounts)</option>
+                                    <option value="logged_in_only" {{ $mode === 'logged_in_only' ? 'selected' : '' }}>Any Logged-In Customer</option>
+                                    <option value="hidden_all" {{ $mode === 'hidden_all' ? 'selected' : '' }}>Hide Prices From All Customers (Allow Orders Without Prices)</option>
+                                    <option value="public" {{ $mode === 'public' ? 'selected' : '' }}>Publicly Visible to All Visitors</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Currency *</label>
+                                <input type="text" name="currency_symbol" class="form-control" required value="{{ old('currency_symbol', $settings['currency_symbol'] ?? '₹') }}">
+                            </div>
+                            <div class="col-12">
+                                <div class="custom-control custom-switch">
+                                    <input class="custom-control-input" type="checkbox" id="allow_orders" name="allow_orders_without_price_access" value="1" {{ ($settings['allow_orders_without_price_access'] ?? '1') === '1' ? 'checked' : '' }}>
+                                    <label class="custom-control-label font-weight-bold" for="allow_orders">
+                                        Allow registered customers to place orders even when prices are hidden
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information Card -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fas fa-map-marker-alt text-danger"></i> Contact &amp; Footer Information</h3></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                <label>Contact Phone</label>
+                                <input type="text" name="contact_phone" class="form-control tabular-nums" value="{{ old('contact_phone', $settings['contact_phone'] ?? '') }}">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Contact Email</label>
+                                <input type="email" name="contact_email" class="form-control" value="{{ old('contact_email', $settings['contact_email'] ?? '') }}">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Business Hours</label>
+                                <input type="text" name="business_hours" class="form-control" value="{{ old('business_hours', $settings['business_hours'] ?? '') }}">
+                            </div>
+                            <div class="col-md-6 form-group mb-md-0">
+                                <label>Shop / Warehouse Address</label>
+                                <input type="text" name="contact_address" class="form-control" value="{{ old('contact_address', $settings['contact_address'] ?? '') }}">
+                            </div>
+                            <div class="col-md-6 form-group mb-0">
+                                <label>GST / Business Info Line</label>
+                                <input type="text" name="gst_info" class="form-control" value="{{ old('gst_info', $settings['gst_info'] ?? '') }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar Column (4 cols) -->
+            <div class="col-lg-4">
+                <!-- Logo Card -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fas fa-image text-danger"></i> Official Brand Logo</h3></div>
+                    <div class="card-body">
+                        <input type="hidden" id="settingsSelectedLogo" name="selected_logo" value="{{ old('selected_logo', $settings['site_logo'] ?? '') }}">
+
+                        <div class="text-center p-3 mb-3 rounded bg-light border">
+                            <img id="settingsLogoPreview" src="{{ !empty($settings['site_logo']) ? asset(ltrim($settings['site_logo'], '/')) : '' }}" alt="Logo" class="{{ !empty($settings['site_logo']) ? '' : 'd-none' }}" style="max-height: 60px; max-width: 100%; object-fit: contain;">
+                            @if(empty($settings['site_logo']))
+                                <span class="text-muted small">No custom logo uploaded</span>
+                            @endif
+                        </div>
+
+                        <button type="button" class="btn btn-sm btn-shivam btn-block mb-2" data-media-picker="1" data-mode="single" data-folder="settings" data-target-input="#settingsSelectedLogo" data-target-preview="#settingsLogoPreview">
+                            <i class="fas fa-images"></i> Choose or Upload Logo
+                        </button>
+
+                        <div class="shv-upload-box">
+                            <label class="small font-weight-bold mb-1">Or direct upload:</label>
+                            <input type="file" name="site_logo" class="form-control-file" accept="image/*">
+                        </div>
+
                         @if(!empty($settings['site_logo']))
-                            <label class="small mb-0 text-danger"><input type="checkbox" name="remove_logo" value="1"> Reset to wordmark</label>
+                            <div class="custom-control custom-checkbox mt-2">
+                                <input type="checkbox" class="custom-control-input" id="remove_logo" name="remove_logo" value="1">
+                                <label class="custom-control-label small text-danger" for="remove_logo">Reset to text wordmark</label>
+                            </div>
                         @endif
                     </div>
                 </div>
 
-                <div class="col-12 mt-3 mb-2"><h5 class="font-weight-bold text-danger border-bottom pb-2">Price Visibility &amp; Ordering Rules</h5></div>
-                <div class="col-md-5 form-group">
-                    <label class="small font-weight-bold">Global Price Visibility Mode *</label>
-                    <select name="price_visibility_mode" class="form-control">
-                        @php $mode = old('price_visibility_mode', $settings['price_visibility_mode'] ?? 'approved_only'); @endphp
-                        <option value="approved_only" {{ $mode === 'approved_only' ? 'selected' : '' }}>Only Approved Customers (Default — Hidden from guests &amp; unapproved users)</option>
-                        <option value="logged_in_only" {{ $mode === 'logged_in_only' ? 'selected' : '' }}>Any Logged-In Customer</option>
-                        <option value="hidden_all" {{ $mode === 'hidden_all' ? 'selected' : '' }}>Hide Prices From All Customers (Allow Orders Without Prices)</option>
-                        <option value="public" {{ $mode === 'public' ? 'selected' : '' }}>Publicly Visible to All Visitors</option>
-                    </select>
-                </div>
-                <div class="col-md-2 form-group">
-                    <label class="small font-weight-bold">Currency Symbol</label>
-                    <input type="text" name="currency_symbol" class="form-control" required value="{{ old('currency_symbol', $settings['currency_symbol'] ?? '₹') }}">
-                </div>
-                <div class="col-md-5 form-group d-flex align-items-end">
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="allow_orders" name="allow_orders_without_price_access" value="1" {{ ($settings['allow_orders_without_price_access'] ?? '1') === '1' ? 'checked' : '' }}>
-                        <label class="form-check-label font-weight-bold small" for="allow_orders">
-                            Allow registered customers to place orders even when prices are hidden
-                        </label>
+                <!-- Social Links Card -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fab fa-whatsapp text-success"></i> WhatsApp &amp; Instagram</h3></div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>Official WhatsApp Number</label>
+                            <input type="text" name="whatsapp_number" class="form-control tabular-nums" value="{{ old('whatsapp_number', $settings['whatsapp_number'] ?? '') }}" placeholder="919876543210">
+                        </div>
+                        <div class="form-group">
+                            <label>Instagram Profile URL</label>
+                            <input type="url" name="instagram_url" class="form-control" value="{{ old('instagram_url', $settings['instagram_url'] ?? '') }}">
+                        </div>
+                        <div class="form-group">
+                            <label>Default WhatsApp Message</label>
+                            <textarea name="whatsapp_prefill" rows="2" class="form-control">{{ old('whatsapp_prefill', $settings['whatsapp_prefill'] ?? '') }}</textarea>
+                        </div>
+                        <div class="custom-control custom-switch">
+                            <input class="custom-control-input" type="checkbox" id="float_social" name="show_floating_social" value="1" {{ ($settings['show_floating_social'] ?? '1') === '1' ? 'checked' : '' }}>
+                            <label class="custom-control-label font-weight-bold" for="float_social">Show Floating Social Icons</label>
+                        </div>
                     </div>
                 </div>
 
-                <div class="col-12 mt-3 mb-2"><h5 class="font-weight-bold text-danger border-bottom pb-2">WhatsApp &amp; Instagram Links</h5></div>
-                <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Official WhatsApp Number (with country code)</label>
-                    <input type="text" name="whatsapp_number" class="form-control" value="{{ old('whatsapp_number', $settings['whatsapp_number'] ?? '') }}" placeholder="919876543210">
-                </div>
-                <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Instagram Profile URL</label>
-                    <input type="url" name="instagram_url" class="form-control" value="{{ old('instagram_url', $settings['instagram_url'] ?? '') }}">
-                </div>
-                <div class="col-md-4 form-group d-flex align-items-end">
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="float_social" name="show_floating_social" value="1" {{ ($settings['show_floating_social'] ?? '1') === '1' ? 'checked' : '' }}>
-                        <label class="form-check-label font-weight-bold small" for="float_social">Show Floating WhatsApp &amp; Instagram Icons</label>
+                <!-- Save Button Card -->
+                <div class="card">
+                    <div class="card-body">
+                        <button type="submit" class="btn btn-shivam btn-block py-2 font-weight-bold" style="height: 42px;">
+                            <i class="fas fa-save mr-1"></i> Save All Settings
+                        </button>
                     </div>
                 </div>
-                <div class="col-12 form-group">
-                    <label class="small font-weight-bold">Default WhatsApp Message Text</label>
-                    <input type="text" name="whatsapp_prefill" class="form-control" value="{{ old('whatsapp_prefill', $settings['whatsapp_prefill'] ?? '') }}">
-                </div>
-
-                <div class="col-12 mt-3 mb-2"><h5 class="font-weight-bold text-danger border-bottom pb-2">Contact &amp; Footer Information</h5></div>
-                <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Contact Phone</label>
-                    <input type="text" name="contact_phone" class="form-control" value="{{ old('contact_phone', $settings['contact_phone'] ?? '') }}">
-                </div>
-                <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Contact Email</label>
-                    <input type="email" name="contact_email" class="form-control" value="{{ old('contact_email', $settings['contact_email'] ?? '') }}">
-                </div>
-                <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Business Hours</label>
-                    <input type="text" name="business_hours" class="form-control" value="{{ old('business_hours', $settings['business_hours'] ?? '') }}">
-                </div>
-                <div class="col-md-6 form-group">
-                    <label class="small font-weight-bold">Shop / Warehouse Address</label>
-                    <input type="text" name="contact_address" class="form-control" value="{{ old('contact_address', $settings['contact_address'] ?? '') }}">
-                </div>
-                <div class="col-md-6 form-group">
-                    <label class="small font-weight-bold">GST / Business Info Line</label>
-                    <input type="text" name="gst_info" class="form-control" value="{{ old('gst_info', $settings['gst_info'] ?? '') }}">
-                </div>
-                <div class="col-12 form-group">
-                    <label class="small font-weight-bold">Footer About Text</label>
-                    <textarea name="footer_about" rows="2" class="form-control">{{ old('footer_about', $settings['footer_about'] ?? '') }}</textarea>
-                </div>
-
-                <div class="col-12 border-top pt-3">
-                    <button type="submit" class="btn btn-shivam px-4"><i class="fas fa-save mr-1"></i> Save All Settings</button>
-                </div>
-            </form>
+            </div>
         </div>
-    </div>
+    </form>
 @endsection
