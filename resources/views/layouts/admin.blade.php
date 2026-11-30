@@ -98,10 +98,14 @@
 
     <!-- Main Sidebar -->
     <aside class="main-sidebar sidebar-light-danger elevation-2">
-        <a href="{{ route('admin.dashboard') }}" class="brand-link text-center">
-            <span class="brand-text font-weight-bold" style="font-style: italic; font-size: 22px; color: #D91E2A;">
-                {{ $siteSettings['site_name'] ?? "Shivam's" }} <small class="text-muted" style="font-style: normal; font-size: 11px;">ADMIN</small>
-            </span>
+        <a href="{{ route('admin.dashboard') }}" class="brand-link text-center py-2">
+            @if(!empty($siteSettings['site_logo']))
+                <img src="{{ asset(ltrim($siteSettings['site_logo'], '/')) }}" alt="{{ $siteSettings['site_name'] ?? "Shivam's" }}" style="max-height: 32px; width: auto; vertical-align: middle;">
+            @else
+                <span class="brand-text font-weight-bold" style="font-style: italic; font-size: 22px; color: #D91E2A;">
+                    {{ $siteSettings['site_name'] ?? "Shivam's" }} <small class="text-muted" style="font-style: normal; font-size: 11px;">ADMIN</small>
+                </span>
+            @endif
         </a>
 
         <div class="sidebar">

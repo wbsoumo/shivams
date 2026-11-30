@@ -206,7 +206,13 @@
     <div class="shv-container">
         <div class="shv-footer-grid">
             <div>
-                <div class="shv-brand text-white mb-2" style="font-size: 28px;">{{ $siteName }}<sup>&reg;</sup></div>
+                @if(!empty($siteLogo))
+                    <div class="d-inline-block bg-white rounded px-3 py-2 mb-3">
+                        <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" style="max-height: 36px; width: auto;">
+                    </div>
+                @else
+                    <div class="shv-brand text-white mb-2" style="font-size: 28px;">{{ $siteName }}<sup>&reg;</sup></div>
+                @endif
                 <p class="small mb-3" style="color: #9CA3AF;">{{ $siteSettings['footer_about'] ?? '' }}</p>
                 <div class="d-flex align-items-center" style="gap: 12px;">
                     @if(!empty($whatsappNumber))
