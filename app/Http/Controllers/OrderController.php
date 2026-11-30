@@ -93,8 +93,10 @@ class OrderController extends Controller
             $subtotal = 0.0;
 
             foreach ($items as $cartItem) {
-                $totalQuantity += $cartItem->quantity;
-                $subtotal += ((float) $cartItem->product->price) * $cartItem->quantity;
+                $moq = max(1, (int) $cartItem->product->min_order_qty);
+                $qty = max($moq, (int) $cartItem->quantity);
+                $totalQuantity += $qty;
+                $subtotal += ((float) $cartItem->product->price) * $qty;
             }
 
             $orderNumber = 'SHV-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
@@ -124,6 +126,7 @@ class OrderController extends Controller
 
             foreach ($items as $cartItem) {
                 $product = $cartItem->product;
+                $qty = max(max(1, (int) $product->min_order_qty), (int) $cartItem->quantity);
                 $unitPrice = $priceAuthorized ? (float) $product->price : 0.0;
                 OrderItem::query()->create([
                     'order_id' => $order->id,
@@ -131,9 +134,9 @@ class OrderController extends Controller
                     'product_name' => $product->name,
                     'sku' => $product->sku,
                     'unit' => $product->unit,
-                    'quantity' => $cartItem->quantity,
+                    'quantity' => $qty,
                     'unit_price' => $unitPrice,
-                    'line_total' => $unitPrice * $cartItem->quantity,
+                    'line_total' => $unitPrice * $qty,
                 ]);
             }
 

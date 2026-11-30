@@ -4,15 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\SiteSetting;
+use App\Models\User;
 use App\Services\CartService;
+use App\Services\PricingVisibilityService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function __construct(public CartService $cartService) {}
+    public function __construct(
+        public CartService $cartService,
+        public PricingVisibilityService $pricingService
+    ) {}
 
     /**
      * Display the active cart / order list.
@@ -23,6 +30,13 @@ class CartController extends Controller
         $items = $cart
             ? $cart->items()->with('product.category')->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
             : collect();
+
+        foreach ($items as $item) {
+            $moq = max(1, (int) ($item->product?->min_order_qty ?? 1));
+            if ($item->quantity < $moq) {
+                $item->update(['quantity' => $moq]);
+            }
+        }
 
         return view('storefront.cart.index', [
             'cart' => $cart,
@@ -41,7 +55,8 @@ class CartController extends Controller
         ]);
 
         $product = Product::query()->active()->findOrFail($validated['product_id']);
-        $quantity = (int) ($validated['quantity'] ?? $product->min_order_qty);
+        $moq = max(1, (int) $product->min_order_qty);
+        $quantity = isset($validated['quantity']) ? max($moq, (int) $validated['quantity']) : $moq;
 
         $this->cartService->addProduct($product, $quantity);
         $count = $this->cartService->getItemCount();
@@ -57,18 +72,55 @@ class CartController extends Controller
     }
 
     /**
-     * Update quantity of a cart item.
+     * Update quantity of a cart item, enforcing the product's minimum order quantity (MOQ).
      */
-    public function update(Request $request, CartItem $cartItem): RedirectResponse
+    public function update(Request $request, CartItem $cartItem): RedirectResponse|JsonResponse
     {
         $cart = $this->cartService->getCart(false);
         abort_unless($cart && $cartItem->cart_id === $cart->id, 403);
 
+        $cartItem->loadMissing('product');
+        $product = $cartItem->product;
+        $moq = max(1, (int) ($product?->min_order_qty ?? 1));
+        $unit = $product?->unit ?? 'Piece';
+
         $validated = $request->validate([
-            'quantity' => ['required', 'integer', 'min:1', 'max:10000'],
+            'quantity' => ['required', 'integer', 'min:'.$moq, 'max:10000'],
+        ], [
+            'quantity.min' => 'Minimum order quantity (MOQ) for '.($product?->name ?? 'this product').' is '.$moq.' '.$unit.'.',
         ]);
 
-        $cartItem->update(['quantity' => $validated['quantity']]);
+        $cartItem->update(['quantity' => (int) $validated['quantity']]);
+
+        if ($request->expectsJson()) {
+            $activeItems = $cart->items()
+                ->with('product')
+                ->whereHas('product', fn ($q) => $q->where('is_active', true))
+                ->get();
+
+            $user = Auth::user();
+            $canViewPrices = $this->pricingService->canViewPrices($user instanceof User ? $user : null);
+            $currency = SiteSetting::getValue('currency_symbol', '₹') ?? '₹';
+
+            $subtotal = 0.0;
+            $totalQty = 0;
+            foreach ($activeItems as $item) {
+                $totalQty += $item->quantity;
+                $subtotal += ((float) $item->product->price) * $item->quantity;
+            }
+
+            $lineTotal = ((float) ($product?->price ?? 0)) * $cartItem->quantity;
+
+            return response()->json([
+                'message' => 'Order quantity updated.',
+                'quantity' => $cartItem->quantity,
+                'moq' => $moq,
+                'line_total_formatted' => $canViewPrices ? $currency.number_format($lineTotal, 2) : null,
+                'subtotal_formatted' => $canViewPrices ? $currency.number_format($subtotal, 2) : null,
+                'total_quantity' => $totalQty,
+                'cart_count' => $totalQty,
+            ]);
+        }
 
         return back()->with('success', 'Order quantity updated.');
     }

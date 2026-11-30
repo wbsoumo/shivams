@@ -107,11 +107,15 @@
                     <form action="{{ route('cart.add') }}" method="POST" class="d-flex flex-wrap align-items-center mb-4" style="gap: 12px;">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <div class="input-group" style="width: 150px;">
+                        @php $pMoq = max(1, (int) $product->min_order_qty); @endphp
+                        <div class="input-group" style="width: 170px;">
                             <div class="input-group-prepend">
-                                <span class="input-group-text">Qty</span>
+                                <button type="button" class="btn btn-outline-secondary" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>-</button>
                             </div>
-                            <input type="number" name="quantity" class="form-control font-weight-bold" min="1" max="10000" value="{{ $product->min_order_qty }}">
+                            <input type="number" id="prodQtyInput" name="quantity" class="form-control text-center font-weight-bold" min="{{ $pMoq }}" max="10000" value="{{ $pMoq }}" data-moq="{{ $pMoq }}">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-secondary" id="prodQtyInc">+</button>
+                            </div>
                         </div>
                         <button type="submit" class="shv-btn-red">
                             <i class="fas fa-cart-plus"></i> Add to Order Cart
@@ -168,5 +172,23 @@ document.querySelectorAll('.shv-gallery-thumb').forEach(function (btn) {
         btn.classList.add('border-danger');
     });
 });
+
+(function () {
+    const qtyInput = document.getElementById('prodQtyInput');
+    const dec = document.getElementById('prodQtyDec');
+    const inc = document.getElementById('prodQtyInc');
+    if (!qtyInput || !dec || !inc) return;
+    const moq = Math.max(1, parseInt(qtyInput.dataset.moq || '1', 10));
+
+    function sync(val) {
+        const clamped = Math.max(moq, Math.min(10000, parseInt(val || moq, 10)));
+        qtyInput.value = clamped;
+        dec.disabled = clamped <= moq;
+    }
+
+    inc.addEventListener('click', () => sync(parseInt(qtyInput.value || moq, 10) + 1));
+    dec.addEventListener('click', () => sync(parseInt(qtyInput.value || moq, 10) - 1));
+    qtyInput.addEventListener('change', () => sync(qtyInput.value));
+})();
 </script>
 @endpush

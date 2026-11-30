@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\HomepageSection;
 use App\Models\ImportBatch;
@@ -329,5 +330,43 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('prod-sh-nb30.jpg');
 
         File::delete(public_path($uploadedPath));
+    }
+
+    public function test_cart_quantity_can_increase_and_decrease_down_to_moq_but_not_below_moq(): void
+    {
+        $product = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
+        $this->assertSame(10, $product->min_order_qty);
+
+        $customer = User::factory()->priceApproved()->create();
+
+        $this->actingAs($customer)
+            ->post(route('cart.add'), [
+                'product_id' => $product->id,
+                'quantity' => 5, // below MOQ of 10 -> clamped to 10
+            ])
+            ->assertRedirect();
+
+        $cartItem = CartItem::query()->whereHas('cart', fn ($q) => $q->where('user_id', $customer->id))->firstOrFail();
+        $this->assertSame(10, $cartItem->quantity);
+
+        // Decreasing below MOQ (e.g. 5) must fail validation
+        $this->actingAs($customer)
+            ->patch(route('cart.update', $cartItem), ['quantity' => 5])
+            ->assertSessionHasErrors('quantity');
+        $this->assertSame(10, $cartItem->fresh()->quantity);
+
+        // Increasing above MOQ (e.g. 15) succeeds via JSON
+        $this->actingAs($customer)
+            ->patchJson(route('cart.update', $cartItem), ['quantity' => 15])
+            ->assertStatus(200)
+            ->assertJson(['quantity' => 15, 'moq' => 10, 'total_quantity' => 15]);
+        $this->assertSame(15, $cartItem->fresh()->quantity);
+
+        // Decreasing down to exact MOQ (10) succeeds
+        $this->actingAs($customer)
+            ->patchJson(route('cart.update', $cartItem), ['quantity' => 10])
+            ->assertStatus(200)
+            ->assertJson(['quantity' => 10, 'total_quantity' => 10]);
+        $this->assertSame(10, $cartItem->fresh()->quantity);
     }
 }
