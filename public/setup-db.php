@@ -6,8 +6,9 @@ declare(strict_types=1);
  * One-Click Database Importer & .env Setup for Shivam's Mobile Accessories.
  * Works standalone (no Composer vendor/ or existing DB tables required).
  */
-
-$rootDir = dirname(__DIR__);
+$rootDir = is_dir(dirname(__DIR__).'/deploys/current')
+    ? dirname(__DIR__).'/deploys/current'
+    : dirname(__DIR__);
 $envPath = $rootDir.'/.env';
 $envExamplePath = $rootDir.'/.env.example';
 $sqlPath = $rootDir.'/database/shivams_db.sql';
@@ -192,17 +193,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="brand">Shivam's</div>
         <div style="font-size:14px;color:#6B7280;margin-bottom:14px;">One-Click Database Import &amp; Environment Setup</div>
 
-        <?php if (! $vendorExists): ?>
+        <?php if (! $vendorExists) { ?>
             <div class="alert alert-warn">
                 <strong>Note:</strong> <code>vendor/</code> is not present yet. If your host's Git auto-deploy does not run <code>composer install</code>, run <code>composer install --no-dev</code> in hosting Terminal after importing the DB.
             </div>
-        <?php endif; ?>
+        <?php } ?>
 
-        <?php if ($error): ?>
+        <?php if ($error) { ?>
             <div class="alert alert-err"><strong>Import Failed:</strong> <?= htmlspecialchars($error) ?></div>
-        <?php endif; ?>
+        <?php } ?>
 
-        <?php if ($success): ?>
+        <?php if ($success) { ?>
             <div class="alert alert-ok"><strong>Success!</strong> <?= htmlspecialchars($success) ?></div>
             <div style="margin-top:18px;display:flex;gap:10px;">
                 <a href="/" class="btn" style="margin-top:0;">Open Storefront</a>
@@ -211,7 +212,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p style="font-size:12px;color:#6B7280;margin-top:14px;">
                 Default Admin: <code>admin@shivams.in</code> / <code>Admin@1234</code> (change password immediately).
             </p>
-        <?php else: ?>
+        <?php } else { ?>
             <form method="POST">
                 <label>Website URL</label>
                 <input type="url" name="app_url" required value="<?= htmlspecialchars($defaults['app_url']) ?>">
@@ -233,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <button type="submit" class="btn">Import Database &amp; Configure in One Click</button>
             </form>
-        <?php endif; ?>
+        <?php } ?>
     </div>
 </body>
 </html>
