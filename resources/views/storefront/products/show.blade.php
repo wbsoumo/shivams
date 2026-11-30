@@ -1,0 +1,140 @@
+@extends('layouts.storefront')
+
+@section('title', $product->name.' — '.($siteSettings['site_name'] ?? "Shivam's"))
+
+@section('content')
+<div class="shv-container my-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb bg-transparent px-0 small">
+            <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('products.index') }}">Products</a></li>
+            @if($product->category)
+                <li class="breadcrumb-item"><a href="{{ route('categories.show', $product->category->slug) }}">{{ $product->category->name }}</a></li>
+            @endif
+            <li class="breadcrumb-item active">{{ $product->name }}</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm mb-5" style="border-radius: 20px;">
+        <div class="card-body p-4 p-md-5">
+            <div class="row align-items-start">
+                <div class="col-md-5 mb-4 mb-md-0">
+                    <div class="p-4 rounded text-center" style="background: #F9FAFB; border: 1px solid #ECEEF2;">
+                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="img-fluid" style="max-height: 360px; object-fit: contain;">
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px;">
+                        @if($product->category)
+                            <span class="badge badge-light border px-2 py-1">{{ $product->category->name }}</span>
+                        @endif
+                        <span class="badge badge-secondary px-2 py-1">SKU: {{ $product->sku }}</span>
+                        @if($product->is_new_launch)
+                            <span class="badge px-2 py-1 text-white" style="background: var(--shv-purple);">New Launch</span>
+                        @endif
+                    </div>
+
+                    <h1 class="h3 font-weight-bold mb-2">{{ $product->name }}</h1>
+                    @if($product->short_description)
+                        <p class="text-muted mb-3">{{ $product->short_description }}</p>
+                    @endif
+
+                    <div class="p-3 rounded mb-4" style="background: #F9FAFB; border: 1px solid #E5E7EB;">
+                        @if($canViewPrices)
+                            <div class="d-flex align-items-baseline flex-wrap">
+                                <span class="h2 font-weight-bold text-danger mb-0 mr-2">
+                                    {{ $currencySymbol }}{{ number_format((float) $product->price, 2) }}
+                                </span>
+                                @if($product->mrp && (float) $product->mrp > (float) $product->price)
+                                    <span class="text-muted" style="text-decoration: line-through;">
+                                        MRP {{ $currencySymbol }}{{ number_format((float) $product->mrp, 2) }}
+                                    </span>
+                                @endif
+                                <span class="small text-muted ml-2">/ {{ $product->unit }}</span>
+                            </div>
+                        @else
+                            <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 10px;">
+                                <div>
+                                    <div class="font-weight-bold" style="color: var(--shv-purple);">
+                                        <i class="fas fa-lock mr-1"></i> Price Visible to Approved Retailers &amp; Wholesalers
+                                    </div>
+                                    <div class="small text-muted">
+                                        You can still add this product to your order or request price access from Admin.
+                                    </div>
+                                </div>
+                                @auth
+                                    <a href="{{ route('account.dashboard') }}#price-access" class="shv-btn-purple py-2 px-3" style="font-size: 13px;">Request Price Access</a>
+                                @else
+                                    <a href="{{ route('login') }}" class="shv-btn-purple py-2 px-3" style="font-size: 13px;">Login to View Price</a>
+                                @endauth
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="row small mb-4">
+                        <div class="col-6 col-sm-4 mb-2">
+                            <div class="text-muted">Availability</div>
+                            <div class="font-weight-bold {{ $product->stock > 0 ? 'text-success' : 'text-danger' }}">
+                                {{ $product->stock > 0 ? 'In Stock ('.$product->stock.' '.$product->unit.')' : 'Out of Stock' }}
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-4 mb-2">
+                            <div class="text-muted">Min Order Qty</div>
+                            <div class="font-weight-bold">{{ $product->min_order_qty }} {{ $product->unit }}</div>
+                        </div>
+                        <div class="col-6 col-sm-4 mb-2">
+                            <div class="text-muted">Dispatch</div>
+                            <div class="font-weight-bold">Pan India</div>
+                        </div>
+                    </div>
+
+                    <form action="{{ route('cart.add') }}" method="POST" class="d-flex flex-wrap align-items-center mb-4" style="gap: 12px;">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <div class="input-group" style="width: 150px;">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">Qty</span>
+                            </div>
+                            <input type="number" name="quantity" class="form-control font-weight-bold" min="1" max="10000" value="{{ $product->min_order_qty }}">
+                        </div>
+                        <button type="submit" class="shv-btn-red">
+                            <i class="fas fa-cart-plus"></i> Add to Order Cart
+                        </button>
+                    </form>
+
+                    @if($product->description)
+                        <div class="mb-3">
+                            <h5 class="font-weight-bold h6 text-uppercase text-muted">Description</h5>
+                            <p class="mb-0" style="white-space: pre-line;">{{ $product->description }}</p>
+                        </div>
+                    @endif
+
+                    @if(!empty($product->specifications) && is_array($product->specifications))
+                        <div class="mt-4">
+                            <h5 class="font-weight-bold h6 text-uppercase text-muted mb-2">Specifications</h5>
+                            <table class="table table-sm table-bordered mb-0">
+                                @foreach($product->specifications as $k => $v)
+                                    <tr>
+                                        <th class="bg-light" style="width: 35%;">{{ $k }}</th>
+                                        <td>{{ $v }}</td>
+                                    </tr>
+                                @endforeach
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if($relatedProducts->isNotEmpty())
+        <h3 class="h5 font-weight-bold mb-3">Related Products</h3>
+        <div class="shv-product-grid">
+            @foreach($relatedProducts as $rel)
+                @include('storefront.partials.product-card', ['product' => $rel])
+            @endforeach
+        </div>
+    @endif
+</div>
+@endsection

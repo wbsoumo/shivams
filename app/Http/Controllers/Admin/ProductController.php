@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductUpdateLog;
+use App\Services\MediaUploadService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class ProductController extends Controller
+{
+    public function __construct(public MediaUploadService $mediaService) {}
+
+    /**
+     * List all products with search and filters.
+     */
+    public function index(Request $request): View
+    {
+        $query = Product::query()->with('category');
+
+        if ($request->filled('q')) {
+            $term = trim((string) $request->input('q'));
+            $query->where(function ($sub) use ($term): void {
+                $sub->where('name', 'like', "%{$term}%")
+                    ->orWhere('sku', 'like', "%{$term}%");
+            });
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->integer('category_id'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->input('status') === 'active');
+        }
+
+        $products = $query->orderByDesc('id')->paginate(20)->withQueryString();
+        $categories = Category::query()->orderBy('sort_order')->get();
+
+        return view('admin.products.index', [
+            'products' => $products,
+            'categories' => $categories,
+        ]);
+    }
+
+    /**
+     * Show create product form.
+     */
+    public function create(): View
+    {
+        return view('admin.products.form', [
+            'product' => new Product(['is_active' => true, 'min_order_qty' => 1, 'unit' => 'Piece']),
+            'categories' => Category::query()->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    /**
+     * Store a newly created product.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'sku' => ['required', 'string', 'max:100', 'unique:products,sku'],
+            'name' => ['required', 'string', 'max:200'],
+            'short_description' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'mrp' => ['nullable', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'min_order_qty' => ['required', 'integer', 'min:1'],
+            'unit' => ['required', 'string', 'max:40'],
+            'image' => ['nullable', 'image', 'max:4096'],
+            'is_new_launch' => ['nullable', 'boolean'],
+            'is_featured' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $sku = strtoupper(trim($validated['sku']));
+        $slug = Str::slug($validated['name'].'-'.$sku);
+        if (Product::query()->where('slug', $slug)->exists()) {
+            $slug .= '-'.strtolower(Str::random(4));
+        }
+
+        $imagePath = $request->hasFile('image')
+            ? $this->mediaService->upload($request->file('image'), 'products')
+            : null;
+
+        $product = Product::query()->create([
+            'category_id' => $validated['category_id'] ?? null,
+            'sku' => $sku,
+            'name' => $validated['name'],
+            'slug' => $slug,
+            'short_description' => $validated['short_description'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'price' => $validated['price'],
+            'mrp' => $validated['mrp'] ?? null,
+            'stock' => $validated['stock'],
+            'min_order_qty' => $validated['min_order_qty'],
+            'unit' => $validated['unit'],
+            'image' => $imagePath,
+            'is_new_launch' => $request->boolean('is_new_launch'),
+            'is_featured' => $request->boolean('is_featured'),
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        ProductUpdateLog::query()->create([
+            'product_id' => $product->id,
+            'user_id' => Auth::id(),
+            'sku' => $product->sku,
+            'action' => 'created',
+            'old_values' => null,
+            'new_values' => $product->toArray(),
+            'description' => 'Manually created by admin',
+        ]);
+
+        return redirect()->route('admin.products.index')
+            ->with('success', 'Product "'.$product->name.'" created successfully.');
+    }
+
+    /**
+     * Show edit product form.
+     */
+    public function edit(Product $product): View
+    {
+        return view('admin.products.form', [
+            'product' => $product,
+            'categories' => Category::query()->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    /**
+     * Update an existing product.
+     */
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'sku' => ['required', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product->id)],
+            'name' => ['required', 'string', 'max:200'],
+            'short_description' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'mrp' => ['nullable', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'min_order_qty' => ['required', 'integer', 'min:1'],
+            'unit' => ['required', 'string', 'max:40'],
+            'image' => ['nullable', 'image', 'max:4096'],
+            'is_new_launch' => ['nullable', 'boolean'],
+            'is_featured' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $oldValues = $product->only(['sku', 'name', 'category_id', 'price', 'mrp', 'stock', 'is_active']);
+
+        $imagePath = $product->image;
+        if ($request->hasFile('image')) {
+            $imagePath = $this->mediaService->upload($request->file('image'), 'products', $product->image);
+        }
+
+        $product->update([
+            'category_id' => $validated['category_id'] ?? null,
+            'sku' => strtoupper(trim($validated['sku'])),
+            'name' => $validated['name'],
+            'short_description' => $validated['short_description'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'price' => $validated['price'],
+            'mrp' => $validated['mrp'] ?? null,
+            'stock' => $validated['stock'],
+            'min_order_qty' => $validated['min_order_qty'],
+            'unit' => $validated['unit'],
+            'image' => $imagePath,
+            'is_new_launch' => $request->boolean('is_new_launch'),
+            'is_featured' => $request->boolean('is_featured'),
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        $action = ((float) $oldValues['price'] !== (float) $product->price) ? 'price_updated' : 'updated';
+
+        ProductUpdateLog::query()->create([
+            'product_id' => $product->id,
+            'user_id' => Auth::id(),
+            'sku' => $product->sku,
+            'action' => $action,
+            'old_values' => $oldValues,
+            'new_values' => $product->fresh()->only(['sku', 'name', 'category_id', 'price', 'mrp', 'stock', 'is_active']),
+            'description' => 'Manually updated by admin',
+        ]);
+
+        return redirect()->route('admin.products.index')
+            ->with('success', 'Product "'.$product->name.'" updated successfully.');
+    }
+
+    /**
+     * Toggle active/inactive visibility for a single product.
+     */
+    public function toggleStatus(Product $product): RedirectResponse
+    {
+        $oldActive = $product->is_active;
+        $product->update(['is_active' => ! $oldActive]);
+
+        ProductUpdateLog::query()->create([
+            'product_id' => $product->id,
+            'user_id' => Auth::id(),
+            'sku' => $product->sku,
+            'action' => 'updated',
+            'old_values' => ['is_active' => $oldActive],
+            'new_values' => ['is_active' => $product->is_active],
+            'description' => $product->is_active ? 'Activated product' : 'Deactivated product',
+        ]);
+
+        return back()->with('success', 'Product "'.$product->name.'" is now '.($product->is_active ? 'Active' : 'Inactive').'.');
+    }
+
+    /**
+     * Delete a product.
+     */
+    public function destroy(Product $product): RedirectResponse
+    {
+        $sku = $product->sku;
+        $name = $product->name;
+
+        ProductUpdateLog::query()->create([
+            'product_id' => null,
+            'user_id' => Auth::id(),
+            'sku' => $sku,
+            'action' => 'deleted',
+            'old_values' => $product->toArray(),
+            'new_values' => null,
+            'description' => 'Deleted product '.$name,
+        ]);
+
+        $this->mediaService->deleteIfCustom($product->image);
+        $product->delete();
+
+        return redirect()->route('admin.products.index')
+            ->with('success', 'Product "'.$name.'" deleted.');
+    }
+}

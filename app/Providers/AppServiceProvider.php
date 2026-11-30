@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\Category;
+use App\Models\ImportBatch;
+use App\Models\Order;
+use App\Models\ProductImportItem;
+use App\Models\SiteSetting;
+use App\Models\User;
+use App\Services\CartService;
+use App\Services\PricingVisibilityService;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        Paginator::useBootstrapFour();
+
+        View::composer(['layouts.storefront', 'storefront.*'], function ($view): void {
+            if (! Schema::hasTable('site_settings')) {
+                return;
+            }
+
+            $settings = SiteSetting::getAllCached();
+            $pricingService = app(PricingVisibilityService::class);
+            $cartService = app(CartService::class);
+
+            $user = Auth::user();
+            $canViewPrices = $pricingService->canViewPrices($user instanceof User ? $user : null);
+            $canPlaceOrders = $pricingService->canPlaceOrders($user instanceof User ? $user : null);
+
+            $view->with([
+                'siteSettings' => $settings,
+                'navCategories' => Category::query()->active()->get(),
+                'cartItemCount' => $cartService->getItemCount(),
+                'cartDistinctCount' => $cartService->getDistinctCount(),
+                'canViewPrices' => $canViewPrices,
+                'canPlaceOrders' => $canPlaceOrders,
+                'currencySymbol' => $settings['currency_symbol'] ?? '₹',
+            ]);
+        });
+
+        View::composer(['layouts.admin', 'admin.*'], function ($view): void {
+            if (! Schema::hasTable('site_settings')) {
+                return;
+            }
+
+            $view->with([
+                'siteSettings' => SiteSetting::getAllCached(),
+                'pendingReviewsCount' => ProductImportItem::query()->where('status', 'pending')->count(),
+                'pendingBatchesCount' => ImportBatch::query()->whereIn('status', ['pending_review', 'partially_approved'])->count(),
+                'pendingOrdersCount' => Order::query()->where('status', 'Pending')->count(),
+                'priceRequestsCount' => User::query()
+                    ->where('role', 'customer')
+                    ->where('price_access', false)
+                    ->whereNotNull('price_access_requested_at')
+                    ->count(),
+            ]);
+        });
+    }
+}

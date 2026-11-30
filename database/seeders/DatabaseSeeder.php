@@ -1,0 +1,615 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Banner;
+use App\Models\Category;
+use App\Models\HomepageSection;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\Reel;
+use App\Models\SiteSetting;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        // 1. Users (Admin + Approved Retailer + Pending Price Access Wholesaler)
+        User::query()->updateOrCreate(
+            ['email' => 'admin@shivams.in'],
+            [
+                'name' => 'Shivam Admin',
+                'mobile' => '9876543210',
+                'password' => Hash::make('Admin@1234'),
+                'role' => 'admin',
+                'shop_name' => "Shivam's Head Office",
+                'business_type' => 'wholesaler',
+                'city' => 'Mumbai',
+                'state' => 'Maharashtra',
+                'pincode' => '400007',
+                'is_active' => true,
+                'price_access' => true,
+            ]
+        );
+
+        $approvedRetailer = User::query()->updateOrCreate(
+            ['email' => 'retailer@shivams.in'],
+            [
+                'name' => 'Rajesh Sharma',
+                'mobile' => '9811111111',
+                'password' => Hash::make('Password@123'),
+                'role' => 'customer',
+                'shop_name' => 'Shree Ganesh Mobile World',
+                'business_type' => 'retailer',
+                'gst_number' => '27AABCS1429B1Z5',
+                'address' => 'Shop 22, Star Mobile Market, Station Road',
+                'city' => 'Pune',
+                'state' => 'Maharashtra',
+                'pincode' => '411001',
+                'is_active' => true,
+                'price_access' => true,
+            ]
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'dealer@shivams.in'],
+            [
+                'name' => 'Vikram Patel',
+                'mobile' => '9822222222',
+                'password' => Hash::make('Password@123'),
+                'role' => 'customer',
+                'shop_name' => 'Metro Telecom Hub',
+                'business_type' => 'wholesaler',
+                'address' => '45 Relief Road, Near City Arcade',
+                'city' => 'Ahmedabad',
+                'state' => 'Gujarat',
+                'pincode' => '380001',
+                'is_active' => true,
+                'price_access' => false,
+                'price_access_requested_at' => now()->subHours(3),
+                'price_access_note' => 'Wholesaler looking for bulk chargers and Type-C cables pricing.',
+            ]
+        );
+
+        // 2. Site Settings
+        $settings = [
+            ['site_name', "Shivam's", 'branding'],
+            ['site_tagline', 'Mobile Accessories • High-Quality • Reliable • Affordable', 'branding'],
+            ['site_logo', '', 'branding'],
+            ['contact_phone', '+91 98765 43210', 'contact'],
+            ['contact_email', 'orders@shivams.in', 'contact'],
+            ['contact_address', 'Shop No. 14, Shivam Plaza, Lamington Road, Grant Road East, Mumbai - 400007', 'contact'],
+            ['business_hours', 'Mon – Sat: 10:00 AM – 8:00 PM', 'contact'],
+            ['gst_info', 'GSTIN: 27AAACS9988K1ZP • Pan India Wholesale Supply', 'contact'],
+            ['whatsapp_number', '919876543210', 'social'],
+            ['whatsapp_prefill', "Hello Shivam's Team, I would like to inquire about wholesale/retail mobile accessories & price access.", 'social'],
+            ['instagram_url', 'https://www.instagram.com/', 'social'],
+            ['show_floating_social', '1', 'social'],
+            ['price_visibility_mode', 'approved_only', 'pricing'],
+            ['allow_orders_without_price_access', '1', 'pricing'],
+            ['currency_symbol', '₹', 'pricing'],
+            ['footer_about', "Shivam's is a trusted Indian mobile accessories brand delivering high-performance chargers, braided cables, TWS earbuds, powerbanks, and retail bulk solutions nationwide.", 'branding'],
+        ];
+
+        foreach ($settings as [$key, $value, $group]) {
+            SiteSetting::setValue($key, $value, $group);
+        }
+
+        // 3. Categories (9 categories matching screenshot)
+        $categoriesData = [
+            ['Earbuds / TWS', 'earbuds-tws', 'uploads/categories/cat-earbuds.svg', 'fa-headphones', 1],
+            ['Neckbands', 'neckbands', 'uploads/categories/cat-neckbands.svg', 'fa-music', 2],
+            ['Chargers', 'chargers', 'uploads/categories/cat-chargers.svg', 'fa-bolt', 3],
+            ['Cables', 'cables', 'uploads/categories/cat-cables.svg', 'fa-plug', 4],
+            ['Powerbanks', 'powerbanks', 'uploads/categories/cat-powerbanks.svg', 'fa-battery-full', 5],
+            ['Batteries', 'batteries', 'uploads/categories/cat-batteries.svg', 'fa-battery-three-quarters', 6],
+            ['Memory Cards', 'memory-cards', 'uploads/categories/cat-memory-cards.svg', 'fa-sd-card', 7],
+            ['Mobile Stands', 'mobile-stands', 'uploads/categories/cat-mobile-stands.svg', 'fa-mobile-alt', 8],
+            ['Car Accessories', 'car-accessories', 'uploads/categories/cat-car-accessories.svg', 'fa-car', 9],
+        ];
+
+        $categoriesBySlug = [];
+        foreach ($categoriesData as [$name, $slug, $image, $icon, $order]) {
+            $categoriesBySlug[$slug] = Category::query()->updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'name' => $name,
+                    'description' => "Explore Shivam's premium $name collection for retailers and wholesalers.",
+                    'image' => $image,
+                    'icon_class' => $icon,
+                    'sort_order' => $order,
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        // 4. Products (15 realistic mobile accessories)
+        $productsData = [
+            [
+                'category' => 'earbuds-tws',
+                'sku' => 'SHV-TWS-001',
+                'name' => "Shivam's AirPro ANC Earbuds TWS",
+                'slug' => 'shivams-airpro-anc-earbuds-tws',
+                'short' => 'Active Noise Cancellation, 45H total playtime, Quad Mic ENC, Type-C fast charge.',
+                'price' => 699.00,
+                'mrp' => 1999.00,
+                'stock' => 180,
+                'min_qty' => 2,
+                'image' => 'uploads/products/prod-tws-pro.svg',
+                'new' => true,
+                'featured' => true,
+            ],
+            [
+                'category' => 'earbuds-tws',
+                'sku' => 'SHV-TWS-002',
+                'name' => "Shivam's Sonic AirPods Lite TWS",
+                'slug' => 'shivams-sonic-airpods-lite-tws',
+                'short' => 'Bluetooth 5.3 instant pairing, punchy bass drivers, compact pocket case.',
+                'price' => 449.00,
+                'mrp' => 1299.00,
+                'stock' => 240,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-tws-air.svg',
+                'new' => false,
+                'featured' => true,
+            ],
+            [
+                'category' => 'neckbands',
+                'sku' => 'SHV-NB-101',
+                'name' => "Shivam's BassBand X1 Wireless Neckband",
+                'slug' => 'shivams-bassband-x1-wireless-neckband',
+                'short' => '60H battery backup, magnetic earbuds, Type-C rapid 10-min charge.',
+                'price' => 349.00,
+                'mrp' => 999.00,
+                'stock' => 320,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-neckband-bass.svg',
+                'new' => true,
+                'featured' => true,
+            ],
+            [
+                'category' => 'neckbands',
+                'sku' => 'SHV-NB-102',
+                'name' => "Shivam's ProSport Dual-Pairing Neckband",
+                'slug' => 'shivams-prosport-dual-pairing-neckband',
+                'short' => 'IPX5 sweat resistant, 13mm dynamic drivers, vibration alert.',
+                'price' => 419.00,
+                'mrp' => 1199.00,
+                'stock' => 150,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-neckband-pro.svg',
+                'new' => false,
+                'featured' => false,
+            ],
+            [
+                'category' => 'chargers',
+                'sku' => 'SHV-CHG-045',
+                'name' => "Shivam's 45W GaN Super Fast PD Charger",
+                'slug' => 'shivams-45w-gan-super-fast-pd-charger',
+                'short' => 'PPS + PD 3.0 fast charging with Type-C cable included, BIS certified.',
+                'price' => 499.00,
+                'mrp' => 1499.00,
+                'stock' => 400,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-charger-45w.svg',
+                'new' => true,
+                'featured' => true,
+            ],
+            [
+                'category' => 'chargers',
+                'sku' => 'SHV-CHG-020',
+                'name' => "Shivam's 20W QC 3.0 Compact Wall Adapter",
+                'slug' => 'shivams-20w-qc-30-compact-wall-adapter',
+                'short' => 'Dual output USB-A + Type-C PD with smart IC surge protection.',
+                'price' => 215.00,
+                'mrp' => 699.00,
+                'stock' => 550,
+                'min_qty' => 10,
+                'image' => 'uploads/products/prod-charger-20w.svg',
+                'new' => false,
+                'featured' => true,
+            ],
+            [
+                'category' => 'cables',
+                'sku' => 'SHV-CBL-065',
+                'name' => "Shivam's 65W Braided Type-C to Type-C Cable",
+                'slug' => 'shivams-65w-braided-type-c-cable',
+                'short' => '1.2m tangle-free nylon braided cord, 10,000+ bend tested, 480Mbps sync.',
+                'price' => 89.00,
+                'mrp' => 349.00,
+                'stock' => 900,
+                'min_qty' => 10,
+                'image' => 'uploads/products/prod-cable-typec.svg',
+                'new' => true,
+                'featured' => true,
+            ],
+            [
+                'category' => 'cables',
+                'sku' => 'SHV-CBL-3IN1',
+                'name' => "Shivam's 3-in-1 Heavy Duty Fast Charging Cable",
+                'slug' => 'shivams-3-in-1-heavy-duty-cable',
+                'short' => 'Micro USB + Type-C + Lightning connectors in one durable 1.2m cable.',
+                'price' => 115.00,
+                'mrp' => 399.00,
+                'stock' => 620,
+                'min_qty' => 10,
+                'image' => 'uploads/products/prod-cable-3in1.svg',
+                'new' => false,
+                'featured' => false,
+            ],
+            [
+                'category' => 'powerbanks',
+                'sku' => 'SHV-PB-10K',
+                'name' => "Shivam's 10000mAh 22.5W Slim PD Powerbank",
+                'slug' => 'shivams-10000mah-22-5w-slim-pd-powerbank',
+                'short' => 'Lithium polymer cell, dual USB + Type-C bidirectional fast charging.',
+                'price' => 649.00,
+                'mrp' => 1799.00,
+                'stock' => 210,
+                'min_qty' => 2,
+                'image' => 'uploads/products/prod-pb-10k.svg',
+                'new' => true,
+                'featured' => true,
+            ],
+            [
+                'category' => 'powerbanks',
+                'sku' => 'SHV-PB-20K',
+                'name' => "Shivam's 20000mAh Mega Powerbank LED Display",
+                'slug' => 'shivams-20000mah-mega-powerbank-led',
+                'short' => 'Digital battery percentage display, 3-device simultaneous fast charge.',
+                'price' => 989.00,
+                'mrp' => 2499.00,
+                'stock' => 130,
+                'min_qty' => 2,
+                'image' => 'uploads/products/prod-pb-20k.svg',
+                'new' => false,
+                'featured' => false,
+            ],
+            [
+                'category' => 'batteries',
+                'sku' => 'SHV-BAT-500',
+                'name' => "Shivam's High-Capacity Mobile Replacement Battery",
+                'slug' => 'shivams-high-capacity-mobile-battery',
+                'short' => 'True-rated lithium-ion battery with dual IC overcharge protection.',
+                'price' => 240.00,
+                'mrp' => 599.00,
+                'stock' => 340,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-battery-uni.svg',
+                'new' => false,
+                'featured' => false,
+            ],
+            [
+                'category' => 'memory-cards',
+                'sku' => 'SHV-SD-128',
+                'name' => "Shivam's 128GB Class 10 UHS-I microSD Card",
+                'slug' => 'shivams-128gb-class10-microsd-card',
+                'short' => 'Up to 100MB/s read speed, waterproof & shockproof for phones & cameras.',
+                'price' => 480.00,
+                'mrp' => 1199.00,
+                'stock' => 260,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-sd-128.svg',
+                'new' => false,
+                'featured' => true,
+            ],
+            [
+                'category' => 'mobile-stands',
+                'sku' => 'SHV-STD-360',
+                'name' => "Shivam's 360° Rotating Metal Desk Mobile Stand",
+                'slug' => 'shivams-360-metal-desk-mobile-stand',
+                'short' => 'Foldable carbon-steel base with anti-slip silicone grip for phones & tablets.',
+                'price' => 145.00,
+                'mrp' => 499.00,
+                'stock' => 420,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-stand-alu.svg',
+                'new' => true,
+                'featured' => false,
+            ],
+            [
+                'category' => 'car-accessories',
+                'sku' => 'SHV-CAR-MNT',
+                'name' => "Shivam's Gravity Lock Dashboard Car Phone Mount",
+                'slug' => 'shivams-gravity-lock-car-phone-mount',
+                'short' => 'Strong suction cup + AC vent clip with 360-degree ball joint rotation.',
+                'price' => 179.00,
+                'mrp' => 549.00,
+                'stock' => 290,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-car-mount.svg',
+                'new' => false,
+                'featured' => false,
+            ],
+            [
+                'category' => 'car-accessories',
+                'sku' => 'SHV-CAR-48W',
+                'name' => "Shivam's 48W Metal Dual-Port PD Car Charger",
+                'slug' => 'shivams-48w-metal-dual-port-car-charger',
+                'short' => 'Aluminum alloy body, 30W Type-C PD + 18W QC 3.0 fast car charging.',
+                'price' => 225.00,
+                'mrp' => 649.00,
+                'stock' => 310,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-car-charger.svg',
+                'new' => false,
+                'featured' => true,
+            ],
+        ];
+
+        $seededProducts = [];
+        foreach ($productsData as $item) {
+            $category = $categoriesBySlug[$item['category']];
+            $seededProducts[] = Product::query()->updateOrCreate(
+                ['sku' => $item['sku']],
+                [
+                    'category_id' => $category->id,
+                    'name' => $item['name'],
+                    'slug' => $item['slug'],
+                    'short_description' => $item['short'],
+                    'description' => $item['short']." Designed for Indian retail counters and wholesale distribution with Shivam's quality assurance and easy replacement support.",
+                    'price' => $item['price'],
+                    'mrp' => $item['mrp'],
+                    'stock' => $item['stock'],
+                    'min_order_qty' => $item['min_qty'],
+                    'unit' => 'Piece',
+                    'image' => $item['image'],
+                    'specifications' => [
+                        'Brand' => "Shivam's",
+                        'Warranty' => '6 Months Replacement',
+                        'Packaging' => 'Retail Box Packed',
+                        'Origin' => 'India Tested & Packed',
+                    ],
+                    'is_new_launch' => $item['new'],
+                    'is_featured' => $item['featured'],
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        // 5. Hero Banners
+        Banner::query()->updateOrCreate(
+            ['title' => 'Powering Your Digital Life'],
+            [
+                'eyebrow' => 'MOBILE ACCESSORIES',
+                'subtitle' => 'High-Quality • Reliable • Affordable',
+                'cta_text' => 'Explore Products',
+                'cta_link' => '/products',
+                'image' => 'uploads/seed/hero-accessories.svg',
+                'highlights' => [
+                    ['icon' => 'fa-shield-alt', 'label' => 'Trusted Brand'],
+                    ['icon' => 'fa-award', 'label' => 'Wide Range'],
+                    ['icon' => 'fa-handshake', 'label' => 'Best Support'],
+                    ['icon' => 'fa-truck', 'label' => 'Pan India Supply'],
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ]
+        );
+
+        Banner::query()->updateOrCreate(
+            ['title' => 'Direct Wholesale Rates for Dealers'],
+            [
+                'eyebrow' => 'RETAILER & DISTRIBUTOR PROGRAM',
+                'subtitle' => 'High Margins • Fast Dispatch • Genuine Quality',
+                'cta_text' => 'Order Bulk Now',
+                'cta_link' => '/products?new_launches=1',
+                'image' => 'uploads/seed/hero-accessories.svg',
+                'highlights' => [
+                    ['icon' => 'fa-boxes', 'label' => 'Ready Stock'],
+                    ['icon' => 'fa-tags', 'label' => 'Dealer Pricing'],
+                    ['icon' => 'fa-sync-alt', 'label' => 'Easy Replace'],
+                    ['icon' => 'fa-headset', 'label' => 'Dedicated Team'],
+                ],
+                'sort_order' => 2,
+                'is_active' => true,
+            ]
+        );
+
+        // 6. Homepage Sections (manageable visibility & ordering from Admin)
+        $sections = [
+            [
+                'section_key' => 'hero_banner',
+                'title' => 'Hero Banner Carousel',
+                'subtitle' => 'Main hero slider at the top of the storefront',
+                'sort_order' => 1,
+                'is_active' => true,
+                'content' => [],
+            ],
+            [
+                'section_key' => 'retailer_banner',
+                'title' => 'Retailer or Wholesaler Banner',
+                'subtitle' => 'Are You a Retailer or Wholesaler?',
+                'sort_order' => 2,
+                'is_active' => true,
+                'content' => [
+                    'prefix_text' => 'Are You a',
+                    'highlight_one' => 'Retailer',
+                    'middle_text' => 'or',
+                    'highlight_two' => 'Wholesaler?',
+                    'description' => 'Get Best Prices, Bulk Deals & Business Support',
+                    'button_text' => 'Contact Now',
+                    'button_link' => '#wholesale-inquiry',
+                    'image' => 'uploads/seed/retailer-shop.svg',
+                ],
+            ],
+            [
+                'section_key' => 'order_cta',
+                'title' => 'Order Our Products Now CTA',
+                'subtitle' => 'Quick product ordering call-to-action strip',
+                'sort_order' => 3,
+                'is_active' => true,
+                'content' => [
+                    'button_text' => 'Order Our Products Now',
+                    'button_link' => '/products',
+                ],
+            ],
+            [
+                'section_key' => 'categories',
+                'title' => 'Shop by Category',
+                'subtitle' => 'Browse mobile accessories by category',
+                'sort_order' => 4,
+                'is_active' => true,
+                'content' => [
+                    'show_all_card' => true,
+                    'all_card_label' => 'All Products',
+                ],
+            ],
+            [
+                'section_key' => 'new_launches',
+                'title' => 'New Launches',
+                'subtitle' => 'Explore Our Latest & Most Innovative Products.',
+                'sort_order' => 5,
+                'is_active' => true,
+                'content' => [
+                    'highlight_word' => 'New',
+                    'rest_title' => 'Launches',
+                    'description' => 'Explore Our Latest & Most Innovative Products.',
+                    'button_text' => 'View All New Launches',
+                    'button_link' => '/products?new_launches=1',
+                    'image' => 'uploads/seed/new-launch-cables.svg',
+                ],
+            ],
+            [
+                'section_key' => 'featured_products',
+                'title' => 'Featured Products',
+                'subtitle' => 'Fast-moving mobile accessories ready for instant ordering',
+                'sort_order' => 6,
+                'is_active' => true,
+                'content' => [
+                    'limit' => 8,
+                ],
+            ],
+            [
+                'section_key' => 'reels',
+                'title' => 'Product Reels & Shorts',
+                'subtitle' => 'Watch quick demos, speed tests & unboxing highlights',
+                'sort_order' => 7,
+                'is_active' => true,
+                'content' => [],
+            ],
+            [
+                'section_key' => 'benefits',
+                'title' => 'Benefits & Service Highlights',
+                'subtitle' => 'Why thousands of dealers trust Shivam’s',
+                'sort_order' => 8,
+                'is_active' => true,
+                'content' => [
+                    'items' => [
+                        ['icon' => 'fa-shipping-fast', 'title' => 'Pan India Delivery'],
+                        ['icon' => 'fa-shield-alt', 'title' => 'Genuine Products'],
+                        ['icon' => 'fa-sync-alt', 'title' => 'Easy Replacement'],
+                        ['icon' => 'fa-headset', 'title' => 'After-Sales Support'],
+                    ],
+                ],
+            ],
+        ];
+
+        foreach ($sections as $section) {
+            HomepageSection::query()->updateOrCreate(
+                ['section_key' => $section['section_key']],
+                $section
+            );
+        }
+
+        // 7. Reels Section (PDF Req #2)
+        $reelsData = [
+            [
+                'title' => '45W GaN Charger Live Speed Test',
+                'caption' => '0 to 60% in 25 mins — BIS Certified Retail Star',
+                'video_type' => 'youtube',
+                'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                'thumbnail' => 'uploads/reels/reel-1.svg',
+                'product_id' => $seededProducts[4]->id ?? null,
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+            [
+                'title' => 'AirPro ANC TWS Sound Check',
+                'caption' => 'Deep bass & Quad-Mic ENC calling demo',
+                'video_type' => 'instagram',
+                'video_url' => 'https://www.instagram.com/reel/C0000000001/',
+                'thumbnail' => 'uploads/reels/reel-2.svg',
+                'product_id' => $seededProducts[0]->id ?? null,
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+            [
+                'title' => '65W Braided Cable Bend Test',
+                'caption' => 'Heavy-duty nylon braiding built for daily rough use',
+                'video_type' => 'instagram',
+                'video_url' => 'https://www.instagram.com/reel/C0000000002/',
+                'thumbnail' => 'uploads/reels/reel-3.svg',
+                'product_id' => $seededProducts[6]->id ?? null,
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+            [
+                'title' => 'Retailer Counter Display Combo',
+                'caption' => 'Top 10 fast-moving accessories for mobile shops',
+                'video_type' => 'youtube',
+                'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                'thumbnail' => 'uploads/reels/reel-4.svg',
+                'product_id' => $seededProducts[2]->id ?? null,
+                'sort_order' => 4,
+                'is_active' => true,
+            ],
+        ];
+
+        foreach ($reelsData as $reel) {
+            Reel::query()->updateOrCreate(['title' => $reel['title']], $reel);
+        }
+
+        // 8. Sample Order for immediate verification
+        if (Order::query()->count() === 0 && isset($seededProducts[4], $seededProducts[6])) {
+            $order = Order::query()->create([
+                'order_number' => 'SHV-'.now()->format('Ymd').'-0001',
+                'user_id' => $approvedRetailer->id,
+                'customer_name' => $approvedRetailer->name,
+                'shop_name' => $approvedRetailer->shop_name,
+                'mobile' => $approvedRetailer->mobile,
+                'email' => $approvedRetailer->email,
+                'address' => $approvedRetailer->address,
+                'city' => $approvedRetailer->city,
+                'state' => $approvedRetailer->state,
+                'pincode' => $approvedRetailer->pincode,
+                'order_notes' => 'Please pack in master carton with GST bill.',
+                'price_authorized' => true,
+                'total_items' => 2,
+                'total_quantity' => 30,
+                'subtotal' => (10 * 499.00) + (20 * 89.00),
+                'total_amount' => (10 * 499.00) + (20 * 89.00),
+                'status' => 'Confirmed',
+            ]);
+
+            OrderItem::query()->create([
+                'order_id' => $order->id,
+                'product_id' => $seededProducts[4]->id,
+                'product_name' => $seededProducts[4]->name,
+                'sku' => $seededProducts[4]->sku,
+                'unit' => $seededProducts[4]->unit,
+                'quantity' => 10,
+                'unit_price' => 499.00,
+                'line_total' => 4990.00,
+            ]);
+
+            OrderItem::query()->create([
+                'order_id' => $order->id,
+                'product_id' => $seededProducts[6]->id,
+                'product_name' => $seededProducts[6]->name,
+                'sku' => $seededProducts[6]->sku,
+                'unit' => $seededProducts[6]->unit,
+                'quantity' => 20,
+                'unit_price' => 89.00,
+                'line_total' => 1780.00,
+            ]);
+        }
+    }
+}

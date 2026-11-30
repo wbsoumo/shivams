@@ -1,0 +1,307 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Banner;
+use App\Models\HomepageSection;
+use App\Models\SiteSetting;
+use App\Models\WholesaleInquiry;
+use App\Services\MediaUploadService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class CmsController extends Controller
+{
+    public function __construct(public MediaUploadService $mediaService) {}
+
+    /**
+     * Manage Hero Banners.
+     */
+    public function banners(): View
+    {
+        $banners = Banner::query()->orderBy('sort_order')->orderBy('id')->get();
+
+        return view('admin.cms.banners', ['banners' => $banners]);
+    }
+
+    public function createBanner(): View
+    {
+        return view('admin.cms.banner-form', [
+            'banner' => new Banner([
+                'is_active' => true,
+                'sort_order' => (int) Banner::query()->max('sort_order') + 1,
+                'highlights' => [
+                    ['icon' => 'fa-shield-alt', 'label' => 'Trusted Brand'],
+                    ['icon' => 'fa-award', 'label' => 'Wide Range'],
+                    ['icon' => 'fa-handshake', 'label' => 'Best Support'],
+                    ['icon' => 'fa-truck', 'label' => 'Pan India Supply'],
+                ],
+            ]),
+        ]);
+    }
+
+    public function storeBanner(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'eyebrow' => ['nullable', 'string', 'max:120'],
+            'title' => ['required', 'string', 'max:200'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'cta_text' => ['nullable', 'string', 'max:80'],
+            'cta_link' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'max:4096'],
+            'sort_order' => ['required', 'integer', 'min:0'],
+            'is_active' => ['nullable', 'boolean'],
+            'highlights_icons' => ['nullable', 'array'],
+            'highlights_labels' => ['nullable', 'array'],
+        ]);
+
+        $imagePath = $request->hasFile('image')
+            ? $this->mediaService->upload($request->file('image'), 'banners')
+            : null;
+
+        Banner::query()->create([
+            'eyebrow' => $validated['eyebrow'] ?? null,
+            'title' => $validated['title'],
+            'subtitle' => $validated['subtitle'] ?? null,
+            'cta_text' => $validated['cta_text'] ?? null,
+            'cta_link' => $validated['cta_link'] ?? '/products',
+            'image' => $imagePath,
+            'highlights' => $this->parseHighlights($request),
+            'sort_order' => $validated['sort_order'],
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return redirect()->route('admin.cms.banners')->with('success', 'Hero banner added.');
+    }
+
+    public function editBanner(Banner $banner): View
+    {
+        return view('admin.cms.banner-form', ['banner' => $banner]);
+    }
+
+    public function updateBanner(Request $request, Banner $banner): RedirectResponse
+    {
+        $validated = $request->validate([
+            'eyebrow' => ['nullable', 'string', 'max:120'],
+            'title' => ['required', 'string', 'max:200'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'cta_text' => ['nullable', 'string', 'max:80'],
+            'cta_link' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'max:4096'],
+            'sort_order' => ['required', 'integer', 'min:0'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $imagePath = $banner->image;
+        if ($request->hasFile('image')) {
+            $imagePath = $this->mediaService->upload($request->file('image'), 'banners', $banner->image);
+        }
+
+        $banner->update([
+            'eyebrow' => $validated['eyebrow'] ?? null,
+            'title' => $validated['title'],
+            'subtitle' => $validated['subtitle'] ?? null,
+            'cta_text' => $validated['cta_text'] ?? null,
+            'cta_link' => $validated['cta_link'] ?? '/products',
+            'image' => $imagePath,
+            'highlights' => $this->parseHighlights($request),
+            'sort_order' => $validated['sort_order'],
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return redirect()->route('admin.cms.banners')->with('success', 'Hero banner updated.');
+    }
+
+    public function destroyBanner(Banner $banner): RedirectResponse
+    {
+        $this->mediaService->deleteIfCustom($banner->image);
+        $banner->delete();
+
+        return redirect()->route('admin.cms.banners')->with('success', 'Hero banner deleted.');
+    }
+
+    /**
+     * Manage Homepage Sections (visibility, ordering, and section content).
+     */
+    public function sections(): View
+    {
+        $sections = HomepageSection::query()->ordered()->get();
+
+        return view('admin.cms.sections', [
+            'sections' => $sections,
+        ]);
+    }
+
+    /**
+     * Save visibility and ordering for all homepage sections.
+     */
+    public function updateSectionsOrder(Request $request): RedirectResponse
+    {
+        $sections = HomepageSection::query()->get();
+        $orders = $request->input('orders', []);
+        $actives = $request->input('actives', []);
+
+        foreach ($sections as $section) {
+            $section->update([
+                'sort_order' => isset($orders[$section->id]) ? (int) $orders[$section->id] : $section->sort_order,
+                'is_active' => array_key_exists((string) $section->id, $actives),
+            ]);
+        }
+
+        return back()->with('success', 'Homepage section visibility & order updated.');
+    }
+
+    /**
+     * Edit content of a specific homepage section (Retailer Banner, New Launches, Benefits, etc.).
+     */
+    public function updateSectionContent(Request $request, HomepageSection $section): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:160'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        $content = $section->content ?? [];
+        $extra = $request->input('content', []);
+        if (is_array($extra)) {
+            $content = array_merge($content, $extra);
+        }
+
+        if ($request->hasFile('image')) {
+            $oldImage = is_string($content['image'] ?? null) ? $content['image'] : null;
+            $content['image'] = $this->mediaService->upload($request->file('image'), 'banners', $oldImage);
+        }
+
+        if ($section->section_key === 'benefits' && $request->has('benefit_titles')) {
+            $icons = $request->input('benefit_icons', []);
+            $titles = $request->input('benefit_titles', []);
+            $items = [];
+            foreach ($titles as $idx => $label) {
+                if (trim((string) $label) !== '') {
+                    $items[] = [
+                        'icon' => trim((string) ($icons[$idx] ?? 'fa-check-circle')),
+                        'title' => trim((string) $label),
+                    ];
+                }
+            }
+            $content['items'] = $items;
+        }
+
+        $section->update([
+            'title' => $validated['title'],
+            'subtitle' => $validated['subtitle'] ?? null,
+            'content' => $content,
+        ]);
+
+        return back()->with('success', $section->title.' content updated.');
+    }
+
+    /**
+     * Site Settings (Contact info, WhatsApp, Instagram, Price Visibility, Logo).
+     */
+    public function settings(): View
+    {
+        return view('admin.cms.settings', [
+            'settings' => SiteSetting::getAllCached(),
+        ]);
+    }
+
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'site_name' => ['required', 'string', 'max:120'],
+            'site_tagline' => ['nullable', 'string', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:40'],
+            'contact_email' => ['nullable', 'email', 'max:160'],
+            'contact_address' => ['nullable', 'string', 'max:500'],
+            'business_hours' => ['nullable', 'string', 'max:160'],
+            'gst_info' => ['nullable', 'string', 'max:255'],
+            'footer_about' => ['nullable', 'string', 'max:1000'],
+            'whatsapp_number' => ['nullable', 'string', 'max:30'],
+            'whatsapp_prefill' => ['nullable', 'string', 'max:500'],
+            'instagram_url' => ['nullable', 'url', 'max:500'],
+            'price_visibility_mode' => ['required', 'in:approved_only,logged_in_only,hidden_all,public'],
+            'currency_symbol' => ['required', 'string', 'max:10'],
+            'site_logo' => ['nullable', 'image', 'max:2048'],
+        ]);
+
+        if ($request->hasFile('site_logo')) {
+            $oldLogo = SiteSetting::getValue('site_logo');
+            $logoPath = $this->mediaService->upload($request->file('site_logo'), 'settings', $oldLogo);
+            SiteSetting::setValue('site_logo', $logoPath, 'branding');
+        } elseif ($request->boolean('remove_logo')) {
+            $this->mediaService->deleteIfCustom(SiteSetting::getValue('site_logo'));
+            SiteSetting::setValue('site_logo', '', 'branding');
+        }
+
+        $textKeys = [
+            'site_name' => 'branding',
+            'site_tagline' => 'branding',
+            'footer_about' => 'branding',
+            'contact_phone' => 'contact',
+            'contact_email' => 'contact',
+            'contact_address' => 'contact',
+            'business_hours' => 'contact',
+            'gst_info' => 'contact',
+            'whatsapp_number' => 'social',
+            'whatsapp_prefill' => 'social',
+            'instagram_url' => 'social',
+            'price_visibility_mode' => 'pricing',
+            'currency_symbol' => 'pricing',
+        ];
+
+        foreach ($textKeys as $key => $group) {
+            SiteSetting::setValue($key, (string) ($validated[$key] ?? ''), $group);
+        }
+
+        SiteSetting::setValue('show_floating_social', $request->boolean('show_floating_social') ? '1' : '0', 'social');
+        SiteSetting::setValue('allow_orders_without_price_access', $request->boolean('allow_orders_without_price_access') ? '1' : '0', 'pricing');
+
+        return back()->with('success', 'Website settings updated successfully.');
+    }
+
+    /**
+     * Wholesale & Retailer Inquiries inbox.
+     */
+    public function inquiries(): View
+    {
+        $inquiries = WholesaleInquiry::query()->with('user')->latest()->paginate(20);
+
+        return view('admin.cms.inquiries', ['inquiries' => $inquiries]);
+    }
+
+    public function updateInquiryStatus(Request $request, WholesaleInquiry $inquiry): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:new,contacted,converted,closed'],
+        ]);
+
+        $inquiry->update(['status' => $validated['status']]);
+
+        return back()->with('success', 'Inquiry status updated.');
+    }
+
+    /**
+     * @return list<array{icon: string, label: string}>
+     */
+    private function parseHighlights(Request $request): array
+    {
+        $icons = $request->input('highlights_icons', []);
+        $labels = $request->input('highlights_labels', []);
+        $result = [];
+
+        foreach ($labels as $i => $label) {
+            if (trim((string) $label) !== '') {
+                $result[] = [
+                    'icon' => trim((string) ($icons[$i] ?? 'fa-check')),
+                    'label' => trim((string) $label),
+                ];
+            }
+        }
+
+        return $result;
+    }
+}

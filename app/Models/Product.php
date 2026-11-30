@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ProductFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Product extends Model
+{
+    /** @use HasFactory<ProductFactory> */
+    use HasFactory;
+
+    /** @var list<string> */
+    protected $fillable = [
+        'category_id',
+        'sku',
+        'name',
+        'slug',
+        'short_description',
+        'description',
+        'price',
+        'mrp',
+        'stock',
+        'min_order_qty',
+        'unit',
+        'image',
+        'gallery',
+        'specifications',
+        'is_new_launch',
+        'is_featured',
+        'is_active',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'price' => 'decimal:2',
+            'mrp' => 'decimal:2',
+            'stock' => 'integer',
+            'min_order_qty' => 'integer',
+            'gallery' => 'array',
+            'specifications' => 'array',
+            'is_new_launch' => 'boolean',
+            'is_featured' => 'boolean',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * Category to which this product belongs.
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Audit log records for this product.
+     */
+    public function updateLogs(): HasMany
+    {
+        return $this->hasMany(ProductUpdateLog::class)->latest();
+    }
+
+    /**
+     * Reels tagged with this product.
+     */
+    public function reels(): HasMany
+    {
+        return $this->hasMany(Reel::class);
+    }
+
+    /**
+     * Scope only active products visible to customers.
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Resolve primary image URL.
+     */
+    public function getImageUrlAttribute(): string
+    {
+        if (! empty($this->image)) {
+            if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+                return $this->image;
+            }
+
+            return asset(ltrim($this->image, '/'));
+        }
+
+        return asset('uploads/placeholders/product-default.svg');
+    }
+}

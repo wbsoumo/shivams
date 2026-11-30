@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f3f4f6"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <rect x="165" y="65" width="16" height="35" rx="4" fill="#9ca3af"/><rect x="219" y="65" width="16" height="35" rx="4" fill="#9ca3af"/><rect x="130" y="98" width="140" height="165" rx="22" fill="#ffffff" stroke="#d1d5db" stroke-width="3"/><text x="200" y="166" text-anchor="middle" fill="#dc2626" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="22">Shivam's</text><path d="M204 185 L188 212 L202 212 L196 238 L220 206 L204 206 Z" fill="#dc2626"/>
+  <rect x="85" y="308" width="230" height="46" rx="23" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+  <text x="200" y="329" text-anchor="middle" fill="#111827" font-family="Arial,sans-serif" font-weight="800" font-size="13">45W GAN PD</text>
+  <text x="200" y="346" text-anchor="middle" fill="#6b7280" font-family="Arial,sans-serif" font-size="11">Super Fast Charger</text>
+</svg>

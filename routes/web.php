@@ -1,0 +1,132 @@
+<?php
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CmsController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductImportController;
+use App\Http\Controllers\Admin\ReelController as AdminReelController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
+use Illuminate\Support\Facades\Route;
+
+// Storefront Routes
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::post('/wholesale-inquiry', [HomeController::class, 'submitInquiry'])->name('wholesale.inquiry');
+
+// Product Catalog & Search
+Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
+Route::get('/category/{slug}', [CatalogController::class, 'category'])->name('categories.show');
+Route::get('/product/{slug}', [CatalogController::class, 'show'])->name('products.show');
+Route::get('/api/search-suggestions', [CatalogController::class, 'searchSuggestions'])->name('products.suggestions');
+
+// Cart Routes
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/cart/item/{cartItem}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/item/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
+
+// Customer Authentication
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Customer Account & Order Checkout (Authenticated)
+Route::middleware(['auth'])->group(function (): void {
+    Route::get('/account', [AccountController::class, 'dashboard'])->name('account.dashboard');
+    Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
+    Route::post('/account/request-price-access', [AccountController::class, 'requestPriceAccess'])->name('account.price-access.request');
+    Route::get('/account/orders/{order}', [AccountController::class, 'showOrder'])->name('account.orders.show');
+    Route::get('/account/orders/{order}/pdf', [AccountController::class, 'downloadOrderPdf'])->name('account.orders.pdf');
+
+    Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout.index');
+    Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.store');
+    Route::get('/orders/{orderNumber}/success', [OrderController::class, 'success'])->name('orders.success');
+    Route::get('/orders/{orderNumber}/pdf', [OrderController::class, 'downloadPdf'])->name('orders.pdf');
+});
+
+// Admin Authentication
+Route::prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+
+    // Protected AdminLTE 3 Panel Routes
+    Route::middleware(['admin'])->group(function (): void {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Products CRUD
+        Route::resource('products', AdminProductController::class)->except(['show']);
+        Route::patch('products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus'])->name('products.toggle-status');
+
+        // Categories CRUD
+        Route::resource('categories', AdminCategoryController::class)->except(['show']);
+        Route::patch('categories/{category}/toggle-status', [AdminCategoryController::class, 'toggleStatus'])->name('categories.toggle-status');
+
+        // Bulk Excel/CSV Import, Pending Review, History & Rollback
+        Route::prefix('imports')->name('imports.')->group(function (): void {
+            Route::get('/', [ProductImportController::class, 'index'])->name('index');
+            Route::post('/preview', [ProductImportController::class, 'preview'])->name('preview');
+            Route::post('/confirm-stage', [ProductImportController::class, 'confirmStage'])->name('confirm-stage');
+            Route::get('/sample/{format?}', [ProductImportController::class, 'downloadSample'])->name('sample');
+
+            Route::get('/pending-reviews', [ProductImportController::class, 'pendingReviews'])->name('pending');
+            Route::post('/approve', [ProductImportController::class, 'approve'])->name('approve');
+            Route::post('/reject', [ProductImportController::class, 'reject'])->name('reject');
+            Route::post('/batch/{batch}/approve', [ProductImportController::class, 'approveBatch'])->name('batch.approve');
+            Route::post('/batch/{batch}/reject', [ProductImportController::class, 'rejectBatch'])->name('batch.reject');
+
+            Route::get('/history', [ProductImportController::class, 'history'])->name('history');
+            Route::get('/history/{batch}', [ProductImportController::class, 'showBatch'])->name('batch.show');
+            Route::post('/history/{batch}/rollback', [ProductImportController::class, 'rollback'])->name('batch.rollback');
+            Route::get('/logs', [ProductImportController::class, 'logs'])->name('logs');
+        });
+
+        // Orders & PDF
+        Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+        Route::get('orders/{order}/pdf', [AdminOrderController::class, 'downloadPdf'])->name('orders.pdf');
+
+        // Customers & Price Access Management
+        Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+        Route::get('customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
+        Route::get('customers/{customer}/edit', [AdminCustomerController::class, 'edit'])->name('customers.edit');
+        Route::put('customers/{customer}', [AdminCustomerController::class, 'update'])->name('customers.update');
+        Route::patch('customers/{customer}/toggle-active', [AdminCustomerController::class, 'toggleActive'])->name('customers.toggle-active');
+        Route::patch('customers/{customer}/toggle-price-access', [AdminCustomerController::class, 'togglePriceAccess'])->name('customers.toggle-price-access');
+
+        // Reels Section Management
+        Route::resource('reels', AdminReelController::class)->except(['show']);
+
+        // CMS: Banners, Sections, Inquiries & Site Settings
+        Route::prefix('cms')->name('cms.')->group(function (): void {
+            Route::get('/banners', [CmsController::class, 'banners'])->name('banners');
+            Route::get('/banners/create', [CmsController::class, 'createBanner'])->name('banners.create');
+            Route::post('/banners', [CmsController::class, 'storeBanner'])->name('banners.store');
+            Route::get('/banners/{banner}/edit', [CmsController::class, 'editBanner'])->name('banners.edit');
+            Route::put('/banners/{banner}', [CmsController::class, 'updateBanner'])->name('banners.update');
+            Route::delete('/banners/{banner}', [CmsController::class, 'destroyBanner'])->name('banners.destroy');
+
+            Route::get('/sections', [CmsController::class, 'sections'])->name('sections');
+            Route::post('/sections/order', [CmsController::class, 'updateSectionsOrder'])->name('sections.order');
+            Route::put('/sections/{section}', [CmsController::class, 'updateSectionContent'])->name('sections.update');
+
+            Route::get('/settings', [CmsController::class, 'settings'])->name('settings');
+            Route::post('/settings', [CmsController::class, 'updateSettings'])->name('settings.update');
+
+            Route::get('/inquiries', [CmsController::class, 'inquiries'])->name('inquiries');
+            Route::patch('/inquiries/{inquiry}/status', [CmsController::class, 'updateInquiryStatus'])->name('inquiries.status');
+        });
+    });
+});

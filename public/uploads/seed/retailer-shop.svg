@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 220">
+  <defs>
+    <filter id="s" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#7f1d1d" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <ellipse cx="140" cy="198" rx="110" ry="12" fill="#f3d5d8"/>
+  <g filter="url(#s)">
+    <!-- Shop Building -->
+    <rect x="48" y="42" width="184" height="148" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+    <!-- Red Signboard -->
+    <rect x="54" y="26" width="172" height="44" rx="8" fill="#d91e2a"/>
+    <text x="140" y="56" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="26">Shivam's</text>
+    <!-- Awning -->
+    <path d="M40 74 L240 74 L248 96 L32 96 Z" fill="#dc2626"/>
+    <rect x="58" y="74" width="22" height="22" fill="#ffffff"/>
+    <rect x="102" y="74" width="22" height="22" fill="#ffffff"/>
+    <rect x="146" y="74" width="22" height="22" fill="#ffffff"/>
+    <rect x="190" y="74" width="22" height="22" fill="#ffffff"/>
+    <!-- Display Windows & Door -->
+    <rect x="64" y="108" width="46" height="62" rx="4" fill="#fef3c7" stroke="#b91c1c" stroke-width="2"/>
+    <rect x="118" y="108" width="44" height="82" rx="4" fill="#fde68a" stroke="#b91c1c" stroke-width="2"/>
+    <rect x="170" y="108" width="46" height="62" rx="4" fill="#fef3c7" stroke="#b91c1c" stroke-width="2"/>
+    <!-- Interior product shelves hint -->
+    <line x1="70" y1="126" x2="104" y2="126" stroke="#d97706" stroke-width="2"/>
+    <line x1="70" y1="146" x2="104" y2="146" stroke="#d97706" stroke-width="2"/>
+    <line x1="176" y1="126" x2="210" y2="126" stroke="#d97706" stroke-width="2"/>
+    <line x1="176" y1="146" x2="210" y2="146" stroke="#d97706" stroke-width="2"/>
+    <!-- Base step -->
+    <rect x="42" y="186" width="196" height="10" rx="4" fill="#e5e7eb"/>
+  </g>
+  <!-- Potted plants -->
+  <rect x="26" y="168" width="20" height="24" rx="4" fill="#b45309"/>
+  <circle cx="36" cy="160" r="14" fill="#16a34a"/>
+  <rect x="234" y="168" width="20" height="24" rx="4" fill="#b45309"/>
+  <circle cx="244" cy="160" r="14" fill="#16a34a"/>
+</svg>

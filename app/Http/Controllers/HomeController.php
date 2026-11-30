@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Banner;
+use App\Models\Category;
+use App\Models\HomepageSection;
+use App\Models\Product;
+use App\Models\Reel;
+use App\Models\WholesaleInquiry;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+
+class HomeController extends Controller
+{
+    /**
+     * Render the responsive homepage driven by admin-managed sections.
+     */
+    public function index(): View
+    {
+        $sections = HomepageSection::query()
+            ->ordered()
+            ->where('is_active', true)
+            ->get()
+            ->keyBy('section_key');
+
+        $banners = Banner::query()->active()->get();
+        $categories = Category::query()->active()->get();
+
+        $featuredLimit = (int) ($sections->get('featured_products')?->content['limit'] ?? 8);
+        $featuredProducts = Product::query()
+            ->active()
+            ->with('category')
+            ->orderByDesc('is_featured')
+            ->orderByDesc('is_new_launch')
+            ->orderByDesc('id')
+            ->limit($featuredLimit > 0 ? $featuredLimit : 8)
+            ->get();
+
+        $newLaunchProducts = Product::query()
+            ->active()
+            ->where('is_new_launch', true)
+            ->with('category')
+            ->orderByDesc('id')
+            ->limit(8)
+            ->get();
+
+        $reels = Reel::query()->active()->with('product')->get();
+
+        return view('storefront.home', [
+            'sections' => $sections,
+            'banners' => $banners,
+            'categories' => $categories,
+            'featuredProducts' => $featuredProducts,
+            'newLaunchProducts' => $newLaunchProducts,
+            'reels' => $reels,
+        ]);
+    }
+
+    /**
+     * Handle retailer/wholesaler inquiry form submission.
+     */
+    public function submitInquiry(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'shop_name' => ['nullable', 'string', 'max:160'],
+            'mobile' => ['required', 'string', 'max:25'],
+            'email' => ['nullable', 'email', 'max:160'],
+            'business_type' => ['required', 'in:retailer,wholesaler,distributor'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'message' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        WholesaleInquiry::query()->create([
+            'user_id' => Auth::id(),
+            'name' => $validated['name'],
+            'shop_name' => $validated['shop_name'] ?? null,
+            'mobile' => $validated['mobile'],
+            'email' => $validated['email'] ?? null,
+            'business_type' => $validated['business_type'],
+            'city' => $validated['city'] ?? null,
+            'message' => $validated['message'] ?? null,
+            'status' => 'new',
+        ]);
+
+        return back()->with('success', 'Thank you! Your retailer/wholesaler inquiry has been received. Our team will contact you shortly.');
+    }
+}

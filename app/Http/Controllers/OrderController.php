@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\User;
+use App\Services\CartService;
+use App\Services\OrderPdfService;
+use App\Services\PricingVisibilityService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+class OrderController extends Controller
+{
+    public function __construct(
+        public CartService $cartService,
+        public PricingVisibilityService $pricingService,
+        public OrderPdfService $pdfService
+    ) {}
+
+    /**
+     * Show order checkout page (no online payment required).
+     */
+    public function checkout(): View|RedirectResponse
+    {
+        $user = Auth::user();
+        if (! $user instanceof User) {
+            return redirect()->route('login')
+                ->with('info', 'Please login or register a retailer/customer account to submit your order.');
+        }
+
+        if (! $this->pricingService->canPlaceOrders($user)) {
+            return redirect()->route('cart.index')
+                ->with('error', 'Ordering is currently restricted to price-approved accounts. Please request price access.');
+        }
+
+        $cart = $this->cartService->getCart(false);
+        $items = $cart
+            ? $cart->items()->with('product')->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
+            : collect();
+
+        if ($items->isEmpty()) {
+            return redirect()->route('cart.index')->with('error', 'Your order cart is empty.');
+        }
+
+        return view('storefront.checkout.index', [
+            'user' => $user,
+            'items' => $items,
+        ]);
+    }
+
+    /**
+     * Submit the order, automatically generate Order PDF, and clear cart.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        if (! $user instanceof User || ! $this->pricingService->canPlaceOrders($user)) {
+            return redirect()->route('login')->with('error', 'Please login with an active account to place orders.');
+        }
+
+        $validated = $request->validate([
+            'customer_name' => ['required', 'string', 'max:150'],
+            'shop_name' => ['nullable', 'string', 'max:160'],
+            'mobile' => ['required', 'string', 'max:25'],
+            'email' => ['nullable', 'email', 'max:160'],
+            'address' => ['required', 'string', 'max:1000'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'pincode' => ['nullable', 'string', 'max:20'],
+            'order_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $cart = $this->cartService->getCart(false);
+        $items = $cart
+            ? $cart->items()->with('product')->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
+            : collect();
+
+        if ($items->isEmpty()) {
+            return redirect()->route('cart.index')->with('error', 'Your order cart is empty.');
+        }
+
+        $priceAuthorized = $this->pricingService->canViewPrices($user);
+
+        $order = DB::transaction(function () use ($validated, $user, $items, $priceAuthorized): Order {
+            $totalQuantity = 0;
+            $subtotal = 0.0;
+
+            foreach ($items as $cartItem) {
+                $totalQuantity += $cartItem->quantity;
+                $subtotal += ((float) $cartItem->product->price) * $cartItem->quantity;
+            }
+
+            $orderNumber = 'SHV-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
+            while (Order::query()->where('order_number', $orderNumber)->exists()) {
+                $orderNumber = 'SHV-'.now()->format('Ymd').'-'.strtoupper(Str::random(5));
+            }
+
+            $order = Order::query()->create([
+                'order_number' => $orderNumber,
+                'user_id' => $user->id,
+                'customer_name' => $validated['customer_name'],
+                'shop_name' => $validated['shop_name'] ?? null,
+                'mobile' => $validated['mobile'],
+                'email' => $validated['email'] ?? null,
+                'address' => $validated['address'],
+                'city' => $validated['city'] ?? null,
+                'state' => $validated['state'] ?? null,
+                'pincode' => $validated['pincode'] ?? null,
+                'order_notes' => $validated['order_notes'] ?? null,
+                'price_authorized' => $priceAuthorized,
+                'total_items' => $items->count(),
+                'total_quantity' => $totalQuantity,
+                'subtotal' => $priceAuthorized ? $subtotal : 0,
+                'total_amount' => $priceAuthorized ? $subtotal : 0,
+                'status' => 'Pending',
+            ]);
+
+            foreach ($items as $cartItem) {
+                $product = $cartItem->product;
+                $unitPrice = $priceAuthorized ? (float) $product->price : 0.0;
+                OrderItem::query()->create([
+                    'order_id' => $order->id,
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'sku' => $product->sku,
+                    'unit' => $product->unit,
+                    'quantity' => $cartItem->quantity,
+                    'unit_price' => $unitPrice,
+                    'line_total' => $unitPrice * $cartItem->quantity,
+                ]);
+            }
+
+            $this->cartService->clearCart();
+
+            return $order;
+        });
+
+        // Automatically generate and store Order PDF upon order placement
+        $this->pdfService->generateAndSave($order);
+
+        return redirect()->route('orders.success', $order->order_number)
+            ->with('success', 'Order '.$order->order_number.' submitted successfully!');
+    }
+
+    /**
+     * Order confirmation & PDF download screen.
+     */
+    public function success(string $orderNumber): View
+    {
+        $order = Order::query()
+            ->where('order_number', $orderNumber)
+            ->with('items')
+            ->firstOrFail();
+
+        abort_unless($order->user_id === Auth::id() || (Auth::user()?->isAdmin() ?? false), 403);
+
+        return view('storefront.checkout.success', [
+            'order' => $order,
+        ]);
+    }
+
+    /**
+     * Download order PDF from success page.
+     */
+    public function downloadPdf(string $orderNumber): BinaryFileResponse
+    {
+        $order = Order::query()->where('order_number', $orderNumber)->firstOrFail();
+        abort_unless($order->user_id === Auth::id() || (Auth::user()?->isAdmin() ?? false), 403);
+
+        $path = $this->pdfService->ensurePdfExists($order);
+
+        return response()->download($path, $order->order_number.'.pdf');
+    }
+}

@@ -1,0 +1,284 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\HomepageSection;
+use App\Models\ImportBatch;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Reel;
+use App\Models\SiteSetting;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Tests\TestCase;
+
+class ShivamsWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    public function test_homepage_shows_active_products_and_hides_inactive_products(): void
+    {
+        $category = Category::query()->first();
+        $hiddenProduct = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Secret Inactive Charger',
+            'sku' => 'SHV-HID-999',
+            'is_active' => false,
+            'is_featured' => true,
+        ]);
+
+        $response = $this->get(route('home'));
+        $response->assertStatus(200);
+        $response->assertSee("Shivam's");
+        $response->assertSee('Shop by Category');
+        $response->assertSee('New Launches');
+        $response->assertDontSee($hiddenProduct->name);
+
+        $catalogResponse = $this->get(route('products.index'));
+        $catalogResponse->assertStatus(200);
+        $catalogResponse->assertDontSee($hiddenProduct->name);
+    }
+
+    public function test_price_visibility_is_hidden_for_guests_and_unapproved_users_but_shown_after_admin_approval(): void
+    {
+        $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+
+        $this->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('Price Visible to Approved Retailers')
+            ->assertDontSee('499.00');
+
+        $unapproved = User::factory()->create([
+            'mobile' => '9988776655',
+            'price_access' => false,
+        ]);
+
+        $this->actingAs($unapproved)
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('Request Price Access')
+            ->assertDontSee('499.00');
+
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.customers.toggle-price-access', $unapproved))
+            ->assertRedirect();
+
+        $this->assertTrue($unapproved->fresh()->price_access);
+
+        $this->actingAs($unapproved->fresh())
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('499.00');
+    }
+
+    public function test_customer_can_register_with_mobile_only_login_and_place_order_with_pdf_generation(): void
+    {
+        $product = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
+
+        $registerRes = $this->post(route('register.submit'), [
+            'name' => 'Aman Verma',
+            'mobile' => '9123456780',
+            'shop_name' => 'Verma Mobile Point',
+            'business_type' => 'retailer',
+            'address' => '12 Market Road',
+            'city' => 'Lucknow',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+            'request_price_access' => '1',
+        ]);
+
+        $registerRes->assertRedirect(route('account.dashboard'));
+        $customer = User::query()->where('mobile', '9123456780')->firstOrFail();
+        $this->assertFalse($customer->price_access);
+
+        $this->actingAs($customer)
+            ->post(route('cart.add'), [
+                'product_id' => $product->id,
+                'quantity' => 10,
+            ])
+            ->assertRedirect();
+
+        $orderRes = $this->actingAs($customer)->post(route('checkout.store'), [
+            'customer_name' => 'Aman Verma',
+            'shop_name' => 'Verma Mobile Point',
+            'mobile' => '9123456780',
+            'address' => '12 Market Road, Lucknow',
+            'city' => 'Lucknow',
+            'order_notes' => 'Urgent dispatch',
+        ]);
+
+        $order = Order::query()->where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $orderRes->assertRedirect(route('orders.success', $order->order_number));
+
+        $this->assertNotNull($order->pdf_path);
+        $this->assertTrue(File::exists(storage_path('app/'.$order->pdf_path)));
+        $this->assertFalse($order->price_authorized);
+
+        $this->actingAs($customer)
+            ->get(route('orders.pdf', $order->order_number))
+            ->assertStatus(200)
+            ->assertHeader('content-type', 'application/pdf');
+
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.status', $order), [
+                'status' => 'Dispatched',
+                'admin_notes' => 'Sent via BlueDart',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('Dispatched', $order->fresh()->status);
+
+        File::delete(storage_path('app/'.$order->pdf_path));
+    }
+
+    public function test_bulk_csv_import_validation_pending_review_approval_and_rollback(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $originalPrice = (float) $charger->price;
+
+        $csvContent = implode("\n", [
+            'sku,name,category,price,mrp,stock,unit',
+            'SHV-CHG-045,Shivam 45W GaN Fast Charger Updated,Chargers,549,1499,450,Piece',
+            'SHV-NEW-777,Shivam MagSafe Powerbank,Powerbanks,1199,2499,60,Piece',
+            'SHV-CHG-045,Duplicate SKU Row,Chargers,999,1499,10,Piece',
+            ',Missing SKU Row,Chargers,199,499,10,Piece',
+            'SHV-BAD-PRICE,Negative Price Product,Chargers,-50,200,10,Piece',
+        ]);
+
+        $file = UploadedFile::fake()->createWithContent('price_update.csv', $csvContent);
+
+        $previewRes = $this->actingAs($admin)->post(route('admin.imports.preview'), [
+            'file' => $file,
+            'import_mode' => 'mixed',
+            'notes' => 'Test bulk update',
+        ]);
+
+        $previewRes->assertStatus(200);
+        $previewRes->assertSee('Duplicate SKU in uploaded file');
+        $previewRes->assertSee('Missing SKU / Product Code');
+        $previewRes->assertSee('Invalid price value');
+        $previewRes->assertSee('SHV-NEW-777');
+
+        preg_match('/name="token"\s+value="([^"]+)"/', $previewRes->getContent(), $matches);
+        $this->assertNotEmpty($matches[1] ?? null);
+
+        $stageRes = $this->actingAs($admin)->post(route('admin.imports.confirm-stage'), [
+            'token' => $matches[1],
+        ]);
+
+        $batch = ImportBatch::query()->latest('id')->firstOrFail();
+        $stageRes->assertRedirect(route('admin.imports.pending', ['batch_id' => $batch->id]));
+
+        $this->assertSame(2, $batch->valid_rows);
+        $this->assertSame(3, $batch->error_rows);
+        $this->assertEquals($originalPrice, (float) $charger->fresh()->price);
+        $this->assertNull(Product::query()->where('sku', 'SHV-NEW-777')->first());
+
+        $this->actingAs($admin)
+            ->post(route('admin.imports.batch.approve', $batch))
+            ->assertRedirect();
+
+        $this->assertSame('approved', $batch->fresh()->status);
+        $this->assertEquals(549.00, (float) $charger->fresh()->price);
+        $this->assertNotNull(Product::query()->where('sku', 'SHV-NEW-777')->first());
+
+        $this->actingAs($admin)
+            ->post(route('admin.imports.batch.rollback', $batch))
+            ->assertRedirect();
+
+        $this->assertSame('rolled_back', $batch->fresh()->status);
+        $this->assertEquals($originalPrice, (float) $charger->fresh()->price);
+        $this->assertFalse(Product::query()->where('sku', 'SHV-NEW-777')->firstOrFail()->is_active);
+    }
+
+    public function test_admin_can_download_sample_xlsx_manage_reels_sections_and_block_customer(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $customer = User::factory()->create(['mobile' => '9000012345', 'is_active' => true]);
+
+        // Download sample XLSX
+        $this->actingAs($admin)
+            ->get(route('admin.imports.sample', 'xlsx'))
+            ->assertStatus(200);
+
+        // Admin adds a Reel
+        $this->actingAs($admin)->post(route('admin.reels.store'), [
+            'title' => 'New 65W Cable Reel',
+            'caption' => 'Bend test demo',
+            'video_type' => 'youtube',
+            'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'sort_order' => 10,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.reels.index'));
+
+        $this->assertDatabaseHas('reels', ['title' => 'New 65W Cable Reel']);
+
+        // Admin blocks customer, customer cannot log in
+        $this->actingAs($admin)
+            ->patch(route('admin.customers.toggle-active', $customer))
+            ->assertRedirect();
+
+        $this->assertFalse($customer->fresh()->is_active);
+
+        $this->post(route('login.submit'), [
+            'login' => '9000012345',
+            'password' => 'password',
+        ])->assertSessionHasErrors('login');
+
+        // Admin toggles homepage section visibility
+        $reelsSection = HomepageSection::query()->where('section_key', 'reels')->firstOrFail();
+        $allSections = HomepageSection::query()->get();
+        $orders = $allSections->pluck('sort_order', 'id')->all();
+        $actives = $allSections->where('id', '!=', $reelsSection->id)->pluck('id')->mapWithKeys(fn ($id) => [$id => '1'])->all();
+
+        $this->actingAs($admin)
+            ->post(route('admin.cms.sections.order'), [
+                'orders' => $orders,
+                'actives' => $actives,
+            ])
+            ->assertRedirect();
+
+        $this->assertFalse($reelsSection->fresh()->is_active);
+    }
+
+    public function test_admin_can_toggle_product_status_and_update_site_settings(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $product = Product::query()->firstOrFail();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.products.toggle-status', $product))
+            ->assertRedirect();
+
+        $this->assertFalse($product->fresh()->is_active);
+
+        $this->actingAs($admin)
+            ->post(route('admin.cms.settings.update'), [
+                'site_name' => "Shivam's Pro",
+                'site_tagline' => 'Quality Mobile Accessories',
+                'price_visibility_mode' => 'hidden_all',
+                'currency_symbol' => '₹',
+                'whatsapp_number' => '919999999999',
+                'instagram_url' => 'https://www.instagram.com/shivams/',
+                'allow_orders_without_price_access' => '1',
+                'show_floating_social' => '1',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('hidden_all', SiteSetting::getValue('price_visibility_mode'));
+        $this->assertSame('919999999999', SiteSetting::getValue('whatsapp_number'));
+    }
+}
