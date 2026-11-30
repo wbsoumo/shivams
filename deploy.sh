@@ -74,7 +74,7 @@ chmod -R a+rX "$PUBLIC_HTML" 2>/dev/null || true
 chmod -R 775 "$SHARED_DIR/storage" 2>/dev/null || true
 
 # 5. Run migrations safely if .env already has APP_KEY & DB_PASSWORD configured
-if grep -q '^APP_KEY=base64:' "$SHARED_DIR/.env" && grep -q '^DB_PASSWORD=.\+' "$SHARED_DIR/.env"; then
+if grep -Eq '^APP_KEY="?base64:' "$SHARED_DIR/.env" && grep -Eq '^DB_PASSWORD="?[^"]+' "$SHARED_DIR/.env"; then
     php artisan migrate --force || true
     php artisan optimize:clear || true
 fi

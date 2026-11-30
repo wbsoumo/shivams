@@ -193,6 +193,12 @@
 
                     <li class="nav-header">WEBSITE CONTENT &amp; REELS</li>
                     <li class="nav-item">
+                        <a href="{{ route('admin.media.index') }}" class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-photo-video"></i>
+                            <p>Media Gallery</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('admin.reels.index') }}" class="nav-link {{ request()->routeIs('admin.reels.*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-video"></i>
                             <p>Reels Section</p>
@@ -273,6 +279,7 @@
 <script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
 <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('vendor/adminlte/js/adminlte.min.js') }}"></script>
+@include('admin.partials.media-picker-modal')
 @stack('scripts')
 </body>
 </html>

@@ -37,7 +37,8 @@ class ReelController extends Controller
             'video_type' => ['required', 'in:upload,instagram,youtube,mp4_url'],
             'video_url' => ['nullable', 'url', 'max:500'],
             'video_file' => ['nullable', 'file', 'mimes:mp4,webm,mov', 'max:51200'],
-            'thumbnail' => ['nullable', 'image', 'max:4096'],
+            'thumbnail' => ['nullable', 'image', 'max:5120'],
+            'selected_thumbnail' => ['nullable', 'string', 'max:255'],
             'product_id' => ['nullable', 'exists:products,id'],
             'sort_order' => ['required', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
@@ -49,7 +50,7 @@ class ReelController extends Controller
 
         $thumbnail = $request->hasFile('thumbnail')
             ? $this->mediaService->upload($request->file('thumbnail'), 'reels')
-            : null;
+            : (! empty($validated['selected_thumbnail']) ? ltrim($validated['selected_thumbnail'], '/') : null);
 
         Reel::query()->create([
             'title' => $validated['title'],
@@ -82,7 +83,8 @@ class ReelController extends Controller
             'video_type' => ['required', 'in:upload,instagram,youtube,mp4_url'],
             'video_url' => ['nullable', 'url', 'max:500'],
             'video_file' => ['nullable', 'file', 'mimes:mp4,webm,mov', 'max:51200'],
-            'thumbnail' => ['nullable', 'image', 'max:4096'],
+            'thumbnail' => ['nullable', 'image', 'max:5120'],
+            'selected_thumbnail' => ['nullable', 'string', 'max:255'],
             'product_id' => ['nullable', 'exists:products,id'],
             'sort_order' => ['required', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
@@ -95,7 +97,9 @@ class ReelController extends Controller
 
         $thumbnail = $reel->thumbnail;
         if ($request->hasFile('thumbnail')) {
-            $thumbnail = $this->mediaService->upload($request->file('thumbnail'), 'reels', $reel->thumbnail);
+            $thumbnail = $this->mediaService->upload($request->file('thumbnail'), 'reels');
+        } elseif (! empty($validated['selected_thumbnail'])) {
+            $thumbnail = ltrim($validated['selected_thumbnail'], '/');
         }
 
         $reel->update([

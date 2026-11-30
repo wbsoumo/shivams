@@ -134,7 +134,11 @@
 <div id="shvDrawerBackdrop" class="shv-drawer-backdrop"></div>
 <aside id="shvMobileDrawer" class="shv-drawer" aria-label="Mobile Menu">
     <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
-        <span class="shv-brand" style="font-size: 24px;">{{ $siteName }}<sup>&reg;</sup></span>
+        @if(!empty($siteLogo))
+            <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" style="max-height: 34px; width: auto;">
+        @else
+            <span class="shv-brand" style="font-size: 24px;">{{ $siteName }}<sup>&reg;</sup></span>
+        @endif
         <button type="button" id="shvCloseDrawer" class="shv-icon-btn"><i class="fas fa-times"></i></button>
     </div>
     <div class="p-3">

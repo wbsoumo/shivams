@@ -281,4 +281,53 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertSame('hidden_all', SiteSetting::getValue('price_visibility_mode'));
         $this->assertSame('919999999999', SiteSetting::getValue('whatsapp_number'));
     }
+
+    public function test_admin_media_gallery_upload_list_and_product_gallery_rendering(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        $fakeImage = UploadedFile::fake()->image('gallery-shot.jpg', 400, 400);
+
+        $uploadRes = $this->actingAs($admin)
+            ->postJson(route('admin.media.upload'), [
+                'folder' => 'products',
+                'files' => [$fakeImage],
+            ]);
+
+        $uploadRes->assertStatus(200)->assertJsonCount(1, 'items');
+        $uploadedPath = $uploadRes->json('items.0.file_path');
+        $this->assertNotEmpty($uploadedPath);
+
+        $this->actingAs($admin)
+            ->getJson(route('admin.media.list-json', ['folder' => 'products']))
+            ->assertStatus(200)
+            ->assertJsonFragment(['file_path' => $uploadedPath]);
+
+        $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $this->actingAs($admin)
+            ->put(route('admin.products.update', $product), [
+                'category_id' => $product->category_id,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'price' => $product->price,
+                'stock' => $product->stock,
+                'min_order_qty' => $product->min_order_qty,
+                'unit' => $product->unit,
+                'selected_image' => $uploadedPath,
+                'gallery_images' => ['uploads/products/prod-sh-nb30.jpg'],
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.products.index'));
+
+        $product->refresh();
+        $this->assertSame($uploadedPath, $product->image);
+        $this->assertContains('uploads/products/prod-sh-nb30.jpg', $product->gallery);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee($uploadedPath)
+            ->assertSee('prod-sh-nb30.jpg');
+
+        File::delete(public_path($uploadedPath));
+    }
 }

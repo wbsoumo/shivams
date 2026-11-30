@@ -72,13 +72,18 @@
                 </div>
 
                 <div class="col-md-6 form-group">
-                    <label class="font-weight-bold small">Product Image</label>
+                    <label class="font-weight-bold small">Primary Product Image</label>
+                    <input type="hidden" id="prodSelectedImage" name="selected_image" value="{{ old('selected_image', $product->image) }}">
+                    <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px;">
+                        <button type="button" class="btn btn-sm btn-outline-danger font-weight-bold" data-media-picker="1" data-mode="single" data-folder="products" data-target-input="#prodSelectedImage" data-target-preview="#prodMainPreview">
+                            <i class="fas fa-images mr-1"></i> Choose or Upload with Progress
+                        </button>
+                        <span class="small text-muted">or direct file:</span>
+                    </div>
                     <input type="file" name="image" class="form-control-file" accept="image/*">
-                    @if($product->image)
-                        <div class="mt-2">
-                            <img src="{{ $product->image_url }}" alt="" style="height: 70px; border: 1px solid #E5E7EB; border-radius: 8px; padding: 4px;">
-                        </div>
-                    @endif
+                    <div class="mt-2">
+                        <img id="prodMainPreview" src="{{ $product->image ? $product->image_url : '' }}" alt="" class="{{ $product->image ? '' : 'd-none' }}" style="height: 80px; border: 1px solid #E5E7EB; border-radius: 8px; padding: 4px; background: #fff;">
+                    </div>
                 </div>
 
                 <div class="col-md-6 form-group">
@@ -97,6 +102,27 @@
                     </div>
                 </div>
 
+                <!-- Product Multi-Image Gallery -->
+                <div class="col-12 form-group border-top pt-3 mt-2">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 8px;">
+                        <label class="font-weight-bold small mb-0">Product Gallery Images (Multiple Angles / Lifestyle Shots)</label>
+                        <button type="button" id="addProductGalleryBtn" class="btn btn-sm btn-dark">
+                            <i class="fas fa-plus mr-1"></i> Add / Upload Gallery Images
+                        </button>
+                    </div>
+                    <div id="productGalleryContainer" class="row">
+                        @foreach((is_array($product->gallery) ? $product->gallery : []) as $gPath)
+                            <div class="col-6 col-sm-3 col-md-2 mb-2 prod-gal-item">
+                                <div class="border rounded p-1 bg-light position-relative text-center">
+                                    <input type="hidden" name="gallery_images[]" value="{{ $gPath }}">
+                                    <img src="{{ asset(ltrim($gPath, '/')) }}" alt="" style="height: 80px; width: 100%; object-fit: contain;">
+                                    <button type="button" class="btn btn-xs btn-danger position-absolute remove-gal-btn" style="top: 4px; right: 4px;" title="Remove">&times;</button>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
                 <div class="col-12 border-top pt-3">
                     <button type="submit" class="btn btn-shivam px-4"><i class="fas fa-save mr-1"></i> Save Product</button>
                     <a href="{{ route('admin.products.index') }}" class="btn btn-light border ml-2">Cancel</a>
@@ -105,3 +131,40 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+document.getElementById('addProductGalleryBtn')?.addEventListener('click', function () {
+    window.openShivamMediaPicker({
+        mode: 'multi',
+        defaultFolder: 'products',
+        onMultiSelect: function (items) {
+            const container = document.getElementById('productGalleryContainer');
+            items.forEach(item => {
+                const exists = Array.from(container.querySelectorAll('input[name="gallery_images[]"]'))
+                    .some(inp => inp.value === item.file_path);
+                if (exists) return;
+
+                const col = document.createElement('div');
+                col.className = 'col-6 col-sm-3 col-md-2 mb-2 prod-gal-item';
+                col.innerHTML = `
+                    <div class="border rounded p-1 bg-light position-relative text-center">
+                        <input type="hidden" name="gallery_images[]" value="${item.file_path}">
+                        <img src="${item.url}" alt="" style="height: 80px; width: 100%; object-fit: contain;">
+                        <button type="button" class="btn btn-xs btn-danger position-absolute remove-gal-btn" style="top: 4px; right: 4px;" title="Remove">&times;</button>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+    });
+});
+
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.remove-gal-btn');
+    if (btn) {
+        btn.closest('.prod-gal-item')?.remove();
+    }
+});
+</script>
+@endpush

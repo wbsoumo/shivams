@@ -19,9 +19,24 @@
         <div class="card-body p-4 p-md-5">
             <div class="row align-items-start">
                 <div class="col-md-5 mb-4 mb-md-0">
-                    <div class="p-4 rounded text-center" style="background: #F9FAFB; border: 1px solid #ECEEF2;">
-                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="img-fluid" style="max-height: 360px; object-fit: contain;">
+                    @php $galleryUrls = $product->gallery_urls; @endphp
+                    <div class="p-3 rounded text-center mb-3" style="background: #F9FAFB; border: 1px solid #ECEEF2;">
+                        <img id="shvMainProductImg" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="img-fluid rounded" style="max-height: 360px; object-fit: contain;">
                     </div>
+                    @if(count($galleryUrls) > 1)
+                        <div class="d-flex flex-wrap" style="gap: 8px;">
+                            @foreach($galleryUrls as $gIdx => $gUrl)
+                                <button
+                                    type="button"
+                                    class="btn p-1 bg-white shv-gallery-thumb {{ $gIdx === 0 ? 'border-danger' : 'border' }}"
+                                    data-img="{{ $gUrl }}"
+                                    style="width: 68px; height: 68px; border-width: 2px !important; border-radius: 10px; overflow: hidden;"
+                                >
+                                    <img src="{{ $gUrl }}" alt="" style="width: 100%; height: 100%; object-fit: contain;">
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
                 <div class="col-md-7">
@@ -138,3 +153,20 @@
     @endif
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.querySelectorAll('.shv-gallery-thumb').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        const mainImg = document.getElementById('shvMainProductImg');
+        if (mainImg) mainImg.src = btn.dataset.img;
+        document.querySelectorAll('.shv-gallery-thumb').forEach(b => {
+            b.classList.remove('border-danger');
+            b.classList.add('border');
+        });
+        btn.classList.remove('border');
+        btn.classList.add('border-danger');
+    });
+});
+</script>
+@endpush

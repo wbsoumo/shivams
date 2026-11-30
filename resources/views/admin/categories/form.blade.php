@@ -30,10 +30,16 @@
                 </div>
                 <div class="col-md-6 form-group">
                     <label class="small font-weight-bold">Category Image</label>
+                    <input type="hidden" id="catSelectedImage" name="selected_image" value="{{ old('selected_image', $category->image) }}">
+                    <div class="mb-2">
+                        <button type="button" class="btn btn-sm btn-outline-danger font-weight-bold" data-media-picker="1" data-mode="single" data-folder="categories" data-target-input="#catSelectedImage" data-target-preview="#catImgPreview">
+                            <i class="fas fa-images mr-1"></i> Choose or Upload with Progress
+                        </button>
+                    </div>
                     <input type="file" name="image" class="form-control-file" accept="image/*">
-                    @if($category->image)
-                        <div class="mt-2"><img src="{{ $category->image_url }}" alt="" style="height: 60px;"></div>
-                    @endif
+                    <div class="mt-2">
+                        <img id="catImgPreview" src="{{ $category->image ? $category->image_url : '' }}" alt="" class="{{ $category->image ? '' : 'd-none' }}" style="height: 64px; border: 1px solid #E5E7EB; border-radius: 6px; padding: 3px;">
+                    </div>
                 </div>
                 <div class="col-md-6 form-group">
                     <label class="small font-weight-bold d-block">Visibility</label>

@@ -36,10 +36,16 @@
                 </div>
                 <div class="col-md-4 form-group">
                     <label class="small font-weight-bold">Banner Image</label>
+                    <input type="hidden" id="bannerSelectedImage" name="selected_image" value="{{ old('selected_image', $banner->image) }}">
+                    <div class="mb-2">
+                        <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" data-media-picker="1" data-mode="single" data-folder="banners" data-target-input="#bannerSelectedImage" data-target-preview="#bannerImgPreview">
+                            <i class="fas fa-images mr-1"></i> Choose or Upload
+                        </button>
+                    </div>
                     <input type="file" name="image" class="form-control-file" accept="image/*">
-                    @if($banner->image)
-                        <div class="mt-2"><img src="{{ $banner->image_url }}" alt="" style="height: 60px;"></div>
-                    @endif
+                    <div class="mt-2">
+                        <img id="bannerImgPreview" src="{{ $banner->image ? $banner->image_url : '' }}" alt="" class="{{ $banner->image ? '' : 'd-none' }}" style="height: 64px; border-radius: 6px;">
+                    </div>
                 </div>
 
                 <div class="col-12 form-group">

@@ -60,10 +60,16 @@
 
                 <div class="col-md-6 form-group">
                     <label class="small font-weight-bold">Thumbnail Preview Image (9:16 recommended)</label>
+                    <input type="hidden" id="reelSelectedThumb" name="selected_thumbnail" value="{{ old('selected_thumbnail', $reel->thumbnail) }}">
+                    <div class="mb-2">
+                        <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" data-media-picker="1" data-mode="single" data-folder="reels" data-target-input="#reelSelectedThumb" data-target-preview="#reelThumbPreview">
+                            <i class="fas fa-images mr-1"></i> Choose or Upload Thumbnail
+                        </button>
+                    </div>
                     <input type="file" name="thumbnail" class="form-control-file" accept="image/*">
-                    @if($reel->thumbnail)
-                        <div class="mt-2"><img src="{{ $reel->thumbnail_url }}" alt="" style="height: 80px; border-radius: 6px;"></div>
-                    @endif
+                    <div class="mt-2">
+                        <img id="reelThumbPreview" src="{{ $reel->thumbnail ? $reel->thumbnail_url : '' }}" alt="" class="{{ $reel->thumbnail ? '' : 'd-none' }}" style="height: 80px; border-radius: 6px;">
+                    </div>
                 </div>
                 <div class="col-md-6 form-group">
                     <label class="small font-weight-bold d-block">Visibility</label>

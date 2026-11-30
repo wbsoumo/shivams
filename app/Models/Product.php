@@ -100,4 +100,30 @@ class Product extends Model
 
         return asset('uploads/placeholders/product-default.svg');
     }
+
+    /**
+     * Resolve all gallery image URLs (primary image + additional gallery images).
+     *
+     * @return list<string>
+     */
+    public function getGalleryUrlsAttribute(): array
+    {
+        $urls = [$this->image_url];
+        $extra = is_array($this->gallery) ? $this->gallery : [];
+
+        foreach ($extra as $path) {
+            if (! is_string($path) || trim($path) === '') {
+                continue;
+            }
+            $url = (str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))
+                ? $path
+                : asset(ltrim($path, '/'));
+
+            if (! in_array($url, $urls, true)) {
+                $urls[] = $url;
+            }
+        }
+
+        return $urls;
+    }
 }

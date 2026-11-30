@@ -43,7 +43,8 @@ class CategoryController extends Controller
             'description' => ['nullable', 'string'],
             'icon_class' => ['nullable', 'string', 'max:80'],
             'sort_order' => ['required', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:5120'],
+            'selected_image' => ['nullable', 'string', 'max:255'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -54,7 +55,7 @@ class CategoryController extends Controller
 
         $imagePath = $request->hasFile('image')
             ? $this->mediaService->upload($request->file('image'), 'categories')
-            : null;
+            : (! empty($validated['selected_image']) ? ltrim($validated['selected_image'], '/') : null);
 
         Category::query()->create([
             'name' => $validated['name'],
@@ -83,13 +84,16 @@ class CategoryController extends Controller
             'description' => ['nullable', 'string'],
             'icon_class' => ['nullable', 'string', 'max:80'],
             'sort_order' => ['required', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:5120'],
+            'selected_image' => ['nullable', 'string', 'max:255'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $imagePath = $category->image;
         if ($request->hasFile('image')) {
-            $imagePath = $this->mediaService->upload($request->file('image'), 'categories', $category->image);
+            $imagePath = $this->mediaService->upload($request->file('image'), 'categories');
+        } elseif (! empty($validated['selected_image'])) {
+            $imagePath = ltrim($validated['selected_image'], '/');
         }
 
         $category->update([

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImportController;
@@ -108,6 +109,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         // Reels Section Management
         Route::resource('reels', AdminReelController::class)->except(['show']);
+
+        // Media Gallery & Upload Manager
+        Route::get('media', [AdminMediaController::class, 'index'])->name('media.index');
+        Route::get('media/list-json', [AdminMediaController::class, 'listJson'])->name('media.list-json');
+        Route::post('media/upload', [AdminMediaController::class, 'upload'])->name('media.upload');
+        Route::delete('media/{medium}', [AdminMediaController::class, 'destroy'])->name('media.destroy');
 
         // CMS: Banners, Sections, Inquiries & Site Settings
         Route::prefix('cms')->name('cms.')->group(function (): void {

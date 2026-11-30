@@ -19,14 +19,20 @@
                     <input type="text" name="site_tagline" class="form-control" value="{{ old('site_tagline', $settings['site_tagline'] ?? '') }}">
                 </div>
                 <div class="col-md-4 form-group">
-                    <label class="small font-weight-bold">Upload Custom Logo (Optional)</label>
+                    <label class="small font-weight-bold">Website Logo</label>
+                    <input type="hidden" id="settingsSelectedLogo" name="selected_logo" value="{{ old('selected_logo', $settings['site_logo'] ?? '') }}">
+                    <div class="mb-2">
+                        <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" data-media-picker="1" data-mode="single" data-folder="settings" data-target-input="#settingsSelectedLogo" data-target-preview="#settingsLogoPreview">
+                            <i class="fas fa-images mr-1"></i> Choose or Upload Logo
+                        </button>
+                    </div>
                     <input type="file" name="site_logo" class="form-control-file" accept="image/*">
-                    @if(!empty($settings['site_logo']))
-                        <div class="mt-2 d-flex align-items-center" style="gap: 10px;">
-                            <img src="{{ asset(ltrim($settings['site_logo'], '/')) }}" alt="Logo" style="height: 36px;">
+                    <div class="mt-2 d-flex align-items-center" style="gap: 10px;">
+                        <img id="settingsLogoPreview" src="{{ !empty($settings['site_logo']) ? asset(ltrim($settings['site_logo'], '/')) : '' }}" alt="Logo" class="{{ !empty($settings['site_logo']) ? '' : 'd-none' }}" style="height: 38px; border: 1px solid #E5E7EB; border-radius: 6px; padding: 2px; background: #fff;">
+                        @if(!empty($settings['site_logo']))
                             <label class="small mb-0 text-danger"><input type="checkbox" name="remove_logo" value="1"> Reset to wordmark</label>
-                        </div>
-                    @endif
+                        @endif
+                    </div>
                 </div>
 
                 <div class="col-12 mt-3 mb-2"><h5 class="font-weight-bold text-danger border-bottom pb-2">Price Visibility &amp; Ordering Rules</h5></div>

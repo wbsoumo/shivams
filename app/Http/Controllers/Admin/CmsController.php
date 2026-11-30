@@ -50,7 +50,8 @@ class CmsController extends Controller
             'subtitle' => ['nullable', 'string', 'max:255'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'cta_link' => ['nullable', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'image', 'max:5120'],
+            'selected_image' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['required', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             'highlights_icons' => ['nullable', 'array'],
@@ -59,7 +60,7 @@ class CmsController extends Controller
 
         $imagePath = $request->hasFile('image')
             ? $this->mediaService->upload($request->file('image'), 'banners')
-            : null;
+            : (! empty($validated['selected_image']) ? ltrim($validated['selected_image'], '/') : null);
 
         Banner::query()->create([
             'eyebrow' => $validated['eyebrow'] ?? null,
@@ -89,14 +90,17 @@ class CmsController extends Controller
             'subtitle' => ['nullable', 'string', 'max:255'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'cta_link' => ['nullable', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'image', 'max:5120'],
+            'selected_image' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['required', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $imagePath = $banner->image;
         if ($request->hasFile('image')) {
-            $imagePath = $this->mediaService->upload($request->file('image'), 'banners', $banner->image);
+            $imagePath = $this->mediaService->upload($request->file('image'), 'banners');
+        } elseif (! empty($validated['selected_image'])) {
+            $imagePath = ltrim($validated['selected_image'], '/');
         }
 
         $banner->update([
@@ -161,7 +165,8 @@ class CmsController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'subtitle' => ['nullable', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'image', 'max:5120'],
+            'selected_image' => ['nullable', 'string', 'max:255'],
         ]);
 
         $content = $section->content ?? [];
@@ -171,8 +176,9 @@ class CmsController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $oldImage = is_string($content['image'] ?? null) ? $content['image'] : null;
-            $content['image'] = $this->mediaService->upload($request->file('image'), 'banners', $oldImage);
+            $content['image'] = $this->mediaService->upload($request->file('image'), 'banners');
+        } elseif (! empty($validated['selected_image'])) {
+            $content['image'] = ltrim($validated['selected_image'], '/');
         }
 
         if ($section->section_key === 'benefits' && $request->has('benefit_titles')) {
@@ -225,15 +231,16 @@ class CmsController extends Controller
             'instagram_url' => ['nullable', 'url', 'max:500'],
             'price_visibility_mode' => ['required', 'in:approved_only,logged_in_only,hidden_all,public'],
             'currency_symbol' => ['required', 'string', 'max:10'],
-            'site_logo' => ['nullable', 'image', 'max:2048'],
+            'site_logo' => ['nullable', 'image', 'max:5120'],
+            'selected_logo' => ['nullable', 'string', 'max:255'],
         ]);
 
         if ($request->hasFile('site_logo')) {
-            $oldLogo = SiteSetting::getValue('site_logo');
-            $logoPath = $this->mediaService->upload($request->file('site_logo'), 'settings', $oldLogo);
+            $logoPath = $this->mediaService->upload($request->file('site_logo'), 'settings');
             SiteSetting::setValue('site_logo', $logoPath, 'branding');
+        } elseif (! empty($validated['selected_logo'])) {
+            SiteSetting::setValue('site_logo', ltrim($validated['selected_logo'], '/'), 'branding');
         } elseif ($request->boolean('remove_logo')) {
-            $this->mediaService->deleteIfCustom(SiteSetting::getValue('site_logo'));
             SiteSetting::setValue('site_logo', '', 'branding');
         }
 

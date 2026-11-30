@@ -77,7 +77,12 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
             'min_order_qty' => ['required', 'integer', 'min:1'],
             'unit' => ['required', 'string', 'max:40'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'image', 'max:5120'],
+            'selected_image' => ['nullable', 'string', 'max:255'],
+            'gallery_images' => ['nullable', 'array'],
+            'gallery_images.*' => ['string', 'max:255'],
+            'gallery_files' => ['nullable', 'array'],
+            'gallery_files.*' => ['image', 'max:5120'],
             'is_new_launch' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
@@ -91,7 +96,9 @@ class ProductController extends Controller
 
         $imagePath = $request->hasFile('image')
             ? $this->mediaService->upload($request->file('image'), 'products')
-            : null;
+            : (! empty($validated['selected_image']) ? ltrim($validated['selected_image'], '/') : null);
+
+        $gallery = $this->buildGalleryArray($request);
 
         $product = Product::query()->create([
             'category_id' => $validated['category_id'] ?? null,
@@ -106,6 +113,7 @@ class ProductController extends Controller
             'min_order_qty' => $validated['min_order_qty'],
             'unit' => $validated['unit'],
             'image' => $imagePath,
+            'gallery' => $gallery,
             'is_new_launch' => $request->boolean('is_new_launch'),
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active'),
@@ -152,7 +160,12 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
             'min_order_qty' => ['required', 'integer', 'min:1'],
             'unit' => ['required', 'string', 'max:40'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'image', 'max:5120'],
+            'selected_image' => ['nullable', 'string', 'max:255'],
+            'gallery_images' => ['nullable', 'array'],
+            'gallery_images.*' => ['string', 'max:255'],
+            'gallery_files' => ['nullable', 'array'],
+            'gallery_files.*' => ['image', 'max:5120'],
             'is_new_launch' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
@@ -162,8 +175,12 @@ class ProductController extends Controller
 
         $imagePath = $product->image;
         if ($request->hasFile('image')) {
-            $imagePath = $this->mediaService->upload($request->file('image'), 'products', $product->image);
+            $imagePath = $this->mediaService->upload($request->file('image'), 'products');
+        } elseif (! empty($validated['selected_image'])) {
+            $imagePath = ltrim($validated['selected_image'], '/');
         }
+
+        $gallery = $this->buildGalleryArray($request);
 
         $product->update([
             'category_id' => $validated['category_id'] ?? null,
@@ -177,6 +194,7 @@ class ProductController extends Controller
             'min_order_qty' => $validated['min_order_qty'],
             'unit' => $validated['unit'],
             'image' => $imagePath,
+            'gallery' => $gallery,
             'is_new_launch' => $request->boolean('is_new_launch'),
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active'),
@@ -242,5 +260,30 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Product "'.$name.'" deleted.');
+    }
+
+    /**
+     * Collect gallery paths from Media Picker inputs and newly uploaded gallery files.
+     *
+     * @return list<string>
+     */
+    private function buildGalleryArray(Request $request): array
+    {
+        $paths = [];
+        foreach ($request->input('gallery_images', []) as $path) {
+            $clean = ltrim(trim((string) $path), '/');
+            if ($clean !== '' && ! in_array($clean, $paths, true)) {
+                $paths[] = $clean;
+            }
+        }
+
+        foreach ($request->file('gallery_files', []) as $file) {
+            $uploaded = $this->mediaService->upload($file, 'products');
+            if (! in_array($uploaded, $paths, true)) {
+                $paths[] = $uploaded;
+            }
+        }
+
+        return $paths;
     }
 }

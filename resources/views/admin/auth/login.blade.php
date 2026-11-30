@@ -11,8 +11,14 @@
 <div class="login-box">
     <div class="card card-outline" style="border-top: 4px solid #D91E2A; border-radius: 14px; overflow: hidden;">
         <div class="card-header text-center bg-white py-3">
-            <a href="{{ route('home') }}" class="h2 font-weight-bold" style="color: #D91E2A; font-style: italic;">
-                Shivam's <small class="text-muted" style="font-size: 13px; font-style: normal;">Admin</small>
+            <a href="{{ route('home') }}">
+                @if(!empty($siteSettings['site_logo']))
+                    <img src="{{ asset(ltrim($siteSettings['site_logo'], '/')) }}" alt="Shivam's" style="max-height: 44px; width: auto;">
+                @else
+                    <span class="h2 font-weight-bold" style="color: #D91E2A; font-style: italic;">
+                        Shivam's <small class="text-muted" style="font-size: 13px; font-style: normal;">Admin</small>
+                    </span>
+                @endif
             </a>
         </div>
         <div class="card-body">

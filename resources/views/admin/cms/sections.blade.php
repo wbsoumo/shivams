@@ -74,7 +74,17 @@
                                     <div class="col-6 form-group"><label>Button Text</label><input type="text" name="content[button_text]" class="form-control form-control-sm" value="{{ $c['button_text'] ?? 'Contact Now' }}"></div>
                                     <div class="col-6 form-group"><label>Button Link</label><input type="text" name="content[button_link]" class="form-control form-control-sm" value="{{ $c['button_link'] ?? '#wholesale-inquiry' }}"></div>
                                 </div>
-                                <div class="form-group"><label>Section Illustration Image</label><input type="file" name="image" class="form-control-file" accept="image/*"></div>
+                                <div class="form-group">
+                                    <label>Section Illustration Image</label>
+                                    <input type="hidden" id="secImg{{ $section->id }}" name="selected_image" value="{{ $c['image'] ?? '' }}">
+                                    <div class="mb-1">
+                                        <button type="button" class="btn btn-xs btn-outline-danger" data-media-picker="1" data-mode="single" data-folder="banners" data-target-input="#secImg{{ $section->id }}" data-target-preview="#secPrev{{ $section->id }}">
+                                            <i class="fas fa-images mr-1"></i> Choose or Upload
+                                        </button>
+                                    </div>
+                                    <input type="file" name="image" class="form-control-file" accept="image/*">
+                                    <img id="secPrev{{ $section->id }}" src="{{ !empty($c['image']) ? asset(ltrim($c['image'], '/')) : '' }}" alt="" class="mt-1 {{ !empty($c['image']) ? '' : 'd-none' }}" style="height: 50px; border-radius: 6px;">
+                                </div>
                             @elseif($section->section_key === 'new_launches')
                                 <div class="row">
                                     <div class="col-6 form-group"><label>Gold Word</label><input type="text" name="content[highlight_word]" class="form-control form-control-sm" value="{{ $c['highlight_word'] ?? 'New' }}"></div>
@@ -85,7 +95,17 @@
                                     <div class="col-6 form-group"><label>Button Text</label><input type="text" name="content[button_text]" class="form-control form-control-sm" value="{{ $c['button_text'] ?? 'View All New Launches' }}"></div>
                                     <div class="col-6 form-group"><label>Button Link</label><input type="text" name="content[button_link]" class="form-control form-control-sm" value="{{ $c['button_link'] ?? '/products?new_launches=1' }}"></div>
                                 </div>
-                                <div class="form-group"><label>Banner Right Image</label><input type="file" name="image" class="form-control-file" accept="image/*"></div>
+                                <div class="form-group">
+                                    <label>Banner Right Image</label>
+                                    <input type="hidden" id="secImg{{ $section->id }}" name="selected_image" value="{{ $c['image'] ?? '' }}">
+                                    <div class="mb-1">
+                                        <button type="button" class="btn btn-xs btn-outline-danger" data-media-picker="1" data-mode="single" data-folder="banners" data-target-input="#secImg{{ $section->id }}" data-target-preview="#secPrev{{ $section->id }}">
+                                            <i class="fas fa-images mr-1"></i> Choose or Upload
+                                        </button>
+                                    </div>
+                                    <input type="file" name="image" class="form-control-file" accept="image/*">
+                                    <img id="secPrev{{ $section->id }}" src="{{ !empty($c['image']) ? asset(ltrim($c['image'], '/')) : '' }}" alt="" class="mt-1 {{ !empty($c['image']) ? '' : 'd-none' }}" style="height: 50px; border-radius: 6px;">
+                                </div>
                             @elseif($section->section_key === 'order_cta')
                                 <div class="row">
                                     <div class="col-6 form-group"><label>CTA Text</label><input type="text" name="content[button_text]" class="form-control form-control-sm" value="{{ $c['button_text'] ?? 'Order Our Products Now' }}"></div>
