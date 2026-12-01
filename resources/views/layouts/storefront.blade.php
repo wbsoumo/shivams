@@ -7,7 +7,7 @@
     <title>@yield('title', ($siteSettings['site_name'] ?? "Shivam's").' — Mobile Accessories & Wholesale Ordering')</title>
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/shivams.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/shivams.css') }}?v={{ file_exists(public_path('css/shivams.css')) ? filemtime(public_path('css/shivams.css')) : '20261201' }}">
     @stack('styles')
 </head>
 <body>
@@ -304,7 +304,7 @@
 
 <script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
 <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('js/shivams.js') }}"></script>
+<script src="{{ asset('js/shivams.js') }}?v={{ file_exists(public_path('js/shivams.js')) ? filemtime(public_path('js/shivams.js')) : '20261201' }}"></script>
 @stack('scripts')
 </body>
 </html>
