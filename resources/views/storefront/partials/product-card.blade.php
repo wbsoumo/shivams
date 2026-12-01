@@ -1,6 +1,10 @@
 @php
     $pricingService = app(\App\Services\PricingVisibilityService::class);
     $showProductPrice = $pricingService->canViewProductPrice(auth()->user(), $product);
+    $moq = max(1, (int) $product->min_order_qty);
+    $cartEntry = ($cartProductMap ?? [])[$product->id] ?? null;
+    $inCartQty = $cartEntry ? max($moq, (int) $cartEntry['quantity']) : $moq;
+    $updateUrl = $cartEntry ? route('cart.update', $cartEntry['item_id']) : '';
 @endphp
 <div class="shv-product-card">
     <a href="{{ route('products.show', $product->slug) }}" class="shv-product-img-wrap">
@@ -10,22 +14,27 @@
         @elseif($product->is_featured)
             <span class="shv-product-badge shv-badge-featured">Hot</span>
         @endif
+
+        <span class="shv-stock-badge {{ $product->stock > 0 ? 'in-stock' : 'out-of-stock' }}">
+            {{ $product->stock > 0 ? 'In Stock' : 'Out of Stock' }}
+        </span>
     </a>
+
     <div class="shv-product-body">
         <div class="shv-product-meta">
             <span>{{ $product->category?->name ?? 'Accessory' }}</span>
             <span>{{ $product->sku }}</span>
         </div>
-        <a href="{{ route('products.show', $product->slug) }}" class="shv-product-title" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 38px;">
+
+        <a href="{{ route('products.show', $product->slug) }}" class="shv-product-title">
             {{ $product->name }}
         </a>
-        @if($product->short_description)
-            <p class="small text-muted mb-2" style="line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px;">
-                {{ $product->short_description }}
-            </p>
-        @endif
 
-        <div class="shv-price-box">
+        <div class="shv-price-box"
+            data-ajax-cart-box="1"
+            data-product-id="{{ $product->id }}"
+            data-moq="{{ $moq }}"
+            data-update-url="{{ $updateUrl }}">
             @if($showProductPrice)
                 <div class="d-flex align-items-baseline flex-wrap mb-2">
                     <span class="shv-price-current">{{ $currencySymbol }}{{ number_format((float) $product->price, 2) }}</span>
@@ -35,21 +44,24 @@
                 </div>
             @endif
 
-            <div class="d-flex align-items-center justify-content-between small text-muted mb-2">
-                <span>MOQ: {{ $product->min_order_qty }} {{ $product->unit }}</span>
-                <span class="{{ $product->stock > 0 ? 'text-success' : 'text-danger' }} font-weight-bold">
-                    {{ $product->stock > 0 ? 'In Stock' : 'Out of Stock' }}
-                </span>
-            </div>
-
-            <form action="{{ route('cart.add') }}" method="POST">
+            <form action="{{ route('cart.add') }}" method="POST" class="shv-card-add-form {{ $cartEntry ? 'd-none' : '' }}" data-ajax-cart-form="1">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
-                <input type="hidden" name="quantity" value="{{ $product->min_order_qty }}">
-                <button type="submit" class="shv-btn-red w-100 py-2" style="font-size: 13px; letter-spacing: 0.02em;">
+                <input type="hidden" name="quantity" value="{{ $moq }}">
+                <button type="submit" class="shv-btn-red w-100 py-2" style="font-size: 12.5px; letter-spacing: 0.02em;">
                     <i class="fas fa-cart-plus"></i> ADD TO CART
                 </button>
             </form>
+
+            <div class="shv-card-stepper {{ $cartEntry ? '' : 'd-none' }}" data-card-stepper="1">
+                <button type="button" class="shv-stepper-btn" data-step="dec" title="Decrease quantity (Min {{ $moq }})" {{ $inCartQty <= $moq ? 'disabled' : '' }}>
+                    <i class="fas fa-minus"></i>
+                </button>
+                <span class="shv-stepper-count" data-step-qty="1">{{ $inCartQty }}</span>
+                <button type="button" class="shv-stepper-btn" data-step="inc" title="Increase quantity">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
         </div>
     </div>
 </div>

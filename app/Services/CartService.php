@@ -119,6 +119,30 @@ class CartService
     }
 
     /**
+     * Map active cart items keyed by product_id for inline product-card MOQ steppers.
+     *
+     * @return array<int, array{item_id: int, quantity: int}>
+     */
+    public function getProductQuantityMap(): array
+    {
+        $cart = $this->getCart(false);
+        if (! $cart) {
+            return [];
+        }
+
+        return $cart->items()
+            ->whereHas('product', fn ($q) => $q->where('is_active', true))
+            ->get(['id', 'product_id', 'quantity'])
+            ->mapWithKeys(fn (CartItem $item): array => [
+                $item->product_id => [
+                    'item_id' => $item->id,
+                    'quantity' => $item->quantity,
+                ],
+            ])
+            ->all();
+    }
+
+    /**
      * Clear active cart.
      */
     public function clearCart(): void

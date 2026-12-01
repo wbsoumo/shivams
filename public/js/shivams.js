@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
     // Mobile Drawer
     const drawer = document.getElementById('shvMobileDrawer');
     const backdrop = document.getElementById('shvDrawerBackdrop');
@@ -94,7 +96,141 @@ document.addEventListener('DOMContentLoaded', function () {
         setInterval(() => showSlide(currentSlide + 1), 6000);
     }
 
-    // Reels Modal Player
+    // AJAX Add-to-Cart + Inline MOQ Stepper (never reloads or scrolls page to top)
+    function updateCartBadges(count) {
+        if (count === undefined || count === null) return;
+        document.querySelectorAll('.shv-cart-badge').forEach(b => {
+            b.textContent = count;
+        });
+    }
+
+    document.querySelectorAll('[data-ajax-cart-box]').forEach(function (box) {
+        const form = box.querySelector('[data-ajax-cart-form]');
+        const stepper = box.querySelector('[data-card-stepper]');
+        const qtyEl = box.querySelector('[data-step-qty]');
+        const decBtn = box.querySelector('[data-step="dec"]');
+        const incBtn = box.querySelector('[data-step="inc"]');
+        const moq = Math.max(1, parseInt(box.dataset.moq || '1', 10));
+
+        function syncStepper(qty) {
+            const safeQty = Math.max(moq, parseInt(qty || moq, 10));
+            if (qtyEl) qtyEl.textContent = safeQty;
+            if (decBtn) decBtn.disabled = safeQty <= moq;
+        }
+
+        if (form) {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrf,
+                            'Accept': 'application/json',
+                        },
+                        body: new FormData(form),
+                    });
+
+                    if (!res.ok) {
+                        form.submit();
+                        return;
+                    }
+
+                    const data = await res.json();
+                    if (data.update_url) {
+                        box.dataset.updateUrl = data.update_url;
+                    }
+                    syncStepper(data.quantity || moq);
+                    form.classList.add('d-none');
+                    if (stepper) stepper.classList.remove('d-none');
+                    updateCartBadges(data.cart_count);
+                } catch (err) {
+                    form.submit();
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            });
+        }
+
+        async function updateInlineQty(nextQty) {
+            const updateUrl = box.dataset.updateUrl;
+            const target = Math.max(moq, Math.min(10000, parseInt(nextQty || moq, 10)));
+            syncStepper(target);
+            if (!updateUrl) return;
+
+            try {
+                const body = new FormData();
+                body.append('_method', 'PATCH');
+                body.append('quantity', String(target));
+
+                const res = await fetch(updateUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrf,
+                        'Accept': 'application/json',
+                    },
+                    body: body,
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    syncStepper(data.quantity || target);
+                    updateCartBadges(data.cart_count);
+                }
+            } catch (err) {
+                // Keep UI reactive cleanly
+            }
+        }
+
+        incBtn?.addEventListener('click', function () {
+            const current = parseInt(qtyEl?.textContent || String(moq), 10);
+            updateInlineQty(current + 1);
+        });
+
+        decBtn?.addEventListener('click', function () {
+            const current = parseInt(qtyEl?.textContent || String(moq), 10);
+            if (current <= moq) {
+                syncStepper(moq);
+                return;
+            }
+            updateInlineQty(current - 1);
+        });
+    });
+
+    // Collapsible One-Line Partner With Shivam's Form
+    const partnerToggle = document.getElementById('shvPartnerToggle');
+    const partnerCard = partnerToggle?.closest('.shv-partner-card');
+    if (partnerToggle && partnerCard) {
+        partnerToggle.addEventListener('click', function () {
+            const open = partnerCard.classList.toggle('is-open');
+            partnerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
+
+    // Reels Auto-Scroll Strip & Modal Autoplay Player
+    const reelsTrack = document.getElementById('shvReelsTrack');
+    if (reelsTrack) {
+        let reelPaused = false;
+        reelsTrack.addEventListener('mouseenter', () => { reelPaused = true; });
+        reelsTrack.addEventListener('mouseleave', () => { reelPaused = false; });
+        reelsTrack.addEventListener('touchstart', () => { reelPaused = true; }, { passive: true });
+
+        setInterval(function () {
+            if (reelPaused) return;
+            const maxScroll = reelsTrack.scrollWidth - reelsTrack.clientWidth;
+            if (maxScroll <= 10) return;
+            const step = Math.max(200, Math.round(reelsTrack.clientWidth * 0.65));
+            if (reelsTrack.scrollLeft + 10 >= maxScroll) {
+                reelsTrack.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                reelsTrack.scrollBy({ left: step, behavior: 'smooth' });
+            }
+        }, 3500);
+    }
+
     const reelCards = document.querySelectorAll('[data-reel-trigger]');
     const reelModal = document.getElementById('shvReelModal');
     const reelBody = document.getElementById('shvReelModalBody');
@@ -105,10 +241,14 @@ document.addEventListener('DOMContentLoaded', function () {
     reelCards.forEach(card => {
         card.addEventListener('click', function () {
             const type = card.dataset.videoType;
-            const source = card.dataset.videoSource;
+            let source = card.dataset.videoSource || '';
             const originalUrl = card.dataset.videoOriginal;
             const title = card.dataset.reelTitle || '';
             const caption = card.dataset.reelCaption || '';
+
+            if (type === 'youtube' && source && !source.includes('autoplay=')) {
+                source += (source.includes('?') ? '&' : '?') + 'autoplay=1';
+            }
 
             if (reelTitle) reelTitle.textContent = title;
             if (reelCaption) reelCaption.textContent = caption;

@@ -51,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
                 'navCategories' => Category::query()->active()->get(),
                 'cartItemCount' => $cartService->getItemCount(),
                 'cartDistinctCount' => $cartService->getDistinctCount(),
+                'cartProductMap' => $cartService->getProductQuantityMap(),
                 'canViewPrices' => $canViewPrices,
                 'canPlaceOrders' => $canPlaceOrders,
                 'pricingService' => $pricingService,

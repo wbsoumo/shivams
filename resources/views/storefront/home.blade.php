@@ -4,8 +4,18 @@
 
 @section('content')
     @foreach($sections as $sectionKey => $section)
-        @if($sectionKey === 'hero_banner' && $banners->isNotEmpty())
-            <!-- 1. Homepage Promotional Banner -->
+        @if($sectionKey === 'order_cta')
+            <!-- Half-Width Big ORDER NOW Button on Top -->
+            <section class="shv-container my-3">
+                <div class="shv-order-top-wrap">
+                    <a href="{{ route('order.categories') }}" class="shv-order-top-btn">
+                        ORDER NOW
+                    </a>
+                </div>
+            </section>
+
+        @elseif($sectionKey === 'hero_banner' && $banners->isNotEmpty())
+            <!-- Sliding Banner Image Carousel on Top -->
             <section class="shv-hero-section">
                 <div class="shv-container">
                     @foreach($banners as $idx => $banner)
@@ -20,25 +30,12 @@
                                         <p class="shv-hero-subtitle">{{ $banner->subtitle }}</p>
                                     @endif
 
-                                    @if(!empty($banner->highlights) && is_array($banner->highlights))
-                                        <div class="shv-hero-highlights">
-                                            @foreach($banner->highlights as $pill)
-                                                <div class="shv-hero-pill">
-                                                    <div class="shv-hero-pill-icon">
-                                                        <i class="fas {{ $pill['icon'] ?? 'fa-check' }}"></i>
-                                                    </div>
-                                                    <span>{{ $pill['label'] ?? '' }}</span>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    @endif
-
                                     <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
-                                        <a href="{{ route('order.categories') }}" class="shv-btn-red px-4 py-3" style="font-size: 15px;">
+                                        <a href="{{ route('order.categories') }}" class="shv-btn-red px-4 py-2" style="font-size: 14px;">
                                             <i class="fas fa-shopping-bag"></i> ORDER NOW <i class="fas fa-arrow-right"></i>
                                         </a>
                                         @if($banner->cta_text)
-                                            <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-outline">
+                                            <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-outline py-2 px-3" style="font-size: 14px;">
                                                 {{ $banner->cta_text }}
                                             </a>
                                         @endif
@@ -61,24 +58,20 @@
                 </div>
             </section>
 
-        @elseif($sectionKey === 'order_cta')
-            @php $c = $section->content ?? []; @endphp
-            <section class="shv-container my-3">
-                <a href="{{ route('order.categories') }}" class="shv-order-cta-bar">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span class="shv-order-cta-divider"></span>
-                    <span>ORDER NOW &mdash; Select Category (Accessories / Schemes / Battery)</span>
-                    <i class="fas fa-arrow-right"></i>
-                </a>
-            </section>
-
         @elseif($sectionKey === 'retailer_banner')
             @php
                 $c = $section->content ?? [];
                 $shopImg = ! empty($c['image']) ? asset(ltrim($c['image'], '/')) : asset('uploads/seed/retailer-shop.svg');
                 $waNumber = preg_replace('/[^0-9]/', '', (string) ($siteSettings['whatsapp_number'] ?? '918987017699'));
                 $waLink = 'https://wa.me/'.$waNumber.'?text='.urlencode("Hello Shivam's Team, I am a Retailer/Wholesaler looking for bulk deals & support.");
+                $trustBadges = [
+                    ['icon' => 'fa-shield-alt', 'label' => 'Trusted Brand'],
+                    ['icon' => 'fa-award', 'label' => 'Wide Range'],
+                    ['icon' => 'fa-handshake', 'label' => 'Best Support'],
+                    ['icon' => 'fa-truck', 'label' => 'Pan India Supply'],
+                ];
             @endphp
+            <!-- Storefront Left + Retailer/Wholesaler Right + One-Row Buttons + 4 Trust Badges Underneath -->
             <section id="retailer-wholesale" class="shv-container my-4">
                 <div class="shv-retailer-card">
                     <div class="shv-retailer-media">
@@ -86,32 +79,46 @@
                     </div>
                     <div>
                         <h2 class="shv-retailer-title">
-                            {{ $c['prefix_text'] ?? 'Are You a' }}<br>
+                            {{ $c['prefix_text'] ?? 'Are You a' }}
                             <span class="red">{{ $c['highlight_one'] ?? 'Retailer' }}</span>
                             {{ $c['middle_text'] ?? 'or' }}
                             <span class="red">{{ $c['highlight_two'] ?? 'Wholesaler?' }}</span>
                         </h2>
                         <p class="text-muted mb-3">Get Best Prices, Bulk Deals &amp; Dedicated Business Support.</p>
-                        <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
-                            <a href="{{ $c['button_link'] ?? '#wholesale-inquiry' }}" class="shv-btn-red">
-                                <i class="far fa-handshake"></i> CONTACT NOW <i class="fas fa-arrow-right"></i>
+                        <div class="shv-retailer-btns">
+                            <a href="{{ $c['button_link'] ?? '#wholesale-inquiry' }}" class="shv-btn-red shv-retailer-btn">
+                                <i class="far fa-handshake"></i> Contact Us
                             </a>
                             @if(!empty($waNumber))
-                                <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-success rounded-pill px-4 py-2 font-weight-bold" style="font-size: 14px;">
-                                    <i class="fab fa-whatsapp mr-1"></i> WhatsApp Enquiry
+                                <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-success rounded-pill font-weight-bold shv-retailer-btn">
+                                    <i class="fab fa-whatsapp"></i> WhatsApp Enquiry
                                 </a>
                             @endif
                         </div>
                     </div>
                 </div>
+
+                <!-- 4 Trust Options Directly Under the Storefront Section -->
+                <div class="shv-trust-strip">
+                    @foreach($trustBadges as $pill)
+                        <div class="shv-trust-item">
+                            <div class="shv-hero-pill-icon">
+                                <i class="fas {{ $pill['icon'] }}"></i>
+                            </div>
+                            <span>{{ $pill['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </section>
 
         @elseif($sectionKey === 'categories' && $categories->isNotEmpty())
             @php $c = $section->content ?? []; @endphp
+            <!-- Shop by Category with Rounded Icons -->
             <section class="shv-container my-5">
                 <div class="shv-section-heading">
                     <h2>{{ $section->title ?: 'Shop by Category' }}</h2>
                 </div>
+
                 <div class="shv-category-grid">
                     @foreach($categories as $category)
                         <a href="{{ route('categories.show', $category->slug) }}" class="shv-category-card">
@@ -125,11 +132,11 @@
                     @if(($c['show_all_card'] ?? true))
                         <a href="{{ route('order.categories') }}" class="shv-category-card">
                             <div class="shv-category-thumb" style="background: #FDF1F2; border-color: #F4C7CB;">
-                                <div class="d-grid" style="display: grid; grid-template-columns: repeat(2, 22px); gap: 8px;">
-                                    <span style="width:22px;height:22px;border:3px solid var(--shv-red);border-radius:6px;display:block;"></span>
-                                    <span style="width:22px;height:22px;border:3px solid var(--shv-red);border-radius:6px;display:block;"></span>
-                                    <span style="width:22px;height:22px;border:3px solid var(--shv-red);border-radius:6px;display:block;"></span>
-                                    <span style="width:22px;height:22px;border:3px solid var(--shv-red);border-radius:6px;display:block;"></span>
+                                <div class="d-grid" style="display: grid; grid-template-columns: repeat(2, 20px); gap: 7px;">
+                                    <span style="width:20px;height:20px;border:3px solid var(--shv-red);border-radius:50%;display:block;"></span>
+                                    <span style="width:20px;height:20px;border:3px solid var(--shv-red);border-radius:50%;display:block;"></span>
+                                    <span style="width:20px;height:20px;border:3px solid var(--shv-red);border-radius:50%;display:block;"></span>
+                                    <span style="width:20px;height:20px;border:3px solid var(--shv-red);border-radius:50%;display:block;"></span>
                                 </div>
                             </div>
                             <div class="shv-category-name">{{ $c['all_card_label'] ?? 'All Products' }}</div>
@@ -138,67 +145,74 @@
                 </div>
             </section>
 
+        @elseif($sectionKey === 'featured_products' && $products->isNotEmpty())
+            <!-- Unified Products Section (12 Products Per Page) -->
+            <section id="home-products" class="shv-container my-5">
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 10px; border-color: #F3D5D8 !important;">
+                    <div class="d-flex align-items-center" style="gap: 10px;">
+                        <span style="width: 5px; height: 26px; background: var(--shv-red); border-radius: 4px; display: inline-block;"></span>
+                        <h2 class="h4 font-weight-bold mb-0">Products</h2>
+                    </div>
+                    <a href="{{ route('products.index') }}" class="shv-btn-outline py-1 px-3" style="font-size: 12px;">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="shv-product-grid">
+                    @foreach($products as $product)
+                        @include('storefront.partials.product-card', ['product' => $product])
+                    @endforeach
+                </div>
+
+                @if($products->hasPages())
+                    <div class="mt-4 d-flex justify-content-center">
+                        {{ $products->fragment('home-products')->links() }}
+                    </div>
+                @endif
+            </section>
+
         @elseif($sectionKey === 'new_launches')
             @php
                 $c = $section->content ?? [];
                 $launchImg = ! empty($c['image']) ? asset(ltrim($c['image'], '/')) : asset('uploads/seed/new-launch-cables.svg');
             @endphp
+            <!-- Compact New Launches Card + Larger Photo + Button on Photo Bottom-Right -->
             <section class="shv-container my-4">
                 <div class="shv-new-launches-banner">
                     <div>
                         <h2 class="shv-new-launches-title">
                             <span class="gold">{{ $c['highlight_word'] ?? 'New' }}</span> {{ $c['rest_title'] ?? 'Launches' }}
                         </h2>
-                        <p class="mb-2" style="color: #E5E7EB; max-width: 420px;">
+                        <p class="mb-0 small" style="color: #E5E7EB; max-width: 360px;">
                             {{ $c['description'] ?? 'Explore Our Latest & Most Innovative Products.' }}
                         </p>
+                    </div>
+                    <div class="shv-new-launches-media">
+                        <img src="{{ $launchImg }}" alt="New Launches">
                         <a href="{{ $c['button_link'] ?? route('products.index', ['new_launches' => 1]) }}" class="shv-new-launches-btn">
                             {{ $c['button_text'] ?? 'View All New Launches' }} <i class="fas fa-arrow-right"></i>
                         </a>
                     </div>
-                    <div class="text-center">
-                        <img src="{{ $launchImg }}" alt="New Launches" style="max-width: 320px; width: 100%; height: auto; border-radius: 12px;">
-                    </div>
                 </div>
             </section>
 
-        @elseif($sectionKey === 'featured_products')
-            <!-- 5. Section-by-Section Homepage Product Listing -->
-            @foreach($productSections as $pSec)
-                @if($pSec['products']->isNotEmpty())
-                    <section id="section-{{ $pSec['key'] }}" class="shv-container my-5">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 10px; border-color: #F3D5D8 !important;">
-                            <div class="d-flex align-items-center" style="gap: 10px;">
-                                <span style="width: 5px; height: 28px; background: var(--shv-red); border-radius: 4px; display: inline-block;"></span>
-                                <div>
-                                    <h2 class="h5 font-weight-bold mb-0" style="letter-spacing: 0.03em;">{{ $pSec['title'] }}</h2>
-                                    <p class="small text-muted mb-0">{{ $pSec['subtitle'] }}</p>
-                                </div>
-                            </div>
-                            <a href="{{ $pSec['link'] }}" class="shv-btn-outline py-1 px-3" style="font-size: 12px;">
-                                View All <i class="fas fa-arrow-right"></i>
-                            </a>
-                        </div>
-
-                        <div class="shv-product-grid">
-                            @foreach($pSec['products']->take(8) as $product)
-                                @include('storefront.partials.product-card', ['product' => $product])
-                            @endforeach
-                        </div>
-                    </section>
-                @endif
-            @endforeach
-
         @elseif($sectionKey === 'reels' && $reels->isNotEmpty())
+            <!-- Product Reels & Shorts with Wavy Heading Lines + Shorter Height + Autoplay -->
             <section id="reels" class="shv-container my-5">
-                <div class="shv-section-heading">
-                    <h2>{{ $section->title ?: 'Product Reels' }}</h2>
+                <div class="shv-wavy-heading">
+                    <svg class="shv-wave-line" viewBox="0 0 80 12" fill="none" aria-hidden="true">
+                        <path d="M2 6 Q 10 1, 18 6 T 34 6 T 50 6 T 66 6 T 78 6" stroke="#D91E2A" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                    <h2>{{ $section->title ?: 'Product Reels & Shorts' }}</h2>
+                    <svg class="shv-wave-line" viewBox="0 0 80 12" fill="none" aria-hidden="true">
+                        <path d="M2 6 Q 10 1, 18 6 T 34 6 T 50 6 T 66 6 T 78 6" stroke="#D91E2A" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
                 </div>
                 @if($section->subtitle)
-                    <p class="text-center text-muted small mb-4">{{ $section->subtitle }}</p>
+                    <p class="text-center text-muted small mb-3">{{ $section->subtitle }}</p>
                 @endif
 
-                <div class="shv-reels-track">
+                <div class="shv-reels-track" id="shvReelsTrack">
                     @foreach($reels as $reel)
                         <div
                             class="shv-reel-card"
@@ -209,7 +223,11 @@
                             data-reel-title="{{ $reel->title }}"
                             data-reel-caption="{{ $reel->caption }}"
                         >
-                            <img src="{{ $reel->thumbnail_url }}" alt="{{ $reel->title }}" loading="lazy">
+                            @if(in_array($reel->video_type, ['upload', 'mp4_url'], true) && !empty($reel->playable_source))
+                                <video src="{{ $reel->playable_source }}" autoplay muted loop playsinline preload="metadata" poster="{{ $reel->thumbnail_url }}"></video>
+                            @else
+                                <img src="{{ $reel->thumbnail_url }}" alt="{{ $reel->title }}" loading="lazy">
+                            @endif
                             <div class="shv-reel-overlay">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <span class="badge badge-danger px-2 py-1" style="background: rgba(217,30,42,0.9);">
@@ -221,10 +239,7 @@
                                 </div>
                                 <div class="shv-reel-play"><i class="fas fa-play ml-1"></i></div>
                                 <div>
-                                    <div class="font-weight-bold" style="font-size: 14px; line-height: 1.3;">{{ $reel->title }}</div>
-                                    @if($reel->caption)
-                                        <div class="small" style="color: #E5E7EB; font-size: 12px;">{{ \Illuminate\Support\Str::limit($reel->caption, 55) }}</div>
-                                    @endif
+                                    <div class="font-weight-bold" style="font-size: 13px; line-height: 1.25;">{{ $reel->title }}</div>
                                 </div>
                             </div>
                         </div>
@@ -235,10 +250,11 @@
         @elseif($sectionKey === 'benefits')
             @php $items = $section->content['items'] ?? []; @endphp
             @if(!empty($items))
-                <section class="shv-container my-5">
-                    <div class="shv-benefits-grid">
+                <!-- Single-Line Benefits Strip -->
+                <section class="shv-container my-4">
+                    <div class="shv-benefits-row">
                         @foreach($items as $item)
-                            <div class="shv-benefit-item">
+                            <div class="shv-benefit-inline-item">
                                 <i class="fas {{ $item['icon'] ?? 'fa-check-circle' }}"></i>
                                 <span>{{ $item['title'] ?? '' }}</span>
                             </div>
@@ -249,67 +265,69 @@
         @endif
     @endforeach
 
-    <!-- Retailer / Wholesaler Inquiry Form Section -->
-    <section id="wholesale-inquiry" class="shv-container my-5">
-        <div class="card border-0 shadow-sm" style="border-radius: 20px; background: #F9FAFB; border: 1px solid #E5E7EB !important;">
-            <div class="card-body p-4 p-md-5">
-                <div class="row align-items-center">
-                    <div class="col-lg-5 mb-4 mb-lg-0">
-                        <span class="badge px-3 py-2 mb-2" style="background: var(--shv-purple-soft); color: var(--shv-purple); font-weight: 700;">
-                            B2B &amp; DEALER SUPPORT
-                        </span>
-                        <h3 class="font-weight-bold mb-2">Partner With Shivam's</h3>
-                        <p class="text-muted mb-3">
-                            Submit your shop details to receive wholesale catalogs, dealer margin sheets, and instant price access approval.
-                        </p>
-                        <div class="small text-muted">
-                            <div class="mb-2"><i class="fas fa-check-circle text-danger mr-2"></i> Direct manufacturer-level pricing</div>
-                            <div class="mb-2"><i class="fas fa-check-circle text-danger mr-2"></i> Fast Pan-India transport &amp; courier dispatch</div>
-                            <div><i class="fas fa-check-circle text-danger mr-2"></i> Dedicated replacement warranty support</div>
+    <!-- Partner With Shivam's: One-Line Collapsible (Closed by Default) -->
+    @php $hasInquiryErrors = $errors->hasAny(['name', 'mobile', 'business_type', 'email', 'city', 'message']); @endphp
+    <section id="wholesale-inquiry" class="shv-container my-4 pb-2">
+        <div class="shv-partner-card {{ $hasInquiryErrors ? 'is-open' : '' }}">
+            <button
+                type="button"
+                class="shv-partner-toggle"
+                id="shvPartnerToggle"
+                aria-expanded="{{ $hasInquiryErrors ? 'true' : 'false' }}"
+                aria-controls="shvPartnerBody"
+            >
+                <div class="d-flex align-items-center" style="gap: 10px; min-width: 0;">
+                    <span class="badge px-2 py-1" style="background: var(--shv-purple-soft); color: var(--shv-purple); font-weight: 700; font-size: 11px;">
+                        B2B
+                    </span>
+                    <span class="font-weight-bold text-dark text-truncate" style="font-size: 15px;">Partner With Shivam's</span>
+                    <span class="small text-muted d-none d-md-inline">— Get wholesale catalogs &amp; dealer margin sheets</span>
+                </div>
+                <i class="fas fa-chevron-down shv-partner-arrow"></i>
+            </button>
+
+            <div class="shv-partner-body" id="shvPartnerBody">
+                <div class="p-4 border-top">
+                    <form action="{{ route('wholesale.inquiry') }}" method="POST" class="row">
+                        @csrf
+                        <div class="col-md-4 form-group">
+                            <label class="small font-weight-bold">Your Name *</label>
+                            <input type="text" name="name" class="form-control" required value="{{ old('name', auth()->user()?->name) }}" placeholder="Full name">
                         </div>
-                    </div>
-                    <div class="col-lg-7">
-                        <form action="{{ route('wholesale.inquiry') }}" method="POST" class="row">
-                            @csrf
-                            <div class="col-md-6 form-group">
-                                <label class="small font-weight-bold">Your Name *</label>
-                                <input type="text" name="name" class="form-control" required value="{{ old('name', auth()->user()?->name) }}" placeholder="Full name">
-                            </div>
-                            <div class="col-md-6 form-group">
-                                <label class="small font-weight-bold">Shop / Business Name</label>
-                                <input type="text" name="shop_name" class="form-control" value="{{ old('shop_name', auth()->user()?->shop_name) }}" placeholder="Mobile shop or firm name">
-                            </div>
-                            <div class="col-md-6 form-group">
-                                <label class="small font-weight-bold">Mobile Number *</label>
-                                <input type="text" name="mobile" class="form-control" required value="{{ old('mobile', auth()->user()?->mobile) }}" placeholder="10-digit WhatsApp / mobile">
-                            </div>
-                            <div class="col-md-6 form-group">
-                                <label class="small font-weight-bold">Business Type *</label>
-                                <select name="business_type" class="form-control" required>
-                                    <option value="retailer">Mobile Retailer</option>
-                                    <option value="wholesaler">Wholesaler / Bulk Buyer</option>
-                                    <option value="distributor">Regional Distributor</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6 form-group">
-                                <label class="small font-weight-bold">City</label>
-                                <input type="text" name="city" class="form-control" value="{{ old('city', auth()->user()?->city) }}" placeholder="City / State">
-                            </div>
-                            <div class="col-md-6 form-group">
-                                <label class="small font-weight-bold">Email (Optional)</label>
-                                <input type="email" name="email" class="form-control" value="{{ old('email', auth()->user()?->email) }}" placeholder="email@example.com">
-                            </div>
-                            <div class="col-12 form-group">
-                                <label class="small font-weight-bold">Requirement / Message</label>
-                                <textarea name="message" rows="2" class="form-control" placeholder="Tell us which categories or bulk quantities you need...">{{ old('message') }}</textarea>
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" class="shv-btn-red">
-                                    <i class="fas fa-paper-plane"></i> Submit Wholesale Inquiry
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        <div class="col-md-4 form-group">
+                            <label class="small font-weight-bold">Shop / Business Name</label>
+                            <input type="text" name="shop_name" class="form-control" value="{{ old('shop_name', auth()->user()?->shop_name) }}" placeholder="Mobile shop or firm name">
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="small font-weight-bold">Mobile Number *</label>
+                            <input type="text" name="mobile" class="form-control" required value="{{ old('mobile', auth()->user()?->mobile) }}" placeholder="10-digit WhatsApp / mobile">
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="small font-weight-bold">Business Type *</label>
+                            <select name="business_type" class="form-control" required>
+                                <option value="retailer">Mobile Retailer</option>
+                                <option value="wholesaler">Wholesaler / Bulk Buyer</option>
+                                <option value="distributor">Regional Distributor</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="small font-weight-bold">City</label>
+                            <input type="text" name="city" class="form-control" value="{{ old('city', auth()->user()?->city) }}" placeholder="City / State">
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="small font-weight-bold">Email (Optional)</label>
+                            <input type="email" name="email" class="form-control" value="{{ old('email', auth()->user()?->email) }}" placeholder="email@example.com">
+                        </div>
+                        <div class="col-12 form-group">
+                            <label class="small font-weight-bold">Requirement / Message</label>
+                            <textarea name="message" rows="2" class="form-control" placeholder="Tell us which categories or bulk quantities you need...">{{ old('message') }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="shv-btn-red">
+                                <i class="fas fa-paper-plane"></i> Submit Wholesale Inquiry
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

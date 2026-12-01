@@ -31,61 +31,14 @@ class HomeController extends Controller
         $categories = Category::query()->active()->get();
         $priceGroups = PriceGroup::query()->active()->get();
 
-        $allActiveProducts = Product::query()
+        $products = Product::query()
             ->active()
             ->with(['category.priceGroup', 'priceGroup'])
             ->orderByDesc('is_featured')
             ->orderByDesc('is_new_launch')
             ->orderBy('id')
-            ->get();
-
-        $chargers = $allActiveProducts->filter(fn (Product $p): bool => $p->category?->slug === 'chargers')->values();
-        $earphonesNeckbands = $allActiveProducts->filter(
-            fn (Product $p): bool => in_array($p->category?->slug, ['earbuds-tws', 'neckbands', 'earphones'], true)
-        )->values();
-        $cables = $allActiveProducts->filter(fn (Product $p): bool => $p->category?->slug === 'cables')->values();
-        $batteries = $allActiveProducts->filter(fn (Product $p): bool => $p->category?->slug === 'batteries')->values();
-        $otherAccessories = $allActiveProducts->filter(
-            fn (Product $p): bool => ! in_array($p->category?->slug, ['chargers', 'earbuds-tws', 'neckbands', 'earphones', 'cables', 'batteries'], true)
-        )->values();
-
-        $productSections = [
-            [
-                'key' => 'chargers',
-                'title' => 'CHARGERS',
-                'subtitle' => 'Fast GaN, PD & QC 3.0 Wall Adapters',
-                'link' => route('categories.show', 'chargers'),
-                'products' => $chargers,
-            ],
-            [
-                'key' => 'earphones-neckbands',
-                'title' => 'EARPHONES & NECKBANDS',
-                'subtitle' => 'TWS Earbuds, Dolby Neckbands & Wired Audio',
-                'link' => route('categories.show', 'neckbands'),
-                'products' => $earphonesNeckbands,
-            ],
-            [
-                'key' => 'cables',
-                'title' => 'CABLES',
-                'subtitle' => '65W Braided Type-C, Micro USB & 3-in-1 Fast Cables',
-                'link' => route('categories.show', 'cables'),
-                'products' => $cables,
-            ],
-            [
-                'key' => 'batteries',
-                'title' => 'BATTERIES',
-                'subtitle' => 'High-Capacity Replacement Batteries with Dual IC',
-                'link' => route('categories.show', 'batteries'),
-                'products' => $batteries,
-            ],
-            [
-                'key' => 'other-accessories',
-                'title' => 'OTHER ACCESSORIES',
-                'subtitle' => 'Powerbanks, Memory Cards, Mobile Stands & Car Mounts',
-                'link' => route('products.index'),
-                'products' => $otherAccessories,
-            ],
-        ];
+            ->paginate(12)
+            ->withQueryString();
 
         $reels = Reel::query()->active()->with('product')->get();
 
@@ -94,7 +47,7 @@ class HomeController extends Controller
             'banners' => $banners,
             'categories' => $categories,
             'priceGroups' => $priceGroups,
-            'productSections' => $productSections,
+            'products' => $products,
             'reels' => $reels,
         ]);
     }

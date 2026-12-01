@@ -480,10 +480,21 @@ class DatabaseSeeder extends Seeder
         // 6. Homepage Sections (manageable visibility & ordering from Admin)
         $sections = [
             [
+                'section_key' => 'order_cta',
+                'title' => 'Order Now CTA',
+                'subtitle' => 'Half-width Order Now bar at top of storefront',
+                'sort_order' => 1,
+                'is_active' => true,
+                'content' => [
+                    'button_text' => 'ORDER NOW',
+                    'button_link' => '/order-now',
+                ],
+            ],
+            [
                 'section_key' => 'hero_banner',
                 'title' => 'Hero Banner Carousel',
-                'subtitle' => 'Main hero slider at the top of the storefront',
-                'sort_order' => 1,
+                'subtitle' => 'Sliding banner carousel at the top of the storefront',
+                'sort_order' => 2,
                 'is_active' => true,
                 'content' => [],
             ],
@@ -491,28 +502,17 @@ class DatabaseSeeder extends Seeder
                 'section_key' => 'retailer_banner',
                 'title' => 'Retailer or Wholesaler Banner',
                 'subtitle' => 'Are You a Retailer or Wholesaler?',
-                'sort_order' => 2,
+                'sort_order' => 3,
                 'is_active' => true,
                 'content' => [
                     'prefix_text' => 'Are You a',
                     'highlight_one' => 'Retailer',
                     'middle_text' => 'or',
                     'highlight_two' => 'Wholesaler?',
-                    'description' => 'Get Best Prices, Bulk Deals & Business Support',
-                    'button_text' => 'Contact Now',
+                    'description' => 'Get Best Prices, Bulk Deals & Dedicated Business Support.',
+                    'button_text' => 'Contact Us',
                     'button_link' => '#wholesale-inquiry',
                     'image' => 'uploads/seed/retailer-shop.svg',
-                ],
-            ],
-            [
-                'section_key' => 'order_cta',
-                'title' => 'Order Our Products Now CTA',
-                'subtitle' => 'Quick product ordering call-to-action strip',
-                'sort_order' => 3,
-                'is_active' => true,
-                'content' => [
-                    'button_text' => 'Order Our Products Now',
-                    'button_link' => '/products',
                 ],
             ],
             [
@@ -527,10 +527,20 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
             [
+                'section_key' => 'featured_products',
+                'title' => 'Products',
+                'subtitle' => 'Fast-moving mobile accessories ready for instant ordering',
+                'sort_order' => 5,
+                'is_active' => true,
+                'content' => [
+                    'limit' => 12,
+                ],
+            ],
+            [
                 'section_key' => 'new_launches',
                 'title' => 'New Launches',
                 'subtitle' => 'Explore Our Latest & Most Innovative Products.',
-                'sort_order' => 5,
+                'sort_order' => 6,
                 'is_active' => true,
                 'content' => [
                     'highlight_word' => 'New',
@@ -539,16 +549,6 @@ class DatabaseSeeder extends Seeder
                     'button_text' => 'View All New Launches',
                     'button_link' => '/products?new_launches=1',
                     'image' => 'uploads/banners/hero-eb30.jpg',
-                ],
-            ],
-            [
-                'section_key' => 'featured_products',
-                'title' => 'Featured Products',
-                'subtitle' => 'Fast-moving mobile accessories ready for instant ordering',
-                'sort_order' => 6,
-                'is_active' => true,
-                'content' => [
-                    'limit' => 8,
                 ],
             ],
             [

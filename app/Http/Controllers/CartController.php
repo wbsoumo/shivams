@@ -58,12 +58,18 @@ class CartController extends Controller
         $moq = max(1, (int) $product->min_order_qty);
         $quantity = isset($validated['quantity']) ? max($moq, (int) $validated['quantity']) : $moq;
 
-        $this->cartService->addProduct($product, $quantity);
+        $cartItem = $this->cartService->addProduct($product, $quantity);
         $count = $this->cartService->getItemCount();
 
         if ($request->expectsJson()) {
             return response()->json([
+                'ok' => true,
                 'message' => $product->name.' added to your order cart.',
+                'product_id' => $product->id,
+                'item_id' => $cartItem->id,
+                'quantity' => $cartItem->quantity,
+                'min_order_qty' => $moq,
+                'update_url' => route('cart.update', $cartItem),
                 'cart_count' => $count,
             ]);
         }

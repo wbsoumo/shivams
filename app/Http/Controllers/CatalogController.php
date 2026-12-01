@@ -55,7 +55,7 @@ class CatalogController extends Controller
             default => $query->orderByDesc('is_featured')->orderByDesc('id'),
         };
 
-        $products = $query->paginate(16)->withQueryString();
+        $products = $query->paginate(12)->withQueryString();
         $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
 
         return view('storefront.products.index', [
@@ -107,7 +107,7 @@ class CatalogController extends Controller
             default => $query->orderByDesc('is_featured')->orderByDesc('id'),
         };
 
-        $products = $query->paginate(16)->withQueryString();
+        $products = $query->paginate(12)->withQueryString();
         $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
 
         return view('storefront.products.index', [
@@ -147,7 +147,7 @@ class CatalogController extends Controller
             default => $query->orderByDesc('is_featured')->orderByDesc('id'),
         };
 
-        $products = $query->paginate(16)->withQueryString();
+        $products = $query->paginate(12)->withQueryString();
         $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
 
         return view('storefront.products.index', [

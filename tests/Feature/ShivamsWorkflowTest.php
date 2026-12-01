@@ -463,21 +463,40 @@ class ShivamsWorkflowTest extends TestCase
             ->assertDontSee('989.00');
     }
 
-    public function test_homepage_displays_all_five_category_product_sections_and_retailer_cta(): void
+    public function test_homepage_v2_layout_compact_cards_ajax_cart_moq_and_collapsible_partner(): void
     {
-        $this->get(route('home'))
-            ->assertStatus(200)
+        $response = $this->get(route('home'));
+        $response->assertStatus(200)
             ->assertSee('ORDER NOW')
             ->assertSee('Retailer')
             ->assertSee('Wholesaler?')
-            ->assertSee('Get Best Prices, Bulk Deals', false)
-            ->assertSee('CONTACT NOW')
+            ->assertSee('Contact Us')
+            ->assertSee('WhatsApp Enquiry')
+            ->assertSee('Trusted Brand')
+            ->assertSee('Pan India Supply')
+            ->assertSee('Products')
             ->assertSee('ADD TO CART')
-            ->assertSee('CHARGERS')
-            ->assertSee('EARPHONES & NECKBANDS')
-            ->assertSee('CABLES')
-            ->assertSee('BATTERIES')
-            ->assertSee('OTHER ACCESSORIES');
+            ->assertSee('shv-stock-badge', false)
+            ->assertSee('shv-wave-line', false)
+            ->assertSee('Pan India Delivery')
+            ->assertSee('After-Sales Support')
+            ->assertSee('shvPartnerToggle', false)
+            ->assertDontSee('MOQ:');
+
+        // AJAX Add-to-Cart returns MOQ quantity & inline stepper endpoints (no page reload/scroll jump)
+        $cable = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
+        $this->postJson(route('cart.add'), [
+            'product_id' => $cable->id,
+            'quantity' => $cable->min_order_qty,
+        ])
+            ->assertStatus(200)
+            ->assertJson([
+                'ok' => true,
+                'product_id' => $cable->id,
+                'quantity' => 10,
+                'min_order_qty' => 10,
+            ])
+            ->assertJsonStructure(['item_id', 'update_url', 'cart_count']);
     }
 
     public function test_category_wise_order_pdf_groups_items_and_hides_empty_categories(): void
