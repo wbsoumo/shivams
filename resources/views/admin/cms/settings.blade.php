@@ -38,8 +38,9 @@
                         <div class="row">
                             <div class="col-md-9 form-group">
                                 <label>Global Price Visibility Mode *</label>
-                                @php $mode = old('price_visibility_mode', $settings['price_visibility_mode'] ?? 'approved_only'); @endphp
+                                @php $mode = old('price_visibility_mode', $settings['price_visibility_mode'] ?? 'category_toggle'); @endphp
                                 <select name="price_visibility_mode" class="form-control">
+                                    <option value="category_toggle" {{ $mode === 'category_toggle' ? 'selected' : '' }}>Per-Category ON/OFF Control (All Accessories / Running Schemes / Battery)</option>
                                     <option value="approved_only" {{ $mode === 'approved_only' ? 'selected' : '' }}>Only Approved Customers (Hidden from guests &amp; unapproved accounts)</option>
                                     <option value="logged_in_only" {{ $mode === 'logged_in_only' ? 'selected' : '' }}>Any Logged-In Customer</option>
                                     <option value="hidden_all" {{ $mode === 'hidden_all' ? 'selected' : '' }}>Hide Prices From All Customers (Allow Orders Without Prices)</option>

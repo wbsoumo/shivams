@@ -11,12 +11,14 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
+        'category_name',
         'product_name',
         'sku',
         'unit',
         'quantity',
         'unit_price',
         'line_total',
+        'price_visible',
     ];
 
     /**
@@ -28,6 +30,7 @@ class OrderItem extends Model
             'quantity' => 'integer',
             'unit_price' => 'decimal:2',
             'line_total' => 'decimal:2',
+            'price_visible' => 'boolean',
         ];
     }
 

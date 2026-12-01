@@ -17,6 +17,7 @@ class Product extends Model
     /** @var list<string> */
     protected $fillable = [
         'category_id',
+        'price_group_id',
         'sku',
         'name',
         'slug',
@@ -59,6 +60,24 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Master price group controlling Price ON/OFF visibility.
+     */
+    public function priceGroup(): BelongsTo
+    {
+        return $this->belongsTo(PriceGroup::class);
+    }
+
+    /**
+     * Check whether this product's price group is currently set to ON.
+     */
+    public function isGroupPriceVisible(): bool
+    {
+        $group = $this->priceGroup ?? $this->category?->priceGroup;
+
+        return $group ? (bool) $group->price_visible : false;
     }
 
     /**

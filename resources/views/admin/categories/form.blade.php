@@ -41,6 +41,18 @@
                     <div class="card-header"><h3 class="card-title"><i class="fas fa-sliders-h text-danger"></i> Display &amp; Media</h3></div>
                     <div class="card-body">
                         <div class="form-group">
+                            <label>Price Control Collection</label>
+                            <select name="price_group_id" class="form-control">
+                                <option value="">— Default (Follows Main Setting) —</option>
+                                @foreach($priceGroups ?? [] as $pg)
+                                    <option value="{{ $pg->id }}" {{ (int) old('price_group_id', $category->price_group_id) === $pg->id ? 'selected' : '' }}>
+                                        {{ $pg->code }} {{ $pg->name }} ({{ $pg->price_visible ? 'ON' : 'OFF' }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group">
                             <label>Sort Order *</label>
                             <input type="number" min="0" name="sort_order" class="form-control tabular-nums" required value="{{ old('sort_order', $category->sort_order ?? 0) }}">
                         </div>

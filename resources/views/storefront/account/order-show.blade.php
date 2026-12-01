@@ -39,6 +39,9 @@
                 </div>
             </div>
 
+            @php
+                $anyVisiblePrices = $order->price_authorized || $order->items->contains(fn ($i) => (bool) $i->price_visible);
+            @endphp
             <div class="table-responsive">
                 <table class="table table-bordered">
                     <thead class="bg-light small">
@@ -47,7 +50,7 @@
                             <th>SKU</th>
                             <th>Product</th>
                             <th class="text-center">Qty</th>
-                            @if($order->price_authorized)
+                            @if($anyVisiblePrices)
                                 <th class="text-right">Unit Price</th>
                                 <th class="text-right">Line Total</th>
                             @endif
@@ -55,19 +58,29 @@
                     </thead>
                     <tbody>
                         @foreach($order->items as $idx => $item)
+                            @php $itemVisible = $item->price_visible ?? $order->price_authorized; @endphp
                             <tr>
                                 <td>{{ $idx + 1 }}</td>
                                 <td><code>{{ $item->sku }}</code></td>
-                                <td class="font-weight-bold">{{ $item->product_name }}</td>
+                                <td class="font-weight-bold">
+                                    {{ $item->product_name }}
+                                    @if($item->category_name)
+                                        <div class="text-muted font-weight-normal" style="font-size: 11px;">{{ $item->category_name }}</div>
+                                    @endif
+                                </td>
                                 <td class="text-center">{{ $item->quantity }} {{ $item->unit }}</td>
-                                @if($order->price_authorized)
-                                    <td class="text-right">{{ $currencySymbol }}{{ number_format((float) $item->unit_price, 2) }}</td>
-                                    <td class="text-right font-weight-bold">{{ $currencySymbol }}{{ number_format((float) $item->line_total, 2) }}</td>
+                                @if($anyVisiblePrices)
+                                    <td class="text-right">
+                                        {{ $itemVisible ? $currencySymbol.number_format((float) $item->unit_price, 2) : 'Hidden' }}
+                                    </td>
+                                    <td class="text-right font-weight-bold">
+                                        {{ $itemVisible ? $currencySymbol.number_format((float) $item->line_total, 2) : 'Hidden' }}
+                                    </td>
                                 @endif
                             </tr>
                         @endforeach
                     </tbody>
-                    @if($order->price_authorized)
+                    @if($anyVisiblePrices)
                         <tfoot>
                             <tr>
                                 <th colspan="5" class="text-right">Grand Total</th>

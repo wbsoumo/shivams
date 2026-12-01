@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\PriceGroup;
 use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class CategoryController extends Controller
     {
         return view('admin.categories.form', [
             'category' => new Category(['is_active' => true, 'sort_order' => (int) Category::query()->max('sort_order') + 1]),
+            'priceGroups' => PriceGroup::query()->orderBy('sort_order')->get(),
         ]);
     }
 
@@ -40,6 +42,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['nullable', 'string', 'max:160', 'unique:categories,slug'],
+            'price_group_id' => ['nullable', 'exists:price_groups,id'],
             'description' => ['nullable', 'string'],
             'icon_class' => ['nullable', 'string', 'max:80'],
             'sort_order' => ['required', 'integer', 'min:0'],
@@ -60,6 +63,7 @@ class CategoryController extends Controller
         Category::query()->create([
             'name' => $validated['name'],
             'slug' => $slug,
+            'price_group_id' => $validated['price_group_id'] ?? null,
             'description' => $validated['description'] ?? null,
             'icon_class' => $validated['icon_class'] ?? null,
             'sort_order' => $validated['sort_order'],
@@ -73,7 +77,10 @@ class CategoryController extends Controller
 
     public function edit(Category $category): View
     {
-        return view('admin.categories.form', ['category' => $category]);
+        return view('admin.categories.form', [
+            'category' => $category,
+            'priceGroups' => PriceGroup::query()->orderBy('sort_order')->get(),
+        ]);
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -81,6 +88,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['nullable', 'string', 'max:160', Rule::unique('categories', 'slug')->ignore($category->id)],
+            'price_group_id' => ['nullable', 'exists:price_groups,id'],
             'description' => ['nullable', 'string'],
             'icon_class' => ['nullable', 'string', 'max:80'],
             'sort_order' => ['required', 'integer', 'min:0'],
@@ -99,6 +107,7 @@ class CategoryController extends Controller
         $category->update([
             'name' => $validated['name'],
             'slug' => ! empty($validated['slug']) ? Str::slug($validated['slug']) : $category->slug,
+            'price_group_id' => $validated['price_group_id'] ?? null,
             'description' => $validated['description'] ?? null,
             'icon_class' => $validated['icon_class'] ?? null,
             'sort_order' => $validated['sort_order'],

@@ -55,12 +55,22 @@
 <header class="shv-header">
     <div class="shv-container">
         <div class="shv-nav-row">
-            <!-- Mobile Hamburger -->
-            <button type="button" id="shvOpenDrawer" class="shv-icon-btn shv-mobile-toggle" aria-label="Menu">
-                <i class="fas fa-bars"></i>
-            </button>
+            <!-- Left: Mobile Hamburger & Desktop Navigation -->
+            <div class="shv-nav-left">
+                <button type="button" id="shvOpenDrawer" class="shv-icon-btn shv-mobile-toggle" aria-label="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
 
-            <!-- Brand Logo -->
+                <nav class="shv-nav-links">
+                    <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
+                    <a href="{{ route('order.categories') }}" class="{{ request()->routeIs('order.categories', 'collections.show') ? 'active' : '' }}">Order Now</a>
+                    <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">Products</a>
+                    <a href="{{ route('home') }}#retailer-wholesale">Wholesale</a>
+                    <a href="{{ route('home') }}#contact-footer">Contact</a>
+                </nav>
+            </div>
+
+            <!-- Center: Horizontally Centered Brand Logo -->
             <a href="{{ route('home') }}" class="shv-brand">
                 @if(!empty($siteLogo))
                     <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}">
@@ -69,34 +79,23 @@
                 @endif
             </a>
 
-            <!-- Desktop Navigation -->
-            <nav class="shv-nav-links">
-                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
-                <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">Products</a>
-                <a href="{{ route('products.index', ['new_launches' => 1]) }}">New Launches</a>
-                <a href="{{ route('home') }}#retailer-wholesale">Wholesale</a>
-                <a href="{{ route('home') }}#reels">Reels</a>
-                <a href="{{ route('home') }}#contact-footer">Contact</a>
-            </nav>
-
-            <!-- Desktop Live Search -->
-            <form action="{{ route('products.index') }}" method="GET" class="shv-search-wrap">
-                <input
-                    type="text"
-                    name="q"
-                    id="shvDesktopSearchInput"
-                    value="{{ request('q') }}"
-                    class="shv-search-input"
-                    placeholder="Search earbuds, 45W charger, SKU..."
-                    autocomplete="off"
-                    data-suggestions-url="{{ route('products.suggestions') }}"
-                >
-                <button type="submit" class="shv-search-btn" aria-label="Search"><i class="fas fa-search"></i></button>
-                <div id="shvSearchDropdown" class="shv-search-dropdown"></div>
-            </form>
-
-            <!-- Right Actions -->
+            <!-- Right: Search, Account & Cart -->
             <div class="shv-actions">
+                <form action="{{ route('products.index') }}" method="GET" class="shv-search-wrap">
+                    <input
+                        type="text"
+                        name="q"
+                        id="shvDesktopSearchInput"
+                        value="{{ request('q') }}"
+                        class="shv-search-input"
+                        placeholder="Search products, SKU..."
+                        autocomplete="off"
+                        data-suggestions-url="{{ route('products.suggestions') }}"
+                    >
+                    <button type="submit" class="shv-search-btn" aria-label="Search"><i class="fas fa-search"></i></button>
+                    <div id="shvSearchDropdown" class="shv-search-dropdown"></div>
+                </form>
+
                 <button type="button" id="shvMobileSearchToggle" class="shv-icon-btn shv-mobile-search-trigger" aria-label="Search">
                     <i class="fas fa-search"></i>
                 </button>
@@ -104,12 +103,12 @@
                 @auth
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}" class="shv-account-pill">
                         <i class="fas fa-user-circle text-danger"></i>
-                        <span>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 14) }}</span>
+                        <span>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 12) }}</span>
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="shv-account-pill">
                         <i class="far fa-user text-danger"></i>
-                        <span>Login / Register</span>
+                        <span>Login</span>
                     </a>
                 @endauth
 

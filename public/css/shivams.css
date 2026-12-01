@@ -64,20 +64,29 @@ a {
 }
 
 .shv-nav-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    height: 76px;
+}
+
+.shv-nav-left {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
-    height: 68px;
+    justify-self: start;
 }
 
 .shv-brand {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    justify-self: center;
     gap: 8px;
     font-weight: 900;
     font-style: italic;
-    font-size: 28px;
+    font-size: 30px;
     color: var(--shv-red);
     letter-spacing: -0.03em;
     line-height: 1;
@@ -90,14 +99,15 @@ a {
 }
 
 .shv-brand img {
-    max-height: 42px;
+    max-height: 44px;
     width: auto;
+    object-fit: contain;
 }
 
 .shv-nav-links {
     display: none;
     align-items: center;
-    gap: 22px;
+    gap: 18px;
     font-size: 14px;
     font-weight: 600;
     color: #374151;
@@ -110,8 +120,7 @@ a {
 
 .shv-search-wrap {
     position: relative;
-    flex: 1;
-    max-width: 340px;
+    width: 240px;
     display: none;
 }
 
@@ -184,6 +193,7 @@ a {
 .shv-actions {
     display: flex;
     align-items: center;
+    justify-self: end;
     gap: 10px;
 }
 
@@ -940,6 +950,10 @@ a {
 }
 
 @media (min-width: 1024px) {
+    .shv-brand img {
+        max-height: 52px;
+    }
+
     .shv-mobile-toggle {
         display: none;
     }

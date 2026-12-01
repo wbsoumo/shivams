@@ -41,6 +41,7 @@ class Order extends Model
         'total_items',
         'total_quantity',
         'subtotal',
+        'discount_amount',
         'total_amount',
         'status',
         'pdf_path',
@@ -56,6 +57,7 @@ class Order extends Model
             'total_items' => 'integer',
             'total_quantity' => 'integer',
             'subtotal' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];
     }

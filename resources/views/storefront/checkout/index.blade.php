@@ -69,11 +69,20 @@
             <div class="card border-0 shadow-sm" style="border-radius: 16px;">
                 <div class="card-body p-4">
                     <h5 class="font-weight-bold mb-3">Order Items ({{ $items->count() }})</h5>
-                    @php $subtotal = 0; $totalQty = 0; @endphp
+                    @php
+                        $subtotal = 0;
+                        $totalQty = 0;
+                        $anyVisiblePrices = false;
+                        $authUser = auth()->user();
+                    @endphp
                     <div class="list-group list-group-flush mb-3">
                         @foreach($items as $item)
                             @php
-                                $lineTotal = (float) $item->product->price * $item->quantity;
+                                $itemPriceVisible = $pricingService->canViewProductPrice($authUser, $item->product);
+                                if ($itemPriceVisible) {
+                                    $anyVisiblePrices = true;
+                                }
+                                $lineTotal = $itemPriceVisible ? ((float) $item->product->price * $item->quantity) : 0;
                                 $subtotal += $lineTotal;
                                 $totalQty += $item->quantity;
                             @endphp
@@ -82,8 +91,10 @@
                                     <div class="font-weight-bold">{{ $item->product->name }}</div>
                                     <div class="text-muted">SKU: {{ $item->product->sku }} &bull; Qty: {{ $item->quantity }}</div>
                                 </div>
-                                @if($canViewPrices)
+                                @if($itemPriceVisible)
                                     <div class="font-weight-bold">{{ $currencySymbol }}{{ number_format($lineTotal, 2) }}</div>
+                                @else
+                                    <div class="text-muted small">Price Hidden</div>
                                 @endif
                             </div>
                         @endforeach
@@ -93,7 +104,7 @@
                         <span class="text-muted">Total Quantity</span>
                         <span class="font-weight-bold">{{ $totalQty }} pcs</span>
                     </div>
-                    @if($canViewPrices)
+                    @if($anyVisiblePrices)
                         <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
                             <span class="font-weight-bold">Order Total</span>
                             <span class="h4 font-weight-bold text-danger mb-0">{{ $currencySymbol }}{{ number_format($subtotal, 2) }}</span>

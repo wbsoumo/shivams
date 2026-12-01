@@ -6,6 +6,7 @@ use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
@@ -15,6 +16,7 @@ class Category extends Model
 
     /** @var list<string> */
     protected $fillable = [
+        'price_group_id',
         'name',
         'slug',
         'description',
@@ -33,6 +35,14 @@ class Category extends Model
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Price group this category belongs to.
+     */
+    public function priceGroup(): BelongsTo
+    {
+        return $this->belongsTo(PriceGroup::class);
     }
 
     /**

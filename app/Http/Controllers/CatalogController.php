@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\PriceGroup;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,11 +12,67 @@ use Illuminate\View\View;
 class CatalogController extends Controller
 {
     /**
+     * Separate Category Selection Page opened by ORDER NOW button (01 All Accessories, 02 Running Schemes, 03 Battery).
+     */
+    public function orderCategories(): View
+    {
+        $priceGroups = PriceGroup::query()
+            ->active()
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->get();
+
+        return view('storefront.order-categories', [
+            'priceGroups' => $priceGroups,
+        ]);
+    }
+
+    /**
+     * Listing page for one of the 3 Price Groups / Collections.
+     */
+    public function collection(Request $request, string $slug): View
+    {
+        $priceGroup = PriceGroup::query()->active()->where('slug', $slug)->firstOrFail();
+
+        $query = Product::query()
+            ->active()
+            ->where(function ($sub) use ($priceGroup): void {
+                $sub->where('price_group_id', $priceGroup->id)
+                    ->orWhereHas('category', fn ($cq) => $cq->where('price_group_id', $priceGroup->id));
+            })
+            ->with(['category.priceGroup', 'priceGroup']);
+
+        if ($request->filled('q')) {
+            $term = trim((string) $request->input('q'));
+            $query->where(function ($sub) use ($term): void {
+                $sub->where('name', 'like', "%{$term}%")
+                    ->orWhere('sku', 'like', "%{$term}%");
+            });
+        }
+
+        $sort = (string) $request->input('sort', 'latest');
+        match ($sort) {
+            'name_asc' => $query->orderBy('name'),
+            default => $query->orderByDesc('is_featured')->orderByDesc('id'),
+        };
+
+        $products = $query->paginate(16)->withQueryString();
+        $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
+
+        return view('storefront.products.index', [
+            'products' => $products,
+            'categories' => $categories,
+            'selectedCategory' => null,
+            'selectedPriceGroup' => $priceGroup,
+            'sort' => $sort,
+        ]);
+    }
+
+    /**
      * Product listing page with search, category filter, and sorting.
      */
     public function index(Request $request): View
     {
-        $query = Product::query()->active()->with('category');
+        $query = Product::query()->active()->with(['category.priceGroup', 'priceGroup']);
 
         $selectedCategory = null;
         if ($request->filled('category')) {
@@ -57,6 +114,7 @@ class CatalogController extends Controller
             'products' => $products,
             'categories' => $categories,
             'selectedCategory' => $selectedCategory,
+            'selectedPriceGroup' => null,
             'sort' => $sort,
         ]);
     }
@@ -71,7 +129,7 @@ class CatalogController extends Controller
         $query = Product::query()
             ->active()
             ->where('category_id', $category->id)
-            ->with('category');
+            ->with(['category.priceGroup', 'priceGroup']);
 
         if ($request->filled('q')) {
             $term = trim((string) $request->input('q'));
@@ -96,6 +154,7 @@ class CatalogController extends Controller
             'products' => $products,
             'categories' => $categories,
             'selectedCategory' => $category,
+            'selectedPriceGroup' => null,
             'sort' => $sort,
         ]);
     }
@@ -108,13 +167,14 @@ class CatalogController extends Controller
         $product = Product::query()
             ->active()
             ->where('slug', $slug)
-            ->with('category')
+            ->with(['category.priceGroup', 'priceGroup'])
             ->firstOrFail();
 
         $relatedProducts = Product::query()
             ->active()
             ->where('id', '!=', $product->id)
             ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
+            ->with(['category.priceGroup', 'priceGroup'])
             ->limit(4)
             ->get();
 

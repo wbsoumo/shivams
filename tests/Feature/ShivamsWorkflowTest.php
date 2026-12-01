@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\HomepageSection;
 use App\Models\ImportBatch;
 use App\Models\Order;
+use App\Models\PriceGroup;
 use App\Models\Product;
 use App\Models\Reel;
 use App\Models\SiteSetting;
@@ -52,6 +53,7 @@ class ShivamsWorkflowTest extends TestCase
 
     public function test_price_visibility_is_hidden_for_guests_and_unapproved_users_but_shown_after_admin_approval(): void
     {
+        SiteSetting::setValue('price_visibility_mode', 'approved_only', 'pricing');
         $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
 
         $this->get(route('products.show', $product->slug))
@@ -368,5 +370,161 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertJson(['quantity' => 10, 'total_quantity' => 10]);
         $this->assertSame(10, $cartItem->fresh()->quantity);
+    }
+
+    public function test_order_now_page_lists_three_collections_and_filters_each_collection(): void
+    {
+        $this->get(route('order.categories'))
+            ->assertStatus(200)
+            ->assertSee('SHIVAMS ALL ACCESSORIES')
+            ->assertSee('SHIVAMS RUNNING SCHEMES')
+            ->assertSee('SHIVAMS BATTERY');
+
+        $this->get(route('collections.show', 'shivams-battery'))
+            ->assertStatus(200)
+            ->assertSee("Shivam's High-Capacity Mobile Replacement Battery")
+            ->assertDontSee("Shivam's 45W GaN Super Fast PD Charger");
+
+        $this->get(route('collections.show', 'shivams-running-schemes'))
+            ->assertStatus(200)
+            ->assertSee("Shivam's 20000mAh Mega Powerbank LED Display");
+    }
+
+    public function test_independent_category_price_toggles_control_prices_independently(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $allAccessoriesGroup = PriceGroup::query()->where('slug', 'shivams-all-accessories')->firstOrFail();
+        $batteryGroup = PriceGroup::query()->where('slug', 'shivams-battery')->firstOrFail();
+
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $schemePowerbank = Product::query()->where('sku', 'SHV-PB-20K')->firstOrFail();
+        $battery = Product::query()->where('sku', 'SHV-BAT-500')->firstOrFail();
+
+        // All 3 OFF by default -> all prices hidden, Add to Cart stays visible
+        $this->get(route('products.show', $charger->slug))
+            ->assertStatus(200)
+            ->assertDontSee('499.00')
+            ->assertSee('Add to Order Cart');
+
+        $this->get(route('products.show', $schemePowerbank->slug))
+            ->assertStatus(200)
+            ->assertDontSee('989.00');
+
+        $this->get(route('products.show', $battery->slug))
+            ->assertStatus(200)
+            ->assertDontSee('240.00');
+
+        // Turn ON All Accessories ONLY -> Charger shows price, Scheme & Battery remain hidden
+        $this->actingAs($admin)
+            ->patch(route('admin.price-control.toggle', $allAccessoriesGroup))
+            ->assertRedirect();
+
+        $this->assertTrue($allAccessoriesGroup->fresh()->price_visible);
+        $this->assertFalse($batteryGroup->fresh()->price_visible);
+
+        auth()->logout();
+
+        $this->get(route('products.show', $charger->slug))
+            ->assertStatus(200)
+            ->assertSee('499.00');
+
+        $this->get(route('products.show', $schemePowerbank->slug))
+            ->assertStatus(200)
+            ->assertDontSee('989.00');
+
+        $this->get(route('products.show', $battery->slug))
+            ->assertStatus(200)
+            ->assertDontSee('240.00');
+
+        // Admin edits Battery price in Price Control and turns Battery toggle ON independently
+        $this->actingAs($admin)
+            ->put(route('admin.price-control.update-prices', $batteryGroup), [
+                'prices' => [
+                    $battery->id => 275.00,
+                ],
+                'mrps' => [
+                    $battery->id => 650.00,
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.price-control.toggle', $batteryGroup))
+            ->assertRedirect();
+
+        auth()->logout();
+
+        $this->get(route('products.show', $battery->slug))
+            ->assertStatus(200)
+            ->assertSee('275.00');
+
+        $this->get(route('products.show', $schemePowerbank->slug))
+            ->assertStatus(200)
+            ->assertDontSee('989.00');
+    }
+
+    public function test_homepage_displays_all_five_category_product_sections_and_retailer_cta(): void
+    {
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('ORDER NOW')
+            ->assertSee('Retailer')
+            ->assertSee('Wholesaler?')
+            ->assertSee('Get Best Prices, Bulk Deals', false)
+            ->assertSee('CONTACT NOW')
+            ->assertSee('ADD TO CART')
+            ->assertSee('CHARGERS')
+            ->assertSee('EARPHONES & NECKBANDS')
+            ->assertSee('CABLES')
+            ->assertSee('BATTERIES')
+            ->assertSee('OTHER ACCESSORIES');
+    }
+
+    public function test_category_wise_order_pdf_groups_items_and_hides_empty_categories(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $allAccessoriesGroup = PriceGroup::query()->where('slug', 'shivams-all-accessories')->firstOrFail();
+
+        // Turn ON All Accessories; leave Battery OFF
+        $this->actingAs($admin)
+            ->patch(route('admin.price-control.toggle', $allAccessoriesGroup))
+            ->assertRedirect();
+
+        $customer = User::factory()->create(['mobile' => '9333444555', 'is_active' => true]);
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $battery = Product::query()->where('sku', 'SHV-BAT-500')->firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add'), ['product_id' => $charger->id, 'quantity' => 5]);
+        $this->actingAs($customer)->post(route('cart.add'), ['product_id' => $battery->id, 'quantity' => 5]);
+
+        $this->actingAs($customer)->post(route('checkout.store'), [
+            'customer_name' => 'Rajesh Mobile Shop',
+            'shop_name' => 'Rajesh Telecom',
+            'mobile' => '9333444555',
+            'address' => '21 Station Road, Pune',
+            'city' => 'Pune',
+        ])->assertRedirect();
+
+        $order = Order::query()->where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $order->load('items.product.category', 'user');
+
+        // Only Charger price is visible (499 * 5 = 2495); Battery price is hidden (0)
+        $this->assertEquals(2495.00, (float) $order->total_amount);
+
+        $html = view('pdf.order', [
+            'order' => $order,
+            'settings' => SiteSetting::getAllCached(),
+        ])->render();
+
+        $this->assertStringContainsString('CATEGORY 01', $html);
+        $this->assertStringContainsString('CHARGERS', $html);
+        $this->assertStringContainsString('CATEGORY 02', $html);
+        $this->assertStringContainsString('BATTERIES', $html);
+        $this->assertStringNotContainsString('EARPHONES', $html);
+        $this->assertStringContainsString('Subtotal', $html);
+        $this->assertStringContainsString('Discount / Other Charges', $html);
+        $this->assertStringContainsString('GRAND TOTAL', $html);
+        $this->assertStringContainsString('Rs. 499.00', $html);
+        $this->assertStringContainsString('Hidden', $html);
     }
 }

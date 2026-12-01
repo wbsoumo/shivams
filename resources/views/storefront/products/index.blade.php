@@ -35,7 +35,9 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 12px;">
                 <div>
                     <h1 class="h4 font-weight-bold mb-1">
-                        @if($selectedCategory)
+                        @if(!empty($selectedPriceGroup))
+                            {{ $selectedPriceGroup->code }} &mdash; {{ $selectedPriceGroup->name }}
+                        @elseif($selectedCategory)
                             {{ $selectedCategory->name }}
                         @elseif(request()->boolean('new_launches'))
                             New Launches

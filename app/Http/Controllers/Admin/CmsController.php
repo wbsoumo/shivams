@@ -229,7 +229,7 @@ class CmsController extends Controller
             'whatsapp_number' => ['nullable', 'string', 'max:30'],
             'whatsapp_prefill' => ['nullable', 'string', 'max:500'],
             'instagram_url' => ['nullable', 'url', 'max:500'],
-            'price_visibility_mode' => ['required', 'in:approved_only,logged_in_only,hidden_all,public'],
+            'price_visibility_mode' => ['required', 'in:category_toggle,approved_only,logged_in_only,hidden_all,public'],
             'currency_symbol' => ['required', 'string', 'max:10'],
             'site_logo' => ['nullable', 'image', 'max:5120'],
             'selected_logo' => ['nullable', 'string', 'max:255'],

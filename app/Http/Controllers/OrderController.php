@@ -42,7 +42,7 @@ class OrderController extends Controller
 
         $cart = $this->cartService->getCart(false);
         $items = $cart
-            ? $cart->items()->with('product')->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
+            ? $cart->items()->with(['product.category.priceGroup', 'product.priceGroup'])->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
             : collect();
 
         if ($items->isEmpty()) {
@@ -79,24 +79,29 @@ class OrderController extends Controller
 
         $cart = $this->cartService->getCart(false);
         $items = $cart
-            ? $cart->items()->with('product')->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
+            ? $cart->items()->with(['product.category.priceGroup', 'product.priceGroup'])->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
             : collect();
 
         if ($items->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your order cart is empty.');
         }
 
-        $priceAuthorized = $this->pricingService->canViewPrices($user);
-
-        $order = DB::transaction(function () use ($validated, $user, $items, $priceAuthorized): Order {
+        $order = DB::transaction(function () use ($validated, $user, $items): Order {
             $totalQuantity = 0;
             $subtotal = 0.0;
+            $anyItemPriceVisible = false;
 
             foreach ($items as $cartItem) {
-                $moq = max(1, (int) $cartItem->product->min_order_qty);
+                $product = $cartItem->product;
+                $moq = max(1, (int) $product->min_order_qty);
                 $qty = max($moq, (int) $cartItem->quantity);
                 $totalQuantity += $qty;
-                $subtotal += ((float) $cartItem->product->price) * $qty;
+
+                $itemPriceVisible = $this->pricingService->canViewProductPrice($user, $product);
+                if ($itemPriceVisible) {
+                    $anyItemPriceVisible = true;
+                    $subtotal += ((float) $product->price) * $qty;
+                }
             }
 
             $orderNumber = 'SHV-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
@@ -116,27 +121,31 @@ class OrderController extends Controller
                 'state' => $validated['state'] ?? null,
                 'pincode' => $validated['pincode'] ?? null,
                 'order_notes' => $validated['order_notes'] ?? null,
-                'price_authorized' => $priceAuthorized,
+                'price_authorized' => $anyItemPriceVisible,
                 'total_items' => $items->count(),
                 'total_quantity' => $totalQuantity,
-                'subtotal' => $priceAuthorized ? $subtotal : 0,
-                'total_amount' => $priceAuthorized ? $subtotal : 0,
+                'subtotal' => $subtotal,
+                'discount_amount' => 0,
+                'total_amount' => $subtotal,
                 'status' => 'Pending',
             ]);
 
             foreach ($items as $cartItem) {
                 $product = $cartItem->product;
                 $qty = max(max(1, (int) $product->min_order_qty), (int) $cartItem->quantity);
-                $unitPrice = $priceAuthorized ? (float) $product->price : 0.0;
+                $itemPriceVisible = $this->pricingService->canViewProductPrice($user, $product);
+                $unitPrice = $itemPriceVisible ? (float) $product->price : 0.0;
                 OrderItem::query()->create([
                     'order_id' => $order->id,
                     'product_id' => $product->id,
+                    'category_name' => $product->category?->name ?? 'Other Accessories',
                     'product_name' => $product->name,
                     'sku' => $product->sku,
                     'unit' => $product->unit,
                     'quantity' => $qty,
                     'unit_price' => $unitPrice,
                     'line_total' => $unitPrice * $qty,
+                    'price_visible' => $itemPriceVisible,
                 ]);
             }
 

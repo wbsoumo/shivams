@@ -46,7 +46,7 @@
                                 <label>SKU / Product Code *</label>
                                 <input type="text" name="sku" class="form-control" required value="{{ old('sku', $product->sku) }}" placeholder="e.g. SHV-CHG-045">
                             </div>
-                            <div class="col-md-6 form-group">
+                            <div class="col-md-4 form-group">
                                 <label>Category</label>
                                 <select name="category_id" class="form-control">
                                     <option value="">-- Select Category --</option>
@@ -55,7 +55,16 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-6 form-group">
+                            <div class="col-md-4 form-group">
+                                <label>Price Control Group</label>
+                                <select name="price_group_id" class="form-control">
+                                    <option value="">-- Default --</option>
+                                    @foreach($priceGroups ?? [] as $pg)
+                                        <option value="{{ $pg->id }}" {{ old('price_group_id', $product->price_group_id) == $pg->id ? 'selected' : '' }}>{{ $pg->code }} {{ $pg->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group">
                                 <label>Short Highlight Summary</label>
                                 <input type="text" name="short_description" class="form-control" value="{{ old('short_description', $product->short_description) }}" placeholder="One-line feature summary shown on cards">
                             </div>

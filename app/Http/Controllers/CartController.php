@@ -28,7 +28,7 @@ class CartController extends Controller
     {
         $cart = $this->cartService->getCart(false);
         $items = $cart
-            ? $cart->items()->with('product.category')->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
+            ? $cart->items()->with(['product.category.priceGroup', 'product.priceGroup'])->whereHas('product', fn ($q) => $q->where('is_active', true))->get()
             : collect();
 
         foreach ($items as $item) {
@@ -94,29 +94,34 @@ class CartController extends Controller
 
         if ($request->expectsJson()) {
             $activeItems = $cart->items()
-                ->with('product')
+                ->with(['product.category.priceGroup', 'product.priceGroup'])
                 ->whereHas('product', fn ($q) => $q->where('is_active', true))
                 ->get();
 
             $user = Auth::user();
-            $canViewPrices = $this->pricingService->canViewPrices($user instanceof User ? $user : null);
+            $userModel = $user instanceof User ? $user : null;
             $currency = SiteSetting::getValue('currency_symbol', '₹') ?? '₹';
 
             $subtotal = 0.0;
             $totalQty = 0;
+            $anyVisible = false;
             foreach ($activeItems as $item) {
                 $totalQty += $item->quantity;
-                $subtotal += ((float) $item->product->price) * $item->quantity;
+                if ($item->product && $this->pricingService->canViewProductPrice($userModel, $item->product)) {
+                    $anyVisible = true;
+                    $subtotal += ((float) $item->product->price) * $item->quantity;
+                }
             }
 
+            $itemPriceVisible = $product && $this->pricingService->canViewProductPrice($userModel, $product);
             $lineTotal = ((float) ($product?->price ?? 0)) * $cartItem->quantity;
 
             return response()->json([
                 'message' => 'Order quantity updated.',
                 'quantity' => $cartItem->quantity,
                 'moq' => $moq,
-                'line_total_formatted' => $canViewPrices ? $currency.number_format($lineTotal, 2) : null,
-                'subtotal_formatted' => $canViewPrices ? $currency.number_format($subtotal, 2) : null,
+                'line_total_formatted' => $itemPriceVisible ? $currency.number_format($lineTotal, 2) : null,
+                'subtotal_formatted' => $anyVisible ? $currency.number_format($subtotal, 2) : null,
                 'total_quantity' => $totalQty,
                 'cart_count' => $totalQty,
             ]);

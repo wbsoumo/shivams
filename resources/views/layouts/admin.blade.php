@@ -106,6 +106,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('admin.price-control.index') }}" class="nav-link {{ request()->routeIs('admin.price-control.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-tags"></i>
+                            <p>Price Control (ON/OFF)</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('admin.imports.index') }}" class="nav-link {{ request()->routeIs('admin.imports.index', 'admin.imports.preview') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-file-excel"></i>
                             <p>Bulk Upload / Price List</p>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\PriceGroup;
 use App\Models\Product;
 use App\Models\ProductUpdateLog;
 use App\Services\MediaUploadService;
@@ -58,6 +59,7 @@ class ProductController extends Controller
         return view('admin.products.form', [
             'product' => new Product(['is_active' => true, 'min_order_qty' => 1, 'unit' => 'Piece']),
             'categories' => Category::query()->orderBy('sort_order')->get(),
+            'priceGroups' => PriceGroup::query()->orderBy('sort_order')->get(),
         ]);
     }
 
@@ -68,6 +70,7 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'category_id' => ['nullable', 'exists:categories,id'],
+            'price_group_id' => ['nullable', 'exists:price_groups,id'],
             'sku' => ['required', 'string', 'max:100', 'unique:products,sku'],
             'name' => ['required', 'string', 'max:200'],
             'short_description' => ['nullable', 'string', 'max:255'],
@@ -102,6 +105,7 @@ class ProductController extends Controller
 
         $product = Product::query()->create([
             'category_id' => $validated['category_id'] ?? null,
+            'price_group_id' => $validated['price_group_id'] ?? null,
             'sku' => $sku,
             'name' => $validated['name'],
             'slug' => $slug,
@@ -141,6 +145,7 @@ class ProductController extends Controller
         return view('admin.products.form', [
             'product' => $product,
             'categories' => Category::query()->orderBy('sort_order')->get(),
+            'priceGroups' => PriceGroup::query()->orderBy('sort_order')->get(),
         ]);
     }
 
@@ -151,6 +156,7 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'category_id' => ['nullable', 'exists:categories,id'],
+            'price_group_id' => ['nullable', 'exists:price_groups,id'],
             'sku' => ['required', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product->id)],
             'name' => ['required', 'string', 'max:200'],
             'short_description' => ['nullable', 'string', 'max:255'],
@@ -184,6 +190,7 @@ class ProductController extends Controller
 
         $product->update([
             'category_id' => $validated['category_id'] ?? null,
+            'price_group_id' => $validated['price_group_id'] ?? null,
             'sku' => strtoupper(trim($validated['sku'])),
             'name' => $validated['name'],
             'short_description' => $validated['short_description'] ?? null,

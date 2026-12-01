@@ -14,7 +14,7 @@ class OrderPdfService
      */
     public function generateAndSave(Order $order): string
     {
-        $order->loadMissing('items', 'user');
+        $order->loadMissing('items.product.category', 'user');
         $settings = SiteSetting::getAllCached();
 
         $pdf = Pdf::loadView('pdf.order', [

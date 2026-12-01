@@ -53,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
                 'cartDistinctCount' => $cartService->getDistinctCount(),
                 'canViewPrices' => $canViewPrices,
                 'canPlaceOrders' => $canPlaceOrders,
+                'pricingService' => $pricingService,
                 'currencySymbol' => $settings['currency_symbol'] ?? '₹',
             ]);
         });

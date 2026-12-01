@@ -5,6 +5,7 @@
 @section('content')
     @foreach($sections as $sectionKey => $section)
         @if($sectionKey === 'hero_banner' && $banners->isNotEmpty())
+            <!-- 1. Homepage Promotional Banner -->
             <section class="shv-hero-section">
                 <div class="shv-container">
                     @foreach($banners as $idx => $banner)
@@ -32,11 +33,16 @@
                                         </div>
                                     @endif
 
-                                    @if($banner->cta_text)
-                                        <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-red">
-                                            {{ $banner->cta_text }} <i class="fas fa-arrow-right"></i>
+                                    <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                                        <a href="{{ route('order.categories') }}" class="shv-btn-red px-4 py-3" style="font-size: 15px;">
+                                            <i class="fas fa-shopping-bag"></i> ORDER NOW <i class="fas fa-arrow-right"></i>
                                         </a>
-                                    @endif
+                                        @if($banner->cta_text)
+                                            <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-outline">
+                                                {{ $banner->cta_text }}
+                                            </a>
+                                        @endif
+                                    </div>
                                 </div>
                                 <div class="shv-hero-media">
                                     <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
@@ -55,10 +61,23 @@
                 </div>
             </section>
 
+        @elseif($sectionKey === 'order_cta')
+            @php $c = $section->content ?? []; @endphp
+            <section class="shv-container my-3">
+                <a href="{{ route('order.categories') }}" class="shv-order-cta-bar">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="shv-order-cta-divider"></span>
+                    <span>ORDER NOW &mdash; Select Category (Accessories / Schemes / Battery)</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </section>
+
         @elseif($sectionKey === 'retailer_banner')
             @php
                 $c = $section->content ?? [];
                 $shopImg = ! empty($c['image']) ? asset(ltrim($c['image'], '/')) : asset('uploads/seed/retailer-shop.svg');
+                $waNumber = preg_replace('/[^0-9]/', '', (string) ($siteSettings['whatsapp_number'] ?? '919876543210'));
+                $waLink = 'https://wa.me/'.$waNumber.'?text='.urlencode("Hello Shivam's Team, I am a Retailer/Wholesaler looking for bulk deals & support.");
             @endphp
             <section id="retailer-wholesale" class="shv-container my-4">
                 <div class="shv-retailer-card">
@@ -72,28 +91,19 @@
                             {{ $c['middle_text'] ?? 'or' }}
                             <span class="red">{{ $c['highlight_two'] ?? 'Wholesaler?' }}</span>
                         </h2>
-                        <p class="text-muted mb-3">{{ $c['description'] ?? 'Get Best Prices, Bulk Deals & Business Support' }}</p>
+                        <p class="text-muted mb-3">Get Best Prices, Bulk Deals &amp; Dedicated Business Support.</p>
                         <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
                             <a href="{{ $c['button_link'] ?? '#wholesale-inquiry' }}" class="shv-btn-red">
-                                <i class="far fa-handshake"></i> {{ $c['button_text'] ?? 'Contact Now' }} <i class="fas fa-arrow-right"></i>
+                                <i class="far fa-handshake"></i> CONTACT NOW <i class="fas fa-arrow-right"></i>
                             </a>
-                            @guest
-                                <a href="{{ route('register') }}" class="shv-btn-outline">Register for Price Access</a>
-                            @endguest
+                            @if(!empty($waNumber))
+                                <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-success rounded-pill px-4 py-2 font-weight-bold" style="font-size: 14px;">
+                                    <i class="fab fa-whatsapp mr-1"></i> WhatsApp Enquiry
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>
-            </section>
-
-        @elseif($sectionKey === 'order_cta')
-            @php $c = $section->content ?? []; @endphp
-            <section class="shv-container my-3">
-                <a href="{{ $c['button_link'] ?? route('products.index') }}" class="shv-order-cta-bar">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span class="shv-order-cta-divider"></span>
-                    <span>{{ $c['button_text'] ?? 'Order Our Products Now' }}</span>
-                    <i class="fas fa-arrow-right"></i>
-                </a>
             </section>
 
         @elseif($sectionKey === 'categories' && $categories->isNotEmpty())
@@ -113,7 +123,7 @@
                     @endforeach
 
                     @if(($c['show_all_card'] ?? true))
-                        <a href="{{ route('products.index') }}" class="shv-category-card">
+                        <a href="{{ route('order.categories') }}" class="shv-category-card">
                             <div class="shv-category-thumb" style="background: #FDF1F2; border-color: #F4C7CB;">
                                 <div class="d-grid" style="display: grid; grid-template-columns: repeat(2, 22px); gap: 8px;">
                                     <span style="width:22px;height:22px;border:3px solid var(--shv-red);border-radius:6px;display:block;"></span>
@@ -147,50 +157,37 @@
                         </a>
                     </div>
                     <div class="text-center">
-                        <img src="{{ $launchImg }}" alt="New Launches" style="max-width: 320px; width: 100%; height: auto;">
+                        <img src="{{ $launchImg }}" alt="New Launches" style="max-width: 320px; width: 100%; height: auto; border-radius: 12px;">
                     </div>
                 </div>
             </section>
 
-        @elseif($sectionKey === 'featured_products' && $featuredProducts->isNotEmpty())
-            <section class="shv-container my-5">
-                <div class="d-flex flex-wrap align-items-center justify-content-between mb-3" style="gap: 12px;">
-                    <div>
-                        <h2 class="h4 font-weight-bold mb-1">{{ $section->title ?: 'Featured Products' }}</h2>
-                        @if($section->subtitle)
-                            <p class="small text-muted mb-0">{{ $section->subtitle }}</p>
-                        @endif
-                    </div>
-                    <a href="{{ route('products.index') }}" class="shv-btn-outline py-2 px-3" style="font-size: 13px;">
-                        View All Products <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
-
-                @if(!$canViewPrices)
-                    <div class="alert d-flex flex-wrap align-items-center justify-content-between mb-3" style="background: var(--shv-purple-soft); border: 1px solid #DDD6FE; color: var(--shv-purple); border-radius: 12px; gap: 10px;">
-                        <div>
-                            <i class="fas fa-lock mr-2"></i>
-                            <strong>Wholesale Prices Protected:</strong>
-                            @auth
-                                Your account is awaiting price access approval from Shivam's Admin. You can still add products to your order or request approval.
-                            @else
-                                Register or login with an approved retailer/wholesaler account to view live wholesale pricing.
-                            @endauth
+        @elseif($sectionKey === 'featured_products')
+            <!-- 5. Section-by-Section Homepage Product Listing -->
+            @foreach($productSections as $pSec)
+                @if($pSec['products']->isNotEmpty())
+                    <section id="section-{{ $pSec['key'] }}" class="shv-container my-5">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 10px; border-color: #F3D5D8 !important;">
+                            <div class="d-flex align-items-center" style="gap: 10px;">
+                                <span style="width: 5px; height: 28px; background: var(--shv-red); border-radius: 4px; display: inline-block;"></span>
+                                <div>
+                                    <h2 class="h5 font-weight-bold mb-0" style="letter-spacing: 0.03em;">{{ $pSec['title'] }}</h2>
+                                    <p class="small text-muted mb-0">{{ $pSec['subtitle'] }}</p>
+                                </div>
+                            </div>
+                            <a href="{{ $pSec['link'] }}" class="shv-btn-outline py-1 px-3" style="font-size: 12px;">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
                         </div>
-                        @auth
-                            <a href="{{ route('account.dashboard') }}#price-access" class="shv-btn-purple py-1 px-3" style="font-size: 12px;">Request Price Access</a>
-                        @else
-                            <a href="{{ route('login') }}" class="shv-btn-purple py-1 px-3" style="font-size: 12px;">Login / Register</a>
-                        @endauth
-                    </div>
-                @endif
 
-                <div class="shv-product-grid">
-                    @foreach($featuredProducts as $product)
-                        @include('storefront.partials.product-card', ['product' => $product])
-                    @endforeach
-                </div>
-            </section>
+                        <div class="shv-product-grid">
+                            @foreach($pSec['products']->take(8) as $product)
+                                @include('storefront.partials.product-card', ['product' => $product])
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+            @endforeach
 
         @elseif($sectionKey === 'reels' && $reels->isNotEmpty())
             <section id="reels" class="shv-container my-5">

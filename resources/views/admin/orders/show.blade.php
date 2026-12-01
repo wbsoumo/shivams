@@ -31,21 +31,30 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php
+                                $anyVisible = $order->price_authorized || $order->items->contains(fn ($i) => (bool) $i->price_visible);
+                            @endphp
                             @foreach($order->items as $idx => $item)
+                                @php $itemVisible = $item->price_visible ?? $order->price_authorized; @endphp
                                 <tr>
                                     <td>{{ $idx + 1 }}</td>
                                     <td><code>{{ $item->sku }}</code></td>
-                                    <td class="font-weight-bold">{{ $item->product_name }}</td>
+                                    <td class="font-weight-bold">
+                                        {{ $item->product_name }}
+                                        @if($item->category_name)
+                                            <div class="text-muted font-weight-normal" style="font-size: 11px;">{{ $item->category_name }}</div>
+                                        @endif
+                                    </td>
                                     <td class="text-center">{{ $item->quantity }} {{ $item->unit }}</td>
                                     <td class="text-right">
-                                        @if($order->price_authorized)
+                                        @if($itemVisible)
                                             ₹{{ number_format((float) $item->unit_price, 2) }}
                                         @else
                                             <span class="text-muted">Hidden</span>
                                         @endif
                                     </td>
                                     <td class="text-right font-weight-bold">
-                                        @if($order->price_authorized)
+                                        @if($itemVisible)
                                             ₹{{ number_format((float) $item->line_total, 2) }}
                                         @else
                                             <span class="text-muted">Hidden</span>
@@ -58,7 +67,7 @@
                             <tr>
                                 <th colspan="5" class="text-right">Total Quantity: {{ $order->total_quantity }} pcs &bull; Grand Total:</th>
                                 <th class="text-right text-danger h6 mb-0">
-                                    {{ $order->price_authorized ? '₹'.number_format((float) $order->total_amount, 2) : 'Price Hidden' }}
+                                    {{ $anyVisible ? '₹'.number_format((float) $order->total_amount, 2) : 'Price Hidden' }}
                                 </th>
                             </tr>
                         </tfoot>

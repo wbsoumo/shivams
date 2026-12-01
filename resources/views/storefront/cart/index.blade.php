@@ -28,6 +28,10 @@
             </div>
         </div>
     @else
+        @php
+            $authUser = auth()->user();
+            $anyVisiblePrices = $items->contains(fn ($i) => $i->product && $pricingService->canViewProductPrice($authUser, $i->product));
+        @endphp
         <div class="row">
             <div class="col-lg-8 mb-4">
                 <div class="card border-0 shadow-sm" style="border-radius: 16px;">
@@ -37,11 +41,11 @@
                                 <thead class="bg-light small">
                                     <tr>
                                         <th>Product</th>
-                                        @if($canViewPrices)
+                                        @if($anyVisiblePrices)
                                             <th>Unit Price</th>
                                         @endif
                                         <th style="width: 215px;">Order Quantity</th>
-                                        @if($canViewPrices)
+                                        @if($anyVisiblePrices)
                                             <th class="text-right">Total</th>
                                         @endif
                                         <th></th>
@@ -53,7 +57,8 @@
                                         @php
                                             $p = $item->product;
                                             $moq = max(1, (int) $p->min_order_qty);
-                                            $lineTotal = (float) $p->price * $item->quantity;
+                                            $itemPriceVisible = $pricingService->canViewProductPrice($authUser, $p);
+                                            $lineTotal = $itemPriceVisible ? ((float) $p->price * $item->quantity) : 0.0;
                                             $subtotal += $lineTotal;
                                             $totalQty += $item->quantity;
                                         @endphp
@@ -70,8 +75,14 @@
                                                     </div>
                                                 </div>
                                             </td>
-                                            @if($canViewPrices)
-                                                <td style="vertical-align: middle;">{{ $currencySymbol }}{{ number_format((float) $p->price, 2) }}</td>
+                                            @if($anyVisiblePrices)
+                                                <td style="vertical-align: middle;">
+                                                    @if($itemPriceVisible)
+                                                        {{ $currencySymbol }}{{ number_format((float) $p->price, 2) }}
+                                                    @else
+                                                        <span class="text-muted small">Price Hidden</span>
+                                                    @endif
+                                                </td>
                                             @endif
                                             <td style="vertical-align: middle;">
                                                 <form action="{{ route('cart.update', $item) }}" method="POST" class="shv-cart-qty-form" data-moq="{{ $moq }}">
@@ -111,9 +122,13 @@
                                                     </div>
                                                 </form>
                                             </td>
-                                            @if($canViewPrices)
+                                            @if($anyVisiblePrices)
                                                 <td class="text-right font-weight-bold text-danger shv-line-total" style="vertical-align: middle;">
-                                                    {{ $currencySymbol }}{{ number_format($lineTotal, 2) }}
+                                                    @if($itemPriceVisible)
+                                                        {{ $currencySymbol }}{{ number_format($lineTotal, 2) }}
+                                                    @else
+                                                        <span class="text-muted font-weight-normal small">—</span>
+                                                    @endif
                                                 </td>
                                             @endif
                                             <td class="text-right" style="vertical-align: middle;">
@@ -144,7 +159,7 @@
                             <span class="text-muted">Total Quantity</span>
                             <span class="font-weight-bold" id="shvCartTotalQty">{{ $totalQty }} pcs</span>
                         </div>
-                        @if($canViewPrices)
+                        @if($anyVisiblePrices)
                             <div class="border-top pt-3 d-flex justify-content-between align-items-center mb-3">
                                 <span class="font-weight-bold">Estimated Total</span>
                                 <span class="h4 font-weight-bold text-danger mb-0" id="shvCartSubtotal">{{ $currencySymbol }}{{ number_format($subtotal, 2) }}</span>
@@ -152,7 +167,7 @@
                         @else
                             <div class="p-3 rounded small mb-3" style="background: var(--shv-purple-soft); color: var(--shv-purple);">
                                 <i class="fas fa-info-circle mr-1"></i>
-                                Prices are visible only to approved accounts. You can still submit your order without online payment and our team will share your quote.
+                                Prices are currently hidden for these items. You can still submit your order without online payment and our team will share your quote.
                             </div>
                         @endif
 

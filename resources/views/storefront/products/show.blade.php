@@ -55,8 +55,12 @@
                         <p class="text-muted mb-3">{{ $product->short_description }}</p>
                     @endif
 
+                    @php
+                        $pricingService = app(\App\Services\PricingVisibilityService::class);
+                        $showProductPrice = $pricingService->canViewProductPrice(auth()->user(), $product);
+                    @endphp
                     <div class="p-3 rounded mb-4" style="background: #F9FAFB; border: 1px solid #E5E7EB;">
-                        @if($canViewPrices)
+                        @if($showProductPrice)
                             <div class="d-flex align-items-baseline flex-wrap">
                                 <span class="h2 font-weight-bold text-danger mb-0 mr-2">
                                     {{ $currencySymbol }}{{ number_format((float) $product->price, 2) }}

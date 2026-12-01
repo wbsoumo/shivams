@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\HomepageSection;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PriceGroup;
 use App\Models\Product;
 use App\Models\Reel;
 use App\Models\SiteSetting;
@@ -92,7 +93,7 @@ class DatabaseSeeder extends Seeder
             ['whatsapp_prefill', "Hello Shivam's Team, I would like to inquire about wholesale/retail mobile accessories & price access.", 'social'],
             ['instagram_url', 'https://www.instagram.com/', 'social'],
             ['show_floating_social', '1', 'social'],
-            ['price_visibility_mode', 'approved_only', 'pricing'],
+            ['price_visibility_mode', 'category_toggle', 'pricing'],
             ['allow_orders_without_price_access', '1', 'pricing'],
             ['currency_symbol', '₹', 'pricing'],
             ['footer_about', "Shivam's is a trusted Indian mobile accessories brand delivering high-performance chargers, braided cables, TWS earbuds, powerbanks, and retail bulk solutions nationwide.", 'branding'],
@@ -101,6 +102,46 @@ class DatabaseSeeder extends Seeder
         foreach ($settings as [$key, $value, $group]) {
             SiteSetting::setValue($key, $value, $group);
         }
+
+        // 2b. Independent Price Control Collections
+        $allAccessoriesGroup = PriceGroup::query()->updateOrCreate(
+            ['slug' => 'shivams-all-accessories'],
+            [
+                'code' => '01',
+                'name' => 'SHIVAMS ALL ACCESSORIES',
+                'description' => 'Complete range of Chargers, Earphones, Neckbands, Cables, Powerbanks & Mobile Accessories.',
+                'image' => 'uploads/banners/hero-nb30.jpg',
+                'price_visible' => false,
+                'sort_order' => 1,
+                'is_active' => true,
+            ]
+        );
+
+        $runningSchemesGroup = PriceGroup::query()->updateOrCreate(
+            ['slug' => 'shivams-running-schemes'],
+            [
+                'code' => '02',
+                'name' => 'SHIVAMS RUNNING SCHEMES',
+                'description' => 'Special dealer schemes, new launches, and high-margin bulk combo offers.',
+                'image' => 'uploads/banners/hero-eb30.jpg',
+                'price_visible' => false,
+                'sort_order' => 2,
+                'is_active' => true,
+            ]
+        );
+
+        $batteryGroup = PriceGroup::query()->updateOrCreate(
+            ['slug' => 'shivams-battery'],
+            [
+                'code' => '03',
+                'name' => 'SHIVAMS BATTERY',
+                'description' => 'High-capacity mobile replacement batteries with dual IC protection.',
+                'image' => 'uploads/categories/cat-batteries.svg',
+                'price_visible' => false,
+                'sort_order' => 3,
+                'is_active' => true,
+            ]
+        );
 
         // 3. Categories (9 categories matching screenshot)
         $categoriesData = [
@@ -117,10 +158,12 @@ class DatabaseSeeder extends Seeder
 
         $categoriesBySlug = [];
         foreach ($categoriesData as [$name, $slug, $image, $icon, $order]) {
+            $groupId = $slug === 'batteries' ? $batteryGroup->id : $allAccessoriesGroup->id;
             $categoriesBySlug[$slug] = Category::query()->updateOrCreate(
                 ['slug' => $slug],
                 [
                     'name' => $name,
+                    'price_group_id' => $groupId,
                     'description' => "Explore Shivam's premium $name collection for retailers and wholesalers.",
                     'image' => $image,
                     'icon_class' => $icon,
@@ -287,6 +330,20 @@ class DatabaseSeeder extends Seeder
                 'featured' => false,
             ],
             [
+                'category' => 'batteries',
+                'sku' => 'SHV-BAT-600',
+                'name' => "Shivam's Ultra-Power 4500mAh Smartphone Battery",
+                'slug' => 'shivams-ultra-power-4500mah-battery',
+                'short' => 'Zero-cycle A+ Li-Polymer cell for long backup and fast charging.',
+                'price' => 295.00,
+                'mrp' => 699.00,
+                'stock' => 280,
+                'min_qty' => 5,
+                'image' => 'uploads/products/prod-battery-uni.svg',
+                'new' => true,
+                'featured' => false,
+            ],
+            [
                 'category' => 'memory-cards',
                 'sku' => 'SHV-SD-128',
                 'name' => "Shivam's 128GB Class 10 UHS-I microSD Card",
@@ -345,12 +402,18 @@ class DatabaseSeeder extends Seeder
         ];
 
         $seededProducts = [];
+        $schemeSkus = ['SHV-CBL-3IN1', 'SHV-PB-20K', 'SHV-CAR-MNT'];
         foreach ($productsData as $item) {
             $category = $categoriesBySlug[$item['category']];
+            $priceGroupId = in_array($item['sku'], $schemeSkus, true)
+                ? $runningSchemesGroup->id
+                : $category->price_group_id;
+
             $seededProducts[] = Product::query()->updateOrCreate(
                 ['sku' => $item['sku']],
                 [
                     'category_id' => $category->id,
+                    'price_group_id' => $priceGroupId,
                     'name' => $item['name'],
                     'slug' => $item['slug'],
                     'short_description' => $item['short'],
@@ -592,23 +655,27 @@ class DatabaseSeeder extends Seeder
             OrderItem::query()->create([
                 'order_id' => $order->id,
                 'product_id' => $seededProducts[4]->id,
+                'category_name' => $seededProducts[4]->category?->name ?? 'Chargers',
                 'product_name' => $seededProducts[4]->name,
                 'sku' => $seededProducts[4]->sku,
                 'unit' => $seededProducts[4]->unit,
                 'quantity' => 10,
                 'unit_price' => 499.00,
                 'line_total' => 4990.00,
+                'price_visible' => true,
             ]);
 
             OrderItem::query()->create([
                 'order_id' => $order->id,
                 'product_id' => $seededProducts[6]->id,
+                'category_name' => $seededProducts[6]->category?->name ?? 'Cables',
                 'product_name' => $seededProducts[6]->name,
                 'sku' => $seededProducts[6]->sku,
                 'unit' => $seededProducts[6]->unit,
                 'quantity' => 20,
                 'unit_price' => 89.00,
                 'line_total' => 1780.00,
+                'price_visible' => true,
             ]);
         }
     }

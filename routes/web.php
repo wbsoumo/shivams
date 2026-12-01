@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PriceControlController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ReelController as AdminReelController;
@@ -23,6 +24,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::post('/wholesale-inquiry', [HomeController::class, 'submitInquiry'])->name('wholesale.inquiry');
 
 // Product Catalog & Search
+Route::get('/order-now', [CatalogController::class, 'orderCategories'])->name('order.categories');
+Route::get('/collection/{slug}', [CatalogController::class, 'collection'])->name('collections.show');
 Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
 Route::get('/category/{slug}', [CatalogController::class, 'category'])->name('categories.show');
 Route::get('/product/{slug}', [CatalogController::class, 'show'])->name('products.show');
@@ -73,6 +76,11 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         // Categories CRUD
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
         Route::patch('categories/{category}/toggle-status', [AdminCategoryController::class, 'toggleStatus'])->name('categories.toggle-status');
+
+        // Per-Category Price Visibility (ON/OFF) & Price Editor
+        Route::get('price-control', [PriceControlController::class, 'index'])->name('price-control.index');
+        Route::patch('price-control/{priceGroup}/toggle', [PriceControlController::class, 'toggleGroup'])->name('price-control.toggle');
+        Route::put('price-control/{priceGroup}/prices', [PriceControlController::class, 'updatePrices'])->name('price-control.update-prices');
 
         // Bulk Excel/CSV Import, Pending Review, History & Rollback
         Route::prefix('imports')->name('imports.')->group(function (): void {
