@@ -146,8 +146,8 @@ class DatabaseSeeder extends Seeder
 
         // 3. Categories (9 categories matching screenshot)
         $categoriesData = [
-            ['Earbuds / TWS', 'earbuds-tws', 'uploads/products/prod-sh-eb30.jpg', 'fa-headphones', 1],
-            ['Neckbands', 'neckbands', 'uploads/products/prod-sh-nb30.jpg', 'fa-music', 2],
+            ['Earbuds / TWS', 'earbuds-tws', 'uploads/categories/cat-earbuds.svg', 'fa-headphones', 1],
+            ['Neckbands', 'neckbands', 'uploads/categories/cat-neckbands.svg', 'fa-music', 2],
             ['Chargers', 'chargers', 'uploads/categories/cat-chargers.svg', 'fa-bolt', 3],
             ['Cables', 'cables', 'uploads/categories/cat-cables.svg', 'fa-plug', 4],
             ['Powerbanks', 'powerbanks', 'uploads/categories/cat-powerbanks.svg', 'fa-battery-full', 5],
