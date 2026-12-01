@@ -22,36 +22,6 @@
     $showFloating = ($siteSettings['show_floating_social'] ?? '1') === '1';
 @endphp
 
-<!-- Top Info Bar -->
-<div class="shv-topbar">
-    <div class="shv-container shv-topbar-inner">
-        <div>
-            <i class="fas fa-truck mr-1"></i> Pan India Retailer &amp; Wholesaler Supply
-            @if(!empty($siteSettings['contact_phone']))
-                <span class="mx-2 d-none d-sm-inline">|</span>
-                <span class="d-none d-sm-inline"><i class="fas fa-phone-alt mr-1"></i> {{ $siteSettings['contact_phone'] }}</span>
-            @endif
-        </div>
-        <div class="d-flex align-items-center" style="gap: 14px;">
-            @auth
-                @if(auth()->user()->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}" class="text-white font-weight-bold"><i class="fas fa-user-shield mr-1"></i> Admin Panel</a>
-                @else
-                    <span>
-                        @if($canViewPrices)
-                            <i class="fas fa-check-circle mr-1"></i> Price Access Enabled
-                        @else
-                            <i class="fas fa-lock mr-1"></i> Price Access Pending
-                        @endif
-                    </span>
-                @endif
-            @else
-                <a href="{{ route('register') }}" class="text-white"><i class="fas fa-store mr-1"></i> Retailer / Wholesaler Signup</a>
-            @endauth
-        </div>
-    </div>
-</div>
-
 <!-- Sticky Header -->
 <header class="shv-header">
     <div class="shv-container">
