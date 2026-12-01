@@ -144,17 +144,17 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 3. Categories (9 categories matching screenshot)
+        // 3. Categories (9 categories with PNG icons)
         $categoriesData = [
-            ['Earbuds / TWS', 'earbuds-tws', 'uploads/categories/cat-earbuds.svg', 'fa-headphones', 1],
-            ['Neckbands', 'neckbands', 'uploads/categories/cat-neckbands.svg', 'fa-music', 2],
-            ['Chargers', 'chargers', 'uploads/categories/cat-chargers.svg', 'fa-bolt', 3],
-            ['Cables', 'cables', 'uploads/categories/cat-cables.svg', 'fa-plug', 4],
-            ['Powerbanks', 'powerbanks', 'uploads/categories/cat-powerbanks.svg', 'fa-battery-full', 5],
-            ['Batteries', 'batteries', 'uploads/categories/cat-batteries.svg', 'fa-battery-three-quarters', 6],
-            ['Memory Cards', 'memory-cards', 'uploads/categories/cat-memory-cards.svg', 'fa-sd-card', 7],
-            ['Mobile Stands', 'mobile-stands', 'uploads/categories/cat-mobile-stands.svg', 'fa-mobile-alt', 8],
-            ['Car Accessories', 'car-accessories', 'uploads/categories/cat-car-accessories.svg', 'fa-car', 9],
+            ['Earbuds / TWS', 'earbuds-tws', 'uploads/categories/cat-earbuds.png', 'fa-headphones', 1],
+            ['Neckbands', 'neckbands', 'uploads/categories/cat-neckbands.png', 'fa-music', 2],
+            ['Chargers', 'chargers', 'uploads/categories/cat-chargers.png', 'fa-bolt', 3],
+            ['Cables', 'cables', 'uploads/categories/cat-cables.png', 'fa-plug', 4],
+            ['Powerbanks', 'powerbanks', 'uploads/categories/cat-powerbanks.png', 'fa-battery-full', 5],
+            ['Batteries', 'batteries', 'uploads/categories/cat-batteries.png', 'fa-battery-three-quarters', 6],
+            ['Memory Cards', 'memory-cards', 'uploads/categories/cat-memory-cards.png', 'fa-sd-card', 7],
+            ['Mobile Stands', 'mobile-stands', 'uploads/categories/cat-mobile-stands.png', 'fa-mobile-alt', 8],
+            ['Car Accessories', 'car-accessories', 'uploads/categories/cat-car-accessories.png', 'fa-car', 9],
         ];
 
         $categoriesBySlug = [];
