@@ -933,26 +933,76 @@ a:visited {
     width: 100%;
 }
 
-/* Reels Section (Instagram Reels style) */
+/* KDM-Style Wide 5/2 Reel Carousel */
+.shv-reels-shell {
+    width: 98%;
+    max-width: 1410px;
+    margin: 0 auto;
+    padding: 0 8px;
+}
+
+.shv-kdm-carousel {
+    position: relative;
+}
+
 .shv-reels-track {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 62%;
-    gap: 14px;
+    grid-auto-columns: calc((100% - 8px) / 2);
+    gap: 8px;
     overflow-x: auto;
-    padding-bottom: 8px;
     scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.shv-reels-track::-webkit-scrollbar {
+    display: none;
 }
 
 .shv-reel-card {
     position: relative;
-    border-radius: 16px;
+    border-radius: 15px;
+    border: 2px solid rgba(0, 0, 0, 0.125);
     overflow: hidden;
-    height: 360px;
-    background: #111827;
+    aspect-ratio: 9 / 16;
+    background: #F3FAFF;
     scroll-snap-align: start;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(17, 24, 39, 0.12);
+    box-shadow: none;
+}
+
+.shv-reel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 28px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s, color 0.15s;
+}
+
+.shv-reel-arrow:hover {
+    color: #FFFFFF;
+    transform: translateY(-50%) scale(1.12);
+}
+
+.shv-reel-arrow.prev {
+    left: 2px;
+}
+
+.shv-reel-arrow.next {
+    right: 2px;
 }
 
 .shv-reel-card img,
@@ -1160,7 +1210,7 @@ a:visited {
     }
 
     .shv-reels-track {
-        grid-auto-columns: 34%;
+        grid-auto-columns: calc((100% - 16px) / 3);
     }
 }
 
@@ -1276,13 +1326,9 @@ a:visited {
         gap: 14px;
     }
 
-    .shv-reel-card {
-        height: 400px;
-    }
-
     .shv-reels-track {
-        grid-auto-flow: row;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        overflow-x: visible;
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - 32px) / 5);
+        overflow-x: auto;
     }
 }

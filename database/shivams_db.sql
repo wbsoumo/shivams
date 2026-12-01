@@ -34,8 +34,8 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `banners` WRITE;
 /*!40000 ALTER TABLE `banners` DISABLE KEYS */;
 INSERT INTO `banners` VALUES
-(1,'SH-NB30 WIRELESS NECKBAND','Dolby Sound Experience — 250H Standby','Stable Wireless Connection • Lightweight • Magnetic Buds','Explore Products','/products','uploads/banners/hero-nb30.jpg','[{\"icon\":\"fa-shield-alt\",\"label\":\"Trusted Brand\"},{\"icon\":\"fa-award\",\"label\":\"Wide Range\"},{\"icon\":\"fa-handshake\",\"label\":\"Best Support\"},{\"icon\":\"fa-truck\",\"label\":\"Pan India Supply\"}]',1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(2,'SH-EB30 TUNE TWS • SINCE 2002','24 Hours Playback & Crystal Clear Calls','220 Hour Standby • High-Margin Retailer & Wholesaler Supply','Order Bulk Now','/products?new_launches=1','uploads/banners/hero-eb30.jpg','[{\"icon\":\"fa-boxes\",\"label\":\"Ready Stock\"},{\"icon\":\"fa-tags\",\"label\":\"Dealer Pricing\"},{\"icon\":\"fa-sync-alt\",\"label\":\"Easy Replace\"},{\"icon\":\"fa-headset\",\"label\":\"Dedicated Team\"}]',2,1,'2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,'SH-NB30 WIRELESS NECKBAND','Dolby Sound Experience — 250H Standby','Stable Wireless Connection • Lightweight • Magnetic Buds','Explore Products','/products','uploads/banners/hero-nb30.jpg','[{\"icon\":\"fa-shield-alt\",\"label\":\"Trusted Brand\"},{\"icon\":\"fa-award\",\"label\":\"Wide Range\"},{\"icon\":\"fa-handshake\",\"label\":\"Best Support\"},{\"icon\":\"fa-truck\",\"label\":\"Pan India Supply\"}]',1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,'SH-EB30 TUNE TWS • SINCE 2002','24 Hours Playback & Crystal Clear Calls','220 Hour Standby • High-Margin Retailer & Wholesaler Supply','Order Bulk Now','/products?new_launches=1','uploads/banners/hero-eb30.jpg','[{\"icon\":\"fa-boxes\",\"label\":\"Ready Stock\"},{\"icon\":\"fa-tags\",\"label\":\"Dealer Pricing\"},{\"icon\":\"fa-sync-alt\",\"label\":\"Easy Replace\"},{\"icon\":\"fa-headset\",\"label\":\"Dedicated Team\"}]',2,1,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `banners` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -152,15 +152,15 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
 INSERT INTO `categories` VALUES
-(1,1,'Earbuds / TWS','earbuds-tws','Explore Shivam\'s premium Earbuds / TWS collection for retailers and wholesalers.','uploads/categories/cat-earbuds.png','fa-headphones',1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(2,1,'Neckbands','neckbands','Explore Shivam\'s premium Neckbands collection for retailers and wholesalers.','uploads/categories/cat-neckbands.png','fa-music',2,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(3,1,'Chargers','chargers','Explore Shivam\'s premium Chargers collection for retailers and wholesalers.','uploads/categories/cat-chargers.png','fa-bolt',3,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(4,1,'Cables','cables','Explore Shivam\'s premium Cables collection for retailers and wholesalers.','uploads/categories/cat-cables.png','fa-plug',4,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(5,1,'Powerbanks','powerbanks','Explore Shivam\'s premium Powerbanks collection for retailers and wholesalers.','uploads/categories/cat-powerbanks.png','fa-battery-full',5,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(6,3,'Batteries','batteries','Explore Shivam\'s premium Batteries collection for retailers and wholesalers.','uploads/categories/cat-batteries.png','fa-battery-three-quarters',6,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(7,1,'Memory Cards','memory-cards','Explore Shivam\'s premium Memory Cards collection for retailers and wholesalers.','uploads/categories/cat-memory-cards.png','fa-sd-card',7,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(8,1,'Mobile Stands','mobile-stands','Explore Shivam\'s premium Mobile Stands collection for retailers and wholesalers.','uploads/categories/cat-mobile-stands.png','fa-mobile-alt',8,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(9,1,'Car Accessories','car-accessories','Explore Shivam\'s premium Car Accessories collection for retailers and wholesalers.','uploads/categories/cat-car-accessories.png','fa-car',9,1,'2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,1,'Earbuds / TWS','earbuds-tws','Explore Shivam\'s premium Earbuds / TWS collection for retailers and wholesalers.','uploads/categories/cat-earbuds.png','fa-headphones',1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,1,'Neckbands','neckbands','Explore Shivam\'s premium Neckbands collection for retailers and wholesalers.','uploads/categories/cat-neckbands.png','fa-music',2,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(3,1,'Chargers','chargers','Explore Shivam\'s premium Chargers collection for retailers and wholesalers.','uploads/categories/cat-chargers.png','fa-bolt',3,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(4,1,'Cables','cables','Explore Shivam\'s premium Cables collection for retailers and wholesalers.','uploads/categories/cat-cables.png','fa-plug',4,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(5,1,'Powerbanks','powerbanks','Explore Shivam\'s premium Powerbanks collection for retailers and wholesalers.','uploads/categories/cat-powerbanks.png','fa-battery-full',5,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(6,3,'Batteries','batteries','Explore Shivam\'s premium Batteries collection for retailers and wholesalers.','uploads/categories/cat-batteries.png','fa-battery-three-quarters',6,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(7,1,'Memory Cards','memory-cards','Explore Shivam\'s premium Memory Cards collection for retailers and wholesalers.','uploads/categories/cat-memory-cards.png','fa-sd-card',7,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(8,1,'Mobile Stands','mobile-stands','Explore Shivam\'s premium Mobile Stands collection for retailers and wholesalers.','uploads/categories/cat-mobile-stands.png','fa-mobile-alt',8,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(9,1,'Car Accessories','car-accessories','Explore Shivam\'s premium Car Accessories collection for retailers and wholesalers.','uploads/categories/cat-car-accessories.png','fa-car',9,1,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -211,14 +211,14 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `homepage_sections` WRITE;
 /*!40000 ALTER TABLE `homepage_sections` DISABLE KEYS */;
 INSERT INTO `homepage_sections` VALUES
-(1,'order_cta','Order Now CTA','Half-width Order Now bar at top of storefront','{\"button_text\":\"ORDER NOW\",\"button_link\":\"\\/order-now\"}',1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(2,'hero_banner','Hero Banner Carousel','Sliding banner carousel at the top of the storefront','[]',2,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(3,'retailer_banner','Retailer or Wholesaler Banner','Are You a Retailer or Wholesaler?','{\"prefix_text\":\"Are You a\",\"highlight_one\":\"Retailer\",\"middle_text\":\"or\",\"highlight_two\":\"Wholesaler?\",\"description\":\"Get Best Prices, Bulk Deals & Dedicated Business Support.\",\"button_text\":\"Contact Us\",\"button_link\":\"#wholesale-inquiry\",\"image\":\"uploads\\/seed\\/retailer-shop.svg\"}',3,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(4,'categories','Shop by Category','Browse mobile accessories by category','{\"show_all_card\":true,\"all_card_label\":\"All Products\"}',4,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(5,'featured_products','Products','Fast-moving mobile accessories ready for instant ordering','{\"limit\":12}',5,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(6,'new_launches','New Launches','Explore Our Latest & Most Innovative Products.','{\"highlight_word\":\"New\",\"rest_title\":\"Launches\",\"description\":\"Explore Our Latest & Most Innovative Products.\",\"button_text\":\"View All New Launches\",\"button_link\":\"\\/products?new_launches=1\",\"image\":\"uploads\\/banners\\/hero-eb30.jpg\"}',6,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(7,'reels','Product Reels & Shorts','Watch quick demos, speed tests & unboxing highlights','[]',7,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(8,'benefits','Benefits & Service Highlights','Why thousands of dealers trust Shivam’s','{\"items\":[{\"icon\":\"fa-shipping-fast\",\"title\":\"Pan India Delivery\"},{\"icon\":\"fa-shield-alt\",\"title\":\"Genuine Products\"},{\"icon\":\"fa-sync-alt\",\"title\":\"Easy Replacement\"},{\"icon\":\"fa-headset\",\"title\":\"After-Sales Support\"}]}',8,1,'2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,'order_cta','Order Now CTA','Half-width Order Now bar at top of storefront','{\"button_text\":\"ORDER NOW\",\"button_link\":\"\\/order-now\"}',1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,'hero_banner','Hero Banner Carousel','Sliding banner carousel at the top of the storefront','[]',2,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(3,'retailer_banner','Retailer or Wholesaler Banner','Are You a Retailer or Wholesaler?','{\"prefix_text\":\"Are You a\",\"highlight_one\":\"Retailer\",\"middle_text\":\"or\",\"highlight_two\":\"Wholesaler?\",\"description\":\"Get Best Prices, Bulk Deals & Dedicated Business Support.\",\"button_text\":\"Contact Us\",\"button_link\":\"#wholesale-inquiry\",\"image\":\"uploads\\/seed\\/retailer-shop.svg\"}',3,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(4,'categories','Shop by Category','Browse mobile accessories by category','{\"show_all_card\":true,\"all_card_label\":\"All Products\"}',4,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(5,'featured_products','Products','Fast-moving mobile accessories ready for instant ordering','{\"limit\":12}',5,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(6,'new_launches','New Launches','Explore Our Latest & Most Innovative Products.','{\"highlight_word\":\"New\",\"rest_title\":\"Launches\",\"description\":\"Explore Our Latest & Most Innovative Products.\",\"button_text\":\"View All New Launches\",\"button_link\":\"\\/products?new_launches=1\",\"image\":\"uploads\\/banners\\/hero-eb30.jpg\"}',6,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(7,'reels','Product Reels & Shorts','Watch quick demos, speed tests & unboxing highlights','[]',7,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(8,'benefits','Benefits & Service Highlights','Why thousands of dealers trust Shivam’s','{\"items\":[{\"icon\":\"fa-shipping-fast\",\"title\":\"Pan India Delivery\"},{\"icon\":\"fa-shield-alt\",\"title\":\"Genuine Products\"},{\"icon\":\"fa-sync-alt\",\"title\":\"Easy Replacement\"},{\"icon\":\"fa-headset\",\"title\":\"After-Sales Support\"}]}',8,1,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `homepage_sections` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -338,54 +338,54 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `media_items` WRITE;
 /*!40000 ALTER TABLE `media_items` DISABLE KEYS */;
 INSERT INTO `media_items` VALUES
-(1,'hero-eb30','uploads/banners/hero-eb30.jpg','banners','image/jpeg',99339,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(2,'hero-nb30','uploads/banners/hero-nb30.jpg','banners','image/jpeg',108815,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(3,'cat-batteries','uploads/categories/cat-batteries.png','categories','image/png',56789,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(4,'cat-batteries','uploads/categories/cat-batteries.svg','categories','image/svg+xml',279,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(5,'cat-cables','uploads/categories/cat-cables.png','categories','image/png',20068,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(6,'cat-cables','uploads/categories/cat-cables.svg','categories','image/svg+xml',604,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(7,'cat-car-accessories','uploads/categories/cat-car-accessories.png','categories','image/png',70264,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(8,'cat-car-accessories','uploads/categories/cat-car-accessories.svg','categories','image/svg+xml',521,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(9,'cat-chargers','uploads/categories/cat-chargers.png','categories','image/png',26093,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(10,'cat-chargers','uploads/categories/cat-chargers.svg','categories','image/svg+xml',451,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(11,'cat-earbuds','uploads/categories/cat-earbuds.png','categories','image/png',44150,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(12,'cat-earbuds','uploads/categories/cat-earbuds.svg','categories','image/svg+xml',403,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(13,'cat-memory-cards','uploads/categories/cat-memory-cards.png','categories','image/png',25771,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(14,'cat-memory-cards','uploads/categories/cat-memory-cards.svg','categories','image/svg+xml',485,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(15,'cat-mobile-stands','uploads/categories/cat-mobile-stands.png','categories','image/png',48935,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(16,'cat-mobile-stands','uploads/categories/cat-mobile-stands.svg','categories','image/svg+xml',422,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(17,'cat-neckbands','uploads/categories/cat-neckbands.png','categories','image/png',42038,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(18,'cat-neckbands','uploads/categories/cat-neckbands.svg','categories','image/svg+xml',399,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(19,'cat-powerbanks','uploads/categories/cat-powerbanks.png','categories','image/png',29739,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(20,'cat-powerbanks','uploads/categories/cat-powerbanks.svg','categories','image/svg+xml',500,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(21,'20261130064724_FpdzQh9bs3','uploads/products/20261130064724_FpdzQh9bs3.jpg','products','image/jpeg',3191,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(22,'20261130064812_0tFSZPbhhi','uploads/products/20261130064812_0tFSZPbhhi.jpg','products','image/jpeg',3191,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(23,'prod-battery-uni','uploads/products/prod-battery-uni.svg','products','image/svg+xml',914,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(24,'prod-cable-3in1','uploads/products/prod-cable-3in1.svg','products','image/svg+xml',1176,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(25,'prod-cable-typec','uploads/products/prod-cable-typec.svg','products','image/svg+xml',1177,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(26,'prod-car-charger','uploads/products/prod-car-charger.svg','products','image/svg+xml',1024,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(27,'prod-car-mount','uploads/products/prod-car-mount.svg','products','image/svg+xml',1028,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(28,'prod-charger-20w','uploads/products/prod-charger-20w.svg','products','image/svg+xml',1167,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(29,'prod-charger-45w','uploads/products/prod-charger-45w.svg','products','image/svg+xml',1170,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(30,'prod-neckband-bass','uploads/products/prod-neckband-bass.svg','products','image/svg+xml',1031,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(31,'prod-neckband-pro','uploads/products/prod-neckband-pro.svg','products','image/svg+xml',1037,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(32,'prod-pb-10k','uploads/products/prod-pb-10k.svg','products','image/svg+xml',1204,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(33,'prod-pb-20k','uploads/products/prod-pb-20k.svg','products','image/svg+xml',1203,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(34,'prod-sd-128','uploads/products/prod-sd-128.svg','products','image/svg+xml',1104,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(35,'prod-sh-eb30','uploads/products/prod-sh-eb30.jpg','products','image/jpeg',99339,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(36,'prod-sh-nb25','uploads/products/prod-sh-nb25.jpg','products','image/jpeg',360494,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(37,'prod-sh-nb30','uploads/products/prod-sh-nb30.jpg','products','image/jpeg',367525,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(38,'prod-stand-alu','uploads/products/prod-stand-alu.svg','products','image/svg+xml',1040,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(39,'prod-tws-air','uploads/products/prod-tws-air.svg','products','image/svg+xml',1108,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(40,'prod-tws-pro','uploads/products/prod-tws-pro.svg','products','image/svg+xml',1106,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(41,'reel-1','uploads/reels/reel-1.svg','reels','image/svg+xml',1008,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(42,'reel-2','uploads/reels/reel-2.svg','reels','image/svg+xml',1008,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(43,'reel-3','uploads/reels/reel-3.svg','reels','image/svg+xml',1012,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(44,'reel-4','uploads/reels/reel-4.svg','reels','image/svg+xml',1010,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(45,'hero-accessories','uploads/seed/hero-accessories.svg','seed','image/svg+xml',5142,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(46,'new-launch-cables','uploads/seed/new-launch-cables.svg','seed','image/svg+xml',986,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(47,'retailer-shop','uploads/seed/retailer-shop.svg','seed','image/svg+xml',2184,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(48,'shivams-logo','uploads/settings/shivams-logo.jpg','settings','image/jpeg',28907,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21');
+(1,'hero-eb30','uploads/banners/hero-eb30.jpg','banners','image/jpeg',99339,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(2,'hero-nb30','uploads/banners/hero-nb30.jpg','banners','image/jpeg',108815,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(3,'cat-batteries','uploads/categories/cat-batteries.png','categories','image/png',56789,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(4,'cat-batteries','uploads/categories/cat-batteries.svg','categories','image/svg+xml',279,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(5,'cat-cables','uploads/categories/cat-cables.png','categories','image/png',20068,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(6,'cat-cables','uploads/categories/cat-cables.svg','categories','image/svg+xml',604,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(7,'cat-car-accessories','uploads/categories/cat-car-accessories.png','categories','image/png',70264,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(8,'cat-car-accessories','uploads/categories/cat-car-accessories.svg','categories','image/svg+xml',521,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(9,'cat-chargers','uploads/categories/cat-chargers.png','categories','image/png',26093,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(10,'cat-chargers','uploads/categories/cat-chargers.svg','categories','image/svg+xml',451,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(11,'cat-earbuds','uploads/categories/cat-earbuds.png','categories','image/png',44150,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(12,'cat-earbuds','uploads/categories/cat-earbuds.svg','categories','image/svg+xml',403,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(13,'cat-memory-cards','uploads/categories/cat-memory-cards.png','categories','image/png',25771,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(14,'cat-memory-cards','uploads/categories/cat-memory-cards.svg','categories','image/svg+xml',485,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(15,'cat-mobile-stands','uploads/categories/cat-mobile-stands.png','categories','image/png',48935,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(16,'cat-mobile-stands','uploads/categories/cat-mobile-stands.svg','categories','image/svg+xml',422,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(17,'cat-neckbands','uploads/categories/cat-neckbands.png','categories','image/png',42038,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(18,'cat-neckbands','uploads/categories/cat-neckbands.svg','categories','image/svg+xml',399,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(19,'cat-powerbanks','uploads/categories/cat-powerbanks.png','categories','image/png',29739,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(20,'cat-powerbanks','uploads/categories/cat-powerbanks.svg','categories','image/svg+xml',500,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(21,'20261130064724_FpdzQh9bs3','uploads/products/20261130064724_FpdzQh9bs3.jpg','products','image/jpeg',3191,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(22,'20261130064812_0tFSZPbhhi','uploads/products/20261130064812_0tFSZPbhhi.jpg','products','image/jpeg',3191,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(23,'prod-battery-uni','uploads/products/prod-battery-uni.svg','products','image/svg+xml',914,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(24,'prod-cable-3in1','uploads/products/prod-cable-3in1.svg','products','image/svg+xml',1176,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(25,'prod-cable-typec','uploads/products/prod-cable-typec.svg','products','image/svg+xml',1177,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(26,'prod-car-charger','uploads/products/prod-car-charger.svg','products','image/svg+xml',1024,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(27,'prod-car-mount','uploads/products/prod-car-mount.svg','products','image/svg+xml',1028,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(28,'prod-charger-20w','uploads/products/prod-charger-20w.svg','products','image/svg+xml',1167,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(29,'prod-charger-45w','uploads/products/prod-charger-45w.svg','products','image/svg+xml',1170,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(30,'prod-neckband-bass','uploads/products/prod-neckband-bass.svg','products','image/svg+xml',1031,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(31,'prod-neckband-pro','uploads/products/prod-neckband-pro.svg','products','image/svg+xml',1037,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(32,'prod-pb-10k','uploads/products/prod-pb-10k.svg','products','image/svg+xml',1204,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(33,'prod-pb-20k','uploads/products/prod-pb-20k.svg','products','image/svg+xml',1203,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(34,'prod-sd-128','uploads/products/prod-sd-128.svg','products','image/svg+xml',1104,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(35,'prod-sh-eb30','uploads/products/prod-sh-eb30.jpg','products','image/jpeg',99339,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(36,'prod-sh-nb25','uploads/products/prod-sh-nb25.jpg','products','image/jpeg',360494,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(37,'prod-sh-nb30','uploads/products/prod-sh-nb30.jpg','products','image/jpeg',367525,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(38,'prod-stand-alu','uploads/products/prod-stand-alu.svg','products','image/svg+xml',1040,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(39,'prod-tws-air','uploads/products/prod-tws-air.svg','products','image/svg+xml',1108,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(40,'prod-tws-pro','uploads/products/prod-tws-pro.svg','products','image/svg+xml',1106,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(41,'reel-1','uploads/reels/reel-1.svg','reels','image/svg+xml',1008,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(42,'reel-2','uploads/reels/reel-2.svg','reels','image/svg+xml',1008,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(43,'reel-3','uploads/reels/reel-3.svg','reels','image/svg+xml',1012,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(44,'reel-4','uploads/reels/reel-4.svg','reels','image/svg+xml',1010,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(45,'hero-accessories','uploads/seed/hero-accessories.svg','seed','image/svg+xml',5142,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(46,'new-launch-cables','uploads/seed/new-launch-cables.svg','seed','image/svg+xml',986,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(47,'retailer-shop','uploads/seed/retailer-shop.svg','seed','image/svg+xml',2184,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07'),
+(48,'shivams-logo','uploads/settings/shivams-logo.jpg','settings','image/jpeg',28907,NULL,'2026-12-01 03:07:07','2026-12-01 03:07:07');
 /*!40000 ALTER TABLE `media_items` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -398,7 +398,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
@@ -429,7 +429,8 @@ INSERT INTO `migrations` VALUES
 (22,'2026_12_01_060000_update_shivams_official_contact_settings',1),
 (23,'2026_12_01_080000_reorder_homepage_sections_for_v2_layout',1),
 (24,'2026_12_01_090000_restore_uniform_category_icons',1),
-(25,'2026_12_01_100000_use_png_category_icons',1);
+(25,'2026_12_01_100000_use_png_category_icons',1),
+(26,'2026_12_01_110000_update_shivams_reels_to_mp4_carousel',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -463,8 +464,8 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `order_items` WRITE;
 /*!40000 ALTER TABLE `order_items` DISABLE KEYS */;
 INSERT INTO `order_items` VALUES
-(1,1,5,'Chargers','Shivam\'s 45W GaN Super Fast PD Charger','SHV-CHG-045','Piece',10,499.00,4990.00,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(2,1,7,'Cables','Shivam\'s 65W Braided Type-C to Type-C Cable','SHV-CBL-065','Piece',20,89.00,1780.00,1,'2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,1,5,'Chargers','Shivam\'s 45W GaN Super Fast PD Charger','SHV-CHG-045','Piece',10,499.00,4990.00,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,1,7,'Cables','Shivam\'s 65W Braided Type-C to Type-C Cable','SHV-CBL-065','Piece',20,89.00,1780.00,1,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `order_items` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -508,7 +509,7 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
 INSERT INTO `orders` VALUES
-(1,'SHV-20261201-0001',2,'Rajesh Sharma','Shree Ganesh Mobile World','9811111111','retailer@shivams.in','Shop 22, Star Mobile Market, Station Road','Pune','Maharashtra','411001','Please pack in master carton with GST bill.',NULL,1,2,30,6770.00,0.00,6770.00,'Confirmed',NULL,'2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,'SHV-20261201-0001',2,'Rajesh Sharma','Shree Ganesh Mobile World','9811111111','retailer@shivams.in','Shop 22, Star Mobile Market, Station Road','Pune','Maharashtra','411001','Please pack in master carton with GST bill.',NULL,1,2,30,6770.00,0.00,6770.00,'Confirmed',NULL,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -555,9 +556,9 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `price_groups` WRITE;
 /*!40000 ALTER TABLE `price_groups` DISABLE KEYS */;
 INSERT INTO `price_groups` VALUES
-(1,'01','SHIVAMS ALL ACCESSORIES','shivams-all-accessories','Complete range of Chargers, Earphones, Neckbands, Cables, Powerbanks & Mobile Accessories.','uploads/banners/hero-nb30.jpg',0,1,1,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(2,'02','SHIVAMS RUNNING SCHEMES','shivams-running-schemes','Special dealer schemes, new launches, and high-margin bulk combo offers.','uploads/banners/hero-eb30.jpg',0,2,1,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(3,'03','SHIVAMS BATTERY','shivams-battery','High-capacity mobile replacement batteries with dual IC protection.','uploads/categories/cat-batteries.svg',0,3,1,'2026-12-01 02:52:21','2026-12-01 02:52:21');
+(1,'01','SHIVAMS ALL ACCESSORIES','shivams-all-accessories','Complete range of Chargers, Earphones, Neckbands, Cables, Powerbanks & Mobile Accessories.','uploads/banners/hero-nb30.jpg',0,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,'02','SHIVAMS RUNNING SCHEMES','shivams-running-schemes','Special dealer schemes, new launches, and high-margin bulk combo offers.','uploads/banners/hero-eb30.jpg',0,2,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(3,'03','SHIVAMS BATTERY','shivams-battery','High-capacity mobile replacement batteries with dual IC protection.','uploads/categories/cat-batteries.svg',0,3,1,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `price_groups` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -671,22 +672,22 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
 INSERT INTO `products` VALUES
-(1,1,1,'SHV-TWS-001','Shivam\'s SH-EB30 Tune TWS Earbuds','shivams-airpro-anc-earbuds-tws','220 Hour standby, 24 Hours playback, clear voice calls & ergonomic fit.','220 Hour standby, 24 Hours playback, clear voice calls & ergonomic fit. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',699.00,1999.00,180,2,'Piece','uploads/products/prod-sh-eb30.jpg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(2,1,1,'SHV-TWS-002','Shivam\'s Sonic AirPods Lite TWS','shivams-sonic-airpods-lite-tws','Bluetooth 5.3 instant pairing, punchy bass drivers, compact pocket case.','Bluetooth 5.3 instant pairing, punchy bass drivers, compact pocket case. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',449.00,1299.00,240,5,'Piece','uploads/products/prod-tws-air.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(3,2,1,'SHV-NB-101','Shivam\'s SH-NB30 Dolby Wireless Neckband','shivams-bassband-x1-wireless-neckband','250 Hour standby, Dolby sound experience, magnetic earbuds, lightweight comfort.','250 Hour standby, Dolby sound experience, magnetic earbuds, lightweight comfort. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',349.00,999.00,320,5,'Piece','uploads/products/prod-sh-nb30.jpg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(4,2,1,'SHV-NB-102','Shivam\'s SH-NB25 Touch Fingerprint Neckband','shivams-prosport-dual-pairing-neckband','250 Hour standby, Voice Changer, Vibration alert, Fingerprint touch control.','250 Hour standby, Voice Changer, Vibration alert, Fingerprint touch control. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',419.00,1199.00,150,5,'Piece','uploads/products/prod-sh-nb25.jpg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(5,3,1,'SHV-CHG-045','Shivam\'s 45W GaN Super Fast PD Charger','shivams-45w-gan-super-fast-pd-charger','PPS + PD 3.0 fast charging with Type-C cable included, BIS certified.','PPS + PD 3.0 fast charging with Type-C cable included, BIS certified. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',499.00,1499.00,400,5,'Piece','uploads/products/prod-charger-45w.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(6,3,1,'SHV-CHG-020','Shivam\'s 20W QC 3.0 Compact Wall Adapter','shivams-20w-qc-30-compact-wall-adapter','Dual output USB-A + Type-C PD with smart IC surge protection.','Dual output USB-A + Type-C PD with smart IC surge protection. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',215.00,699.00,550,10,'Piece','uploads/products/prod-charger-20w.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(7,4,1,'SHV-CBL-065','Shivam\'s 65W Braided Type-C to Type-C Cable','shivams-65w-braided-type-c-cable','1.2m tangle-free nylon braided cord, 10,000+ bend tested, 480Mbps sync.','1.2m tangle-free nylon braided cord, 10,000+ bend tested, 480Mbps sync. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',89.00,349.00,900,10,'Piece','uploads/products/prod-cable-typec.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(8,4,2,'SHV-CBL-3IN1','Shivam\'s 3-in-1 Heavy Duty Fast Charging Cable','shivams-3-in-1-heavy-duty-cable','Micro USB + Type-C + Lightning connectors in one durable 1.2m cable.','Micro USB + Type-C + Lightning connectors in one durable 1.2m cable. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',115.00,399.00,620,10,'Piece','uploads/products/prod-cable-3in1.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,0,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(9,5,1,'SHV-PB-10K','Shivam\'s 10000mAh 22.5W Slim PD Powerbank','shivams-10000mah-22-5w-slim-pd-powerbank','Lithium polymer cell, dual USB + Type-C bidirectional fast charging.','Lithium polymer cell, dual USB + Type-C bidirectional fast charging. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',649.00,1799.00,210,2,'Piece','uploads/products/prod-pb-10k.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(10,5,2,'SHV-PB-20K','Shivam\'s 20000mAh Mega Powerbank LED Display','shivams-20000mah-mega-powerbank-led','Digital battery percentage display, 3-device simultaneous fast charge.','Digital battery percentage display, 3-device simultaneous fast charge. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',989.00,2499.00,130,2,'Piece','uploads/products/prod-pb-20k.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,0,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(11,6,3,'SHV-BAT-500','Shivam\'s High-Capacity Mobile Replacement Battery','shivams-high-capacity-mobile-battery','True-rated lithium-ion battery with dual IC overcharge protection.','True-rated lithium-ion battery with dual IC overcharge protection. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',240.00,599.00,340,5,'Piece','uploads/products/prod-battery-uni.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,0,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(12,6,3,'SHV-BAT-600','Shivam\'s Ultra-Power 4500mAh Smartphone Battery','shivams-ultra-power-4500mah-battery','Zero-cycle A+ Li-Polymer cell for long backup and fast charging.','Zero-cycle A+ Li-Polymer cell for long backup and fast charging. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',295.00,699.00,280,5,'Piece','uploads/products/prod-battery-uni.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,0,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(13,7,1,'SHV-SD-128','Shivam\'s 128GB Class 10 UHS-I microSD Card','shivams-128gb-class10-microsd-card','Up to 100MB/s read speed, waterproof & shockproof for phones & cameras.','Up to 100MB/s read speed, waterproof & shockproof for phones & cameras. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',480.00,1199.00,260,5,'Piece','uploads/products/prod-sd-128.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(14,8,1,'SHV-STD-360','Shivam\'s 360° Rotating Metal Desk Mobile Stand','shivams-360-metal-desk-mobile-stand','Foldable carbon-steel base with anti-slip silicone grip for phones & tablets.','Foldable carbon-steel base with anti-slip silicone grip for phones & tablets. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',145.00,499.00,420,5,'Piece','uploads/products/prod-stand-alu.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,0,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(15,9,2,'SHV-CAR-MNT','Shivam\'s Gravity Lock Dashboard Car Phone Mount','shivams-gravity-lock-car-phone-mount','Strong suction cup + AC vent clip with 360-degree ball joint rotation.','Strong suction cup + AC vent clip with 360-degree ball joint rotation. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',179.00,549.00,290,5,'Piece','uploads/products/prod-car-mount.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,0,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(16,9,1,'SHV-CAR-48W','Shivam\'s 48W Metal Dual-Port PD Car Charger','shivams-48w-metal-dual-port-car-charger','Aluminum alloy body, 30W Type-C PD + 18W QC 3.0 fast car charging.','Aluminum alloy body, 30W Type-C PD + 18W QC 3.0 fast car charging. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',225.00,649.00,310,5,'Piece','uploads/products/prod-car-charger.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,1,1,'SHV-TWS-001','Shivam\'s SH-EB30 Tune TWS Earbuds','shivams-airpro-anc-earbuds-tws','220 Hour standby, 24 Hours playback, clear voice calls & ergonomic fit.','220 Hour standby, 24 Hours playback, clear voice calls & ergonomic fit. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',699.00,1999.00,180,2,'Piece','uploads/products/prod-sh-eb30.jpg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,1,1,'SHV-TWS-002','Shivam\'s Sonic AirPods Lite TWS','shivams-sonic-airpods-lite-tws','Bluetooth 5.3 instant pairing, punchy bass drivers, compact pocket case.','Bluetooth 5.3 instant pairing, punchy bass drivers, compact pocket case. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',449.00,1299.00,240,5,'Piece','uploads/products/prod-tws-air.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(3,2,1,'SHV-NB-101','Shivam\'s SH-NB30 Dolby Wireless Neckband','shivams-bassband-x1-wireless-neckband','250 Hour standby, Dolby sound experience, magnetic earbuds, lightweight comfort.','250 Hour standby, Dolby sound experience, magnetic earbuds, lightweight comfort. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',349.00,999.00,320,5,'Piece','uploads/products/prod-sh-nb30.jpg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(4,2,1,'SHV-NB-102','Shivam\'s SH-NB25 Touch Fingerprint Neckband','shivams-prosport-dual-pairing-neckband','250 Hour standby, Voice Changer, Vibration alert, Fingerprint touch control.','250 Hour standby, Voice Changer, Vibration alert, Fingerprint touch control. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',419.00,1199.00,150,5,'Piece','uploads/products/prod-sh-nb25.jpg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(5,3,1,'SHV-CHG-045','Shivam\'s 45W GaN Super Fast PD Charger','shivams-45w-gan-super-fast-pd-charger','PPS + PD 3.0 fast charging with Type-C cable included, BIS certified.','PPS + PD 3.0 fast charging with Type-C cable included, BIS certified. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',499.00,1499.00,400,5,'Piece','uploads/products/prod-charger-45w.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(6,3,1,'SHV-CHG-020','Shivam\'s 20W QC 3.0 Compact Wall Adapter','shivams-20w-qc-30-compact-wall-adapter','Dual output USB-A + Type-C PD with smart IC surge protection.','Dual output USB-A + Type-C PD with smart IC surge protection. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',215.00,699.00,550,10,'Piece','uploads/products/prod-charger-20w.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(7,4,1,'SHV-CBL-065','Shivam\'s 65W Braided Type-C to Type-C Cable','shivams-65w-braided-type-c-cable','1.2m tangle-free nylon braided cord, 10,000+ bend tested, 480Mbps sync.','1.2m tangle-free nylon braided cord, 10,000+ bend tested, 480Mbps sync. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',89.00,349.00,900,10,'Piece','uploads/products/prod-cable-typec.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(8,4,2,'SHV-CBL-3IN1','Shivam\'s 3-in-1 Heavy Duty Fast Charging Cable','shivams-3-in-1-heavy-duty-cable','Micro USB + Type-C + Lightning connectors in one durable 1.2m cable.','Micro USB + Type-C + Lightning connectors in one durable 1.2m cable. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',115.00,399.00,620,10,'Piece','uploads/products/prod-cable-3in1.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,0,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(9,5,1,'SHV-PB-10K','Shivam\'s 10000mAh 22.5W Slim PD Powerbank','shivams-10000mah-22-5w-slim-pd-powerbank','Lithium polymer cell, dual USB + Type-C bidirectional fast charging.','Lithium polymer cell, dual USB + Type-C bidirectional fast charging. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',649.00,1799.00,210,2,'Piece','uploads/products/prod-pb-10k.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(10,5,2,'SHV-PB-20K','Shivam\'s 20000mAh Mega Powerbank LED Display','shivams-20000mah-mega-powerbank-led','Digital battery percentage display, 3-device simultaneous fast charge.','Digital battery percentage display, 3-device simultaneous fast charge. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',989.00,2499.00,130,2,'Piece','uploads/products/prod-pb-20k.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,0,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(11,6,3,'SHV-BAT-500','Shivam\'s High-Capacity Mobile Replacement Battery','shivams-high-capacity-mobile-battery','True-rated lithium-ion battery with dual IC overcharge protection.','True-rated lithium-ion battery with dual IC overcharge protection. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',240.00,599.00,340,5,'Piece','uploads/products/prod-battery-uni.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,0,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(12,6,3,'SHV-BAT-600','Shivam\'s Ultra-Power 4500mAh Smartphone Battery','shivams-ultra-power-4500mah-battery','Zero-cycle A+ Li-Polymer cell for long backup and fast charging.','Zero-cycle A+ Li-Polymer cell for long backup and fast charging. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',295.00,699.00,280,5,'Piece','uploads/products/prod-battery-uni.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,0,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(13,7,1,'SHV-SD-128','Shivam\'s 128GB Class 10 UHS-I microSD Card','shivams-128gb-class10-microsd-card','Up to 100MB/s read speed, waterproof & shockproof for phones & cameras.','Up to 100MB/s read speed, waterproof & shockproof for phones & cameras. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',480.00,1199.00,260,5,'Piece','uploads/products/prod-sd-128.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(14,8,1,'SHV-STD-360','Shivam\'s 360° Rotating Metal Desk Mobile Stand','shivams-360-metal-desk-mobile-stand','Foldable carbon-steel base with anti-slip silicone grip for phones & tablets.','Foldable carbon-steel base with anti-slip silicone grip for phones & tablets. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',145.00,499.00,420,5,'Piece','uploads/products/prod-stand-alu.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',1,0,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(15,9,2,'SHV-CAR-MNT','Shivam\'s Gravity Lock Dashboard Car Phone Mount','shivams-gravity-lock-car-phone-mount','Strong suction cup + AC vent clip with 360-degree ball joint rotation.','Strong suction cup + AC vent clip with 360-degree ball joint rotation. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',179.00,549.00,290,5,'Piece','uploads/products/prod-car-mount.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,0,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(16,9,1,'SHV-CAR-48W','Shivam\'s 48W Metal Dual-Port PD Car Charger','shivams-48w-metal-dual-port-car-charger','Aluminum alloy body, 30W Type-C PD + 18W QC 3.0 fast car charging.','Aluminum alloy body, 30W Type-C PD + 18W QC 3.0 fast car charging. Designed for Indian retail counters and wholesale distribution with Shivam\'s quality assurance and easy replacement support.',225.00,649.00,310,5,'Piece','uploads/products/prod-car-charger.svg',NULL,'{\"Brand\":\"Shivam\'s\",\"Warranty\":\"6 Months Replacement\",\"Packaging\":\"Retail Box Packed\",\"Origin\":\"India Tested & Packed\"}',0,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -710,17 +711,19 @@ CREATE TABLE `reels` (
   PRIMARY KEY (`id`),
   KEY `reels_product_id_foreign` (`product_id`),
   CONSTRAINT `reels_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `reels` WRITE;
 /*!40000 ALTER TABLE `reels` DISABLE KEYS */;
 INSERT INTO `reels` VALUES
-(1,'45W GaN Charger Live Speed Test','0 to 60% in 25 mins — BIS Certified Retail Star','youtube','https://www.youtube.com/watch?v=dQw4w9WgXcQ',NULL,'uploads/products/prod-sh-nb30.jpg',5,1,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(2,'AirPro ANC TWS Sound Check','Deep bass & Quad-Mic ENC calling demo','instagram','https://www.instagram.com/reel/C0000000001/',NULL,'uploads/products/prod-sh-nb25.jpg',1,2,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(3,'65W Braided Cable Bend Test','Heavy-duty nylon braiding built for daily rough use','instagram','https://www.instagram.com/reel/C0000000002/',NULL,'uploads/banners/hero-eb30.jpg',7,3,1,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(4,'Retailer Counter Display Combo','Top 10 fast-moving accessories for mobile shops','youtube','https://www.youtube.com/watch?v=dQw4w9WgXcQ',NULL,'uploads/banners/hero-nb30.jpg',3,4,1,'2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,'SH-NB30 Dolby Wireless Neckband','250H Standby • Dolby Audio Experience','upload','https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==','uploads/reels/shivams-reel-1.mp4','uploads/products/prod-sh-nb30.jpg',3,1,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,'SH-EB30 Tune TWS Earbuds','24H Playback • Clear Voice Calls','upload','https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==','uploads/reels/shivams-reel-2.mp4','uploads/products/prod-sh-eb30.jpg',1,2,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(3,'SH-NB25 Touch Fingerprint Neckband','Fingerprint Control • Vibration Alert','upload','https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==','uploads/reels/shivams-reel-3.mp4','uploads/products/prod-sh-nb25.jpg',4,3,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(4,'Dolby Studio Neckband Showcase','Stable Wireless Connection • Magnetic Buds','upload','https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==','uploads/reels/shivams-reel-4.mp4','uploads/banners/hero-nb30.jpg',3,4,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(5,'Tune TWS Series Launching Highlights','220H Standby • Since 2002','upload','https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==','uploads/reels/shivams-reel-5.mp4','uploads/banners/hero-eb30.jpg',1,5,1,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(6,'Shivam\'s Pan India Wholesale Supply','Best Dealer Margins & Fast Dispatch','upload','https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==','uploads/reels/shivams-reel-6.mp4','uploads/settings/shivams-logo.jpg',NULL,6,1,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `reels` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -767,23 +770,23 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `site_settings` WRITE;
 /*!40000 ALTER TABLE `site_settings` DISABLE KEYS */;
 INSERT INTO `site_settings` VALUES
-(1,'contact_phone','+91 70705 21111, +91 89870 17699','contact','2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(2,'contact_email','shivamsglobe@gmail.com','contact','2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(3,'contact_address','A.N Road Dukh Harni Mandir Gaya 823001','contact','2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(4,'business_hours','10:00 AM To 9:00 PM','contact','2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(5,'gst_info','GSTIN: 10ABCCS5349C1ZT • Pan India Wholesale Supply','contact','2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(6,'whatsapp_number','918987017699','social','2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(7,'instagram_url','https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==','social','2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(8,'whatsapp_channel_url','https://whatsapp.com/channel/0029Vb1Of2q60eBmKXdVMR0x','social','2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(9,'site_name','Shivam\'s','branding','2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(10,'site_tagline','Mobile Accessories • High-Quality • Reliable • Affordable','branding','2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(11,'site_logo','uploads/settings/shivams-logo.jpg','branding','2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(12,'whatsapp_prefill','Hello Shivam\'s Team, I would like to inquire about wholesale/retail mobile accessories & price access.','social','2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(13,'show_floating_social','1','social','2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(14,'price_visibility_mode','category_toggle','pricing','2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(15,'allow_orders_without_price_access','1','pricing','2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(16,'currency_symbol','₹','pricing','2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(17,'footer_about','Shivam\'s is a trusted Indian mobile accessories brand delivering high-performance chargers, braided cables, TWS earbuds, powerbanks, and retail bulk solutions nationwide.','branding','2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,'contact_phone','+91 70705 21111, +91 89870 17699','contact','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,'contact_email','shivamsglobe@gmail.com','contact','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(3,'contact_address','A.N Road Dukh Harni Mandir Gaya 823001','contact','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(4,'business_hours','10:00 AM To 9:00 PM','contact','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(5,'gst_info','GSTIN: 10ABCCS5349C1ZT • Pan India Wholesale Supply','contact','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(6,'whatsapp_number','918987017699','social','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(7,'instagram_url','https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==','social','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(8,'whatsapp_channel_url','https://whatsapp.com/channel/0029Vb1Of2q60eBmKXdVMR0x','social','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(9,'site_name','Shivam\'s','branding','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(10,'site_tagline','Mobile Accessories • High-Quality • Reliable • Affordable','branding','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(11,'site_logo','uploads/settings/shivams-logo.jpg','branding','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(12,'whatsapp_prefill','Hello Shivam\'s Team, I would like to inquire about wholesale/retail mobile accessories & price access.','social','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(13,'show_floating_social','1','social','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(14,'price_visibility_mode','category_toggle','pricing','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(15,'allow_orders_without_price_access','1','pricing','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(16,'currency_symbol','₹','pricing','2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(17,'footer_about','Shivam\'s is a trusted Indian mobile accessories brand delivering high-performance chargers, braided cables, TWS earbuds, powerbanks, and retail bulk solutions nationwide.','branding','2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `site_settings` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -823,9 +826,9 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'Shivam Admin','admin@shivams.in','7070521111',NULL,'$2y$12$qN7hHHwDyCWVPqi0upoIQ.7j6j96e9L2SOf6csHOxATln1Nht7UCa','admin','Shivam\'s Head Office','wholesaler',NULL,NULL,'Gaya','Bihar','823001',1,1,NULL,NULL,NULL,'2026-12-01 02:52:21','2026-12-01 02:52:21'),
-(2,'Rajesh Sharma','retailer@shivams.in','9811111111',NULL,'$2y$12$6XAmKNVDh.HVJR3J53J3G.IvQHBa5VuNQo7eo0TkG/.oSbL26Irx2','customer','Shree Ganesh Mobile World','retailer','27AABCS1429B1Z5','Shop 22, Star Mobile Market, Station Road','Pune','Maharashtra','411001',1,1,NULL,NULL,NULL,'2026-12-01 02:52:22','2026-12-01 02:52:22'),
-(3,'Vikram Patel','dealer@shivams.in','9822222222',NULL,'$2y$12$GHcwS/fHj97FizM27gSomOIZgiPWyhPK6u9WO2AwhKf9cW5ss80x.','customer','Metro Telecom Hub','wholesaler',NULL,'45 Relief Road, Near City Arcade','Ahmedabad','Gujarat','380001',1,0,'2026-11-30 23:52:22','Wholesaler looking for bulk chargers and Type-C cables pricing.',NULL,'2026-12-01 02:52:22','2026-12-01 02:52:22');
+(1,'Shivam Admin','admin@shivams.in','7070521111',NULL,'$2y$12$RzXokvUiHZbEnvIVOFOwm.0sn3ZmMGFPALF9mzXHvPD6cr.KE4KHi','admin','Shivam\'s Head Office','wholesaler',NULL,NULL,'Gaya','Bihar','823001',1,1,NULL,NULL,NULL,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(2,'Rajesh Sharma','retailer@shivams.in','9811111111',NULL,'$2y$12$pX1GNbksiXbbUYuikJNN9ONWPiQkEwVWHD2JqxhvkeVYkJIEgZr9y','customer','Shree Ganesh Mobile World','retailer','27AABCS1429B1Z5','Shop 22, Star Mobile Market, Station Road','Pune','Maharashtra','411001',1,1,NULL,NULL,NULL,'2026-12-01 03:07:08','2026-12-01 03:07:08'),
+(3,'Vikram Patel','dealer@shivams.in','9822222222',NULL,'$2y$12$wioYaxiQZ1eqpahMrR84jOcVzkg8zk1f6djpzQX70JqtDhSsC4sTW','customer','Metro Telecom Hub','wholesaler',NULL,'45 Relief Road, Near City Arcade','Ahmedabad','Gujarat','380001',1,0,'2026-12-01 00:07:08','Wholesaler looking for bulk chargers and Type-C cables pricing.',NULL,'2026-12-01 03:07:08','2026-12-01 03:07:08');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;

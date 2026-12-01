@@ -210,25 +210,50 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Reels Auto-Scroll Strip & Modal Autoplay Player
+    // KDM-Style 5/2-Card Reels Carousel & Inline MP4 Autoplay
     const reelsTrack = document.getElementById('shvReelsTrack');
+    const reelPrev = document.getElementById('shvReelPrev');
+    const reelNext = document.getElementById('shvReelNext');
     if (reelsTrack) {
+        reelsTrack.querySelectorAll('video').forEach(v => {
+            v.muted = true;
+            v.play().catch(() => {});
+        });
+
+        function slideReels(direction) {
+            const firstCard = reelsTrack.querySelector('.shv-reel-card');
+            const step = firstCard ? (firstCard.getBoundingClientRect().width + 8) : 260;
+            const maxScroll = reelsTrack.scrollWidth - reelsTrack.clientWidth;
+            if (maxScroll <= 6) return;
+
+            if (direction > 0) {
+                if (reelsTrack.scrollLeft + 8 >= maxScroll) {
+                    reelsTrack.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    reelsTrack.scrollBy({ left: step, behavior: 'smooth' });
+                }
+            } else {
+                if (reelsTrack.scrollLeft <= 8) {
+                    reelsTrack.scrollTo({ left: maxScroll, behavior: 'smooth' });
+                } else {
+                    reelsTrack.scrollBy({ left: -step, behavior: 'smooth' });
+                }
+            }
+        }
+
+        reelNext?.addEventListener('click', () => slideReels(1));
+        reelPrev?.addEventListener('click', () => slideReels(-1));
+
         let reelPaused = false;
         reelsTrack.addEventListener('mouseenter', () => { reelPaused = true; });
         reelsTrack.addEventListener('mouseleave', () => { reelPaused = false; });
         reelsTrack.addEventListener('touchstart', () => { reelPaused = true; }, { passive: true });
 
         setInterval(function () {
-            if (reelPaused) return;
-            const maxScroll = reelsTrack.scrollWidth - reelsTrack.clientWidth;
-            if (maxScroll <= 10) return;
-            const step = Math.max(200, Math.round(reelsTrack.clientWidth * 0.65));
-            if (reelsTrack.scrollLeft + 10 >= maxScroll) {
-                reelsTrack.scrollTo({ left: 0, behavior: 'smooth' });
-            } else {
-                reelsTrack.scrollBy({ left: step, behavior: 'smooth' });
+            if (!reelPaused) {
+                slideReels(1);
             }
-        }, 3500);
+        }, 4200);
     }
 
     const reelCards = document.querySelectorAll('[data-reel-trigger]');

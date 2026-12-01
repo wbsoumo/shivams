@@ -184,8 +184,8 @@
             </section>
 
         @elseif($sectionKey === 'reels' && $reels->isNotEmpty())
-            <!-- Product Reels & Shorts with Wavy Heading Lines + Shorter Height + Autoplay -->
-            <section id="reels" class="shv-container my-5">
+            <!-- KDM-Style 5-Card Desktop / 2-Card Mobile Looping Reel Carousel -->
+            <section id="reels" class="shv-reels-shell my-4 py-2">
                 <div class="shv-wavy-heading">
                     <svg class="shv-wave-line" viewBox="0 0 80 12" fill="none" aria-hidden="true">
                         <path d="M2 6 Q 10 1, 18 6 T 34 6 T 50 6 T 66 6 T 78 6" stroke="#D91E2A" stroke-width="2.4" stroke-linecap="round"/>
@@ -195,42 +195,40 @@
                         <path d="M2 6 Q 10 1, 18 6 T 34 6 T 50 6 T 66 6 T 78 6" stroke="#D91E2A" stroke-width="2.4" stroke-linecap="round"/>
                     </svg>
                 </div>
-                @if($section->subtitle)
-                    <p class="text-center text-muted small mb-3">{{ $section->subtitle }}</p>
-                @endif
 
-                <div class="shv-reels-track" id="shvReelsTrack">
-                    @foreach($reels as $reel)
-                        <div
-                            class="shv-reel-card"
-                            data-reel-trigger="1"
-                            data-video-type="{{ $reel->video_type }}"
-                            data-video-source="{{ $reel->playable_source }}"
-                            data-video-original="{{ $reel->video_url }}"
-                            data-reel-title="{{ $reel->title }}"
-                            data-reel-caption="{{ $reel->caption }}"
-                        >
-                            @if(in_array($reel->video_type, ['upload', 'mp4_url'], true) && !empty($reel->playable_source))
-                                <video src="{{ $reel->playable_source }}" autoplay muted loop playsinline preload="metadata" poster="{{ $reel->thumbnail_url }}"></video>
-                            @else
-                                <img src="{{ $reel->thumbnail_url }}" alt="{{ $reel->title }}" loading="lazy">
-                            @endif
-                            <div class="shv-reel-overlay">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span class="badge badge-danger px-2 py-1" style="background: rgba(217,30,42,0.9);">
-                                        <i class="fab fa-instagram mr-1"></i> Reel
-                                    </span>
-                                    @if($reel->product)
-                                        <span class="badge badge-dark" style="background: rgba(17,24,39,0.75);">{{ $reel->product->sku }}</span>
-                                    @endif
-                                </div>
-                                <div class="shv-reel-play"><i class="fas fa-play ml-1"></i></div>
-                                <div>
-                                    <div class="font-weight-bold" style="font-size: 13px; line-height: 1.25;">{{ $reel->title }}</div>
-                                </div>
+                <div class="shv-kdm-carousel">
+                    <button type="button" class="shv-reel-arrow prev" id="shvReelPrev" aria-label="Previous reel">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+
+                    <div class="shv-reels-track" id="shvReelsTrack">
+                        @foreach($reels as $reel)
+                            @php $isMp4 = in_array($reel->video_type, ['upload', 'mp4_url'], true) && !empty($reel->playable_source); @endphp
+                            <div
+                                class="shv-reel-card"
+                                data-reel-trigger="1"
+                                data-video-type="{{ $reel->video_type }}"
+                                data-video-source="{{ $reel->playable_source }}"
+                                data-video-original="{{ $reel->video_url }}"
+                                data-reel-title="{{ $reel->title }}"
+                                data-reel-caption="{{ $reel->caption }}"
+                            >
+                                @if($isMp4)
+                                    <video src="{{ $reel->playable_source }}" autoplay muted loop playsinline preload="metadata" poster="{{ $reel->thumbnail_url }}"></video>
+                                @else
+                                    <img src="{{ $reel->thumbnail_url }}" alt="{{ $reel->title }}" loading="lazy">
+                                    <div class="shv-reel-overlay">
+                                        <div class="shv-reel-play"><i class="fas fa-play ml-1"></i></div>
+                                        <div class="font-weight-bold text-center" style="font-size: 13px; line-height: 1.25;">{{ $reel->title }}</div>
+                                    </div>
+                                @endif
                             </div>
-                        </div>
-                    @endforeach
+                        @endforeach
+                    </div>
+
+                    <button type="button" class="shv-reel-arrow next" id="shvReelNext" aria-label="Next reel">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
                 </div>
             </section>
 
