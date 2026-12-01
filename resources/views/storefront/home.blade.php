@@ -4,17 +4,7 @@
 
 @section('content')
     @foreach($sections as $sectionKey => $section)
-        @if($sectionKey === 'order_cta')
-            <!-- Half-Width Big ORDER NOW Button on Top -->
-            <section class="shv-container my-3">
-                <div class="shv-order-top-wrap">
-                    <a href="{{ route('order.categories') }}" class="shv-order-top-btn">
-                        ORDER NOW
-                    </a>
-                </div>
-            </section>
-
-        @elseif($sectionKey === 'hero_banner' && $banners->isNotEmpty())
+        @if($sectionKey === 'hero_banner' && $banners->isNotEmpty())
             <!-- Sliding Banner Image Carousel on Top -->
             <section class="shv-hero-section">
                 <div class="shv-container">

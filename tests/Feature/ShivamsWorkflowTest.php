@@ -467,7 +467,8 @@ class ShivamsWorkflowTest extends TestCase
     {
         $response = $this->get(route('home'));
         $response->assertStatus(200)
-            ->assertSee('ORDER NOW')
+            ->assertSee('Order Now')
+            ->assertDontSee('shv-order-top-btn', false)
             ->assertSee('Retailer')
             ->assertSee('Wholesaler?')
             ->assertSee('Contact Us')
