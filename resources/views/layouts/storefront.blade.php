@@ -44,7 +44,7 @@
             <!-- Center: Horizontally Centered Brand Logo -->
             <a href="{{ route('home') }}" class="shv-brand">
                 @if(!empty($siteLogo))
-                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}">
+                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="shv-logo-img">
                 @else
                     <span>{{ $siteName }}<sup>&reg;</sup></span>
                 @endif
@@ -188,19 +188,19 @@
                     <div class="shv-brand text-white mb-2" style="font-size: 28px;">{{ $siteName }}<sup>&reg;</sup></div>
                 @endif
                 <p class="small mb-3" style="color: #9CA3AF;">{{ $siteSettings['footer_about'] ?? '' }}</p>
-                <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
+                <div class="shv-footer-social">
                     @if(!empty($whatsappNumber))
-                        <a href="{{ $whatsappHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-success rounded-pill px-3">
+                        <a href="{{ $whatsappHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-success rounded-pill shv-footer-social-btn">
                             <i class="fab fa-whatsapp mr-1"></i> WhatsApp
                         </a>
                     @endif
                     @if(!empty($whatsappChannelHref))
-                        <a href="{{ $whatsappChannelHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                        <a href="{{ $whatsappChannelHref }}" target="_blank" rel="noopener" class="btn btn-sm rounded-pill shv-footer-social-btn" style="background: rgba(16, 185, 129, 0.16); color: #6EE7B7 !important; border: 1px solid rgba(52, 211, 153, 0.55);">
                             <i class="fab fa-whatsapp mr-1"></i> Channel
                         </a>
                     @endif
                     @if(!empty($instagramHref))
-                        <a href="{{ $instagramHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light rounded-pill px-3">
+                        <a href="{{ $instagramHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light rounded-pill shv-footer-social-btn">
                             <i class="fab fa-instagram mr-1"></i> Instagram
                         </a>
                     @endif
@@ -244,7 +244,7 @@
                         <li><i class="far fa-clock text-danger mr-2"></i>{{ $siteSettings['business_hours'] }}</li>
                     @endif
                     @if(!empty($siteSettings['gst_info']))
-                        <li class="small text-muted">{{ $siteSettings['gst_info'] }}</li>
+                        <li class="small" style="color: #CBD5E1;">{{ $siteSettings['gst_info'] }}</li>
                     @endif
                 </ul>
             </div>

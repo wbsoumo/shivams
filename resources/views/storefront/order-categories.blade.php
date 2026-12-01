@@ -18,9 +18,9 @@
         @foreach($priceGroups as $group)
             <div class="col-md-4 mb-4">
                 <a href="{{ route('collections.show', $group->slug) }}" class="card h-100 border-0 shadow-sm text-dark" style="border-radius: 20px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;">
-                    <div class="position-relative bg-light" style="height: 210px; overflow: hidden;">
-                        <img src="{{ $group->image_url }}" alt="{{ $group->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                        <span class="position-absolute badge text-white px-3 py-2" style="top: 14px; left: 14px; background: var(--shv-red); font-size: 13px; font-weight: 800; border-radius: 999px;">
+                    <div class="position-relative d-flex align-items-center justify-content-center" style="height: 200px; background: #F8FAFC; padding: 14px; overflow: hidden;">
+                        <img src="{{ $group->image_url }}" alt="{{ $group->name }}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 12px;">
+                        <span class="position-absolute badge text-white px-3 py-1" style="top: 10px; right: 10px; background: var(--shv-red); font-size: 12px; font-weight: 800; border-radius: 999px; box-shadow: 0 4px 10px rgba(217,30,42,0.25);">
                             {{ $group->code }}
                         </span>
                     </div>

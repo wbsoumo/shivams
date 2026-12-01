@@ -79,6 +79,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Hero Carousel
     const slides = document.querySelectorAll('.shv-hero-slide');
     const dots = document.querySelectorAll('.shv-carousel-dot');
+    const heroPrev = document.getElementById('shvHeroPrev');
+    const heroNext = document.getElementById('shvHeroNext');
     let currentSlide = 0;
 
     function showSlide(index) {
@@ -91,6 +93,8 @@ document.addEventListener('DOMContentLoaded', function () {
     dots.forEach((dot, idx) => {
         dot.addEventListener('click', () => showSlide(idx));
     });
+    heroPrev?.addEventListener('click', () => showSlide(currentSlide - 1));
+    heroNext?.addEventListener('click', () => showSlide(currentSlide + 1));
 
     if (slides.length > 1) {
         setInterval(() => showSlide(currentSlide + 1), 6000);

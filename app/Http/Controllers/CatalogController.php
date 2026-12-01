@@ -178,6 +178,18 @@ class CatalogController extends Controller
             ->limit(4)
             ->get();
 
+        if ($relatedProducts->count() < 4) {
+            $excludeIds = $relatedProducts->pluck('id')->push($product->id)->all();
+            $fallback = Product::query()
+                ->active()
+                ->whereNotIn('id', $excludeIds)
+                ->with(['category.priceGroup', 'priceGroup'])
+                ->orderByDesc('is_featured')
+                ->limit(4 - $relatedProducts->count())
+                ->get();
+            $relatedProducts = $relatedProducts->concat($fallback);
+        }
+
         return view('storefront.products.show', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,

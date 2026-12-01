@@ -7,7 +7,16 @@
         @if($sectionKey === 'hero_banner' && $banners->isNotEmpty())
             <!-- Sliding Banner Image Carousel on Top -->
             <section class="shv-hero-section">
-                <div class="shv-container">
+                <div class="shv-container shv-hero-slider-wrap">
+                    @if($banners->count() > 1)
+                        <button type="button" class="shv-hero-arrow prev" id="shvHeroPrev" aria-label="Previous slide">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="shv-hero-arrow next" id="shvHeroNext" aria-label="Next slide">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    @endif
+
                     @foreach($banners as $idx => $banner)
                         <div class="shv-hero-slide {{ $idx === 0 ? 'active' : '' }}">
                             <div class="shv-hero-grid">
@@ -25,7 +34,7 @@
 
                                     @if($banner->cta_text)
                                         <div class="d-flex justify-content-center align-items-center">
-                                            <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-outline py-2 px-4" style="font-size: 14px;">
+                                            <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-outline py-2 px-4" style="font-size: 13.5px;">
                                                 {{ $banner->cta_text }} <i class="fas fa-arrow-right ml-1"></i>
                                             </a>
                                         </div>
@@ -82,6 +91,13 @@
                                 </a>
                             @endif
                         </div>
+                    </div>
+
+                    <div class="shv-retailer-perks d-none d-lg-grid">
+                        <div class="shv-perk-pill"><i class="fas fa-tags text-danger"></i> Direct Factory Margin Rates</div>
+                        <div class="shv-perk-pill"><i class="fas fa-file-invoice text-danger"></i> Proper GST Billing</div>
+                        <div class="shv-perk-pill"><i class="fas fa-boxes text-danger"></i> Ready Stock &amp; Low MOQ</div>
+                        <div class="shv-perk-pill"><i class="fas fa-shipping-fast text-danger"></i> Same-Day Dispatch</div>
                     </div>
                 </div>
 

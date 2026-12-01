@@ -93,7 +93,7 @@
                     <a href="{{ route('products.index') }}" class="shv-btn-red">View All Products</a>
                 </div>
             @else
-                <div class="shv-product-grid" style="grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));">
+                <div class="shv-catalog-grid">
                     @foreach($products as $product)
                         @include('storefront.partials.product-card', ['product' => $product])
                     @endforeach
