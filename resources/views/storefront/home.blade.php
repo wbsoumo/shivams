@@ -21,7 +21,10 @@
                     @foreach($banners as $idx => $banner)
                         <div class="shv-hero-slide {{ $idx === 0 ? 'active' : '' }}">
                             <div class="shv-hero-grid">
-                                <div>
+                                <div class="shv-hero-media">
+                                    <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+                                </div>
+                                <div class="shv-hero-content">
                                     @if($banner->eyebrow)
                                         <div class="shv-hero-eyebrow">{{ $banner->eyebrow }}</div>
                                     @endif
@@ -30,19 +33,13 @@
                                         <p class="shv-hero-subtitle">{{ $banner->subtitle }}</p>
                                     @endif
 
-                                    <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
-                                        <a href="{{ route('order.categories') }}" class="shv-btn-red px-4 py-2" style="font-size: 14px;">
-                                            <i class="fas fa-shopping-bag"></i> ORDER NOW <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                        @if($banner->cta_text)
-                                            <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-outline py-2 px-3" style="font-size: 14px;">
-                                                {{ $banner->cta_text }}
+                                    @if($banner->cta_text)
+                                        <div class="d-flex justify-content-center align-items-center">
+                                            <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-outline py-2 px-4" style="font-size: 14px;">
+                                                {{ $banner->cta_text }} <i class="fas fa-arrow-right ml-1"></i>
                                             </a>
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="shv-hero-media">
-                                    <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
