@@ -14,9 +14,10 @@
 @php
     $siteName = $siteSettings['site_name'] ?? "Shivam's";
     $siteLogo = $siteSettings['site_logo'] ?? '';
-    $whatsappNumber = preg_replace('/[^0-9]/', '', (string) ($siteSettings['whatsapp_number'] ?? '919876543210'));
+    $whatsappNumber = preg_replace('/[^0-9]/', '', (string) ($siteSettings['whatsapp_number'] ?? '918987017699'));
     $whatsappPrefill = urlencode((string) ($siteSettings['whatsapp_prefill'] ?? "Hello Shivam's Team!"));
     $whatsappHref = 'https://wa.me/'.$whatsappNumber.'?text='.$whatsappPrefill;
+    $whatsappChannelHref = $siteSettings['whatsapp_channel_url'] ?? '';
     $instagramHref = $siteSettings['instagram_url'] ?? 'https://www.instagram.com/';
     $showFloating = ($siteSettings['show_floating_social'] ?? '1') === '1';
 @endphp
@@ -217,10 +218,15 @@
                     <div class="shv-brand text-white mb-2" style="font-size: 28px;">{{ $siteName }}<sup>&reg;</sup></div>
                 @endif
                 <p class="small mb-3" style="color: #9CA3AF;">{{ $siteSettings['footer_about'] ?? '' }}</p>
-                <div class="d-flex align-items-center" style="gap: 12px;">
+                <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
                     @if(!empty($whatsappNumber))
                         <a href="{{ $whatsappHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-success rounded-pill px-3">
                             <i class="fab fa-whatsapp mr-1"></i> WhatsApp
+                        </a>
+                    @endif
+                    @if(!empty($whatsappChannelHref))
+                        <a href="{{ $whatsappChannelHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                            <i class="fab fa-whatsapp mr-1"></i> Channel
                         </a>
                     @endif
                     @if(!empty($instagramHref))

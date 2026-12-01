@@ -76,7 +76,7 @@
             @php
                 $c = $section->content ?? [];
                 $shopImg = ! empty($c['image']) ? asset(ltrim($c['image'], '/')) : asset('uploads/seed/retailer-shop.svg');
-                $waNumber = preg_replace('/[^0-9]/', '', (string) ($siteSettings['whatsapp_number'] ?? '919876543210'));
+                $waNumber = preg_replace('/[^0-9]/', '', (string) ($siteSettings['whatsapp_number'] ?? '918987017699'));
                 $waLink = 'https://wa.me/'.$waNumber.'?text='.urlencode("Hello Shivam's Team, I am a Retailer/Wholesaler looking for bulk deals & support.");
             @endphp
             <section id="retailer-wholesale" class="shv-container my-4">

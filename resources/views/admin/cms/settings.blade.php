@@ -132,7 +132,11 @@
                     <div class="card-body">
                         <div class="form-group">
                             <label>Official WhatsApp Number</label>
-                            <input type="text" name="whatsapp_number" class="form-control tabular-nums" value="{{ old('whatsapp_number', $settings['whatsapp_number'] ?? '') }}" placeholder="919876543210">
+                            <input type="text" name="whatsapp_number" class="form-control tabular-nums" value="{{ old('whatsapp_number', $settings['whatsapp_number'] ?? '') }}" placeholder="918987017699">
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp Channel / Profile URL</label>
+                            <input type="url" name="whatsapp_channel_url" class="form-control" value="{{ old('whatsapp_channel_url', $settings['whatsapp_channel_url'] ?? '') }}" placeholder="https://whatsapp.com/channel/...">
                         </div>
                         <div class="form-group">
                             <label>Instagram Profile URL</label>

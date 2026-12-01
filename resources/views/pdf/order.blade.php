@@ -169,8 +169,16 @@
                     <div class="brand">{{ strtoupper($siteName) }}</div>
                     <div class="tagline">MOBILE ACCESSORIES ORDER SUMMARY</div>
                     <div style="font-size: 10px; color: #4B5563; margin-top: 2px;">
-                        {{ $settings['company_address'] ?? 'Mumbai, India' }}
-                        @if(!empty($settings['support_phone'])) &bull; Ph: {{ $settings['support_phone'] }} @endif
+                        {{ $settings['contact_address'] ?? $settings['company_address'] ?? 'A.N Road Dukh Harni Mandir Gaya 823001' }}
+                        @if(!empty($settings['contact_phone'] ?? $settings['support_phone'] ?? ''))
+                            <br>Ph: {{ $settings['contact_phone'] ?? $settings['support_phone'] }}
+                        @endif
+                        @if(!empty($settings['contact_email']))
+                            &bull; Email: {{ $settings['contact_email'] }}
+                        @endif
+                        @if(!empty($settings['gst_info']))
+                            <br>{{ $settings['gst_info'] }}
+                        @endif
                     </div>
                 </td>
                 <td class="text-right">
