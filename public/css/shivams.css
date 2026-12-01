@@ -944,7 +944,7 @@ a {
     position: relative;
     border-radius: 16px;
     overflow: hidden;
-    height: 255px;
+    height: 360px;
     background: #111827;
     scroll-snap-align: start;
     cursor: pointer;
@@ -1261,7 +1261,7 @@ a {
     }
 
     .shv-reel-card {
-        height: 275px;
+        height: 400px;
     }
 
     .shv-reels-track {
