@@ -93,7 +93,7 @@
                         </div>
                     </div>
 
-                    <div class="shv-retailer-perks d-none d-lg-grid">
+                    <div class="shv-retailer-perks">
                         <div class="shv-perk-pill"><i class="fas fa-tags text-danger"></i> Direct Factory Margin Rates</div>
                         <div class="shv-perk-pill"><i class="fas fa-file-invoice text-danger"></i> Proper GST Billing</div>
                         <div class="shv-perk-pill"><i class="fas fa-boxes text-danger"></i> Ready Stock &amp; Low MOQ</div>

@@ -370,7 +370,7 @@ a:visited {
 
 .shv-hero-slide {
     display: none;
-    padding: 18px 0 24px;
+    padding: 12px 0 18px;
 }
 
 .shv-hero-slide.active {
@@ -490,11 +490,10 @@ a:visited {
 }
 
 .shv-hero-media img {
-    width: 100%;
-    max-width: 900px;
-    max-height: 390px;
+    width: auto;
+    max-width: min(100%, 760px);
+    max-height: 340px;
     height: auto;
-    object-fit: contain;
     display: block;
     margin: 0 auto;
     border-radius: 16px;
@@ -784,16 +783,16 @@ a:visited {
 
 .shv-new-launches-btn {
     position: absolute;
-    right: 10px;
-    bottom: 10px;
+    right: 8px;
+    bottom: 8px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: #FFFFFF;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.96);
     color: #111827 !important;
     font-weight: 800;
-    font-size: 12px;
-    padding: 8px 14px;
+    font-size: 11px;
+    padding: 6px 12px;
     border-radius: 999px;
     box-shadow: 0 6px 16px rgba(17, 24, 39, 0.25);
 }
@@ -1416,6 +1415,14 @@ a:visited {
         grid-template-columns: 200px 1fr 270px;
         padding: 22px 28px;
         gap: 24px;
+    }
+
+    .shv-retailer-perks {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding-left: 20px;
+        border-left: 1px dashed #F4C7CB;
     }
 
     .shv-catalog-grid {

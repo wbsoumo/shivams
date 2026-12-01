@@ -64,7 +64,11 @@ class Reel extends Model
     public function getPlayableSourceAttribute(): ?string
     {
         if ($this->video_type === 'upload' && ! empty($this->video_file)) {
-            return asset(ltrim($this->video_file, '/'));
+            $path = ltrim($this->video_file, '/');
+            $full = public_path($path);
+            $ver = file_exists($full) ? filemtime($full) : '2';
+
+            return asset($path).'?v='.$ver;
         }
 
         if ($this->video_type === 'youtube' && ! empty($this->video_url)) {
