@@ -5,52 +5,25 @@
 @section('content')
     @foreach($sections as $sectionKey => $section)
         @if($sectionKey === 'hero_banner' && $banners->isNotEmpty())
-            <!-- Sliding Banner Image Carousel on Top -->
+            @php
+                $primaryBanner = $banners
+                    ->reject(fn ($b) => stripos((string) $b->title, '24 Hours Playback') !== false)
+                    ->first() ?? $banners->first();
+            @endphp
+            <!-- Full-Width Edge-to-Edge Primary Hero Banner + Two Side-by-Side CTAs Below -->
             <section class="shv-hero-section">
-                <div class="shv-container shv-hero-slider-wrap">
-                    @if($banners->count() > 1)
-                        <button type="button" class="shv-hero-arrow prev" id="shvHeroPrev" aria-label="Previous slide">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button type="button" class="shv-hero-arrow next" id="shvHeroNext" aria-label="Next slide">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    @endif
-
-                    @foreach($banners as $idx => $banner)
-                        <div class="shv-hero-slide {{ $idx === 0 ? 'active' : '' }}">
-                            <div class="shv-hero-grid">
-                                <div class="shv-hero-media">
-                                    <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
-                                </div>
-                                <div class="shv-hero-content">
-                                    @if($banner->eyebrow)
-                                        <div class="shv-hero-eyebrow">{{ $banner->eyebrow }}</div>
-                                    @endif
-                                    <h1 class="shv-hero-title">{{ $banner->title }}</h1>
-                                    @if($banner->subtitle)
-                                        <p class="shv-hero-subtitle">{{ $banner->subtitle }}</p>
-                                    @endif
-
-                                    @if($banner->cta_text)
-                                        <div class="d-flex justify-content-center align-items-center">
-                                            <a href="{{ $banner->cta_link ?: route('products.index') }}" class="shv-btn-outline py-2 px-4" style="font-size: 13.5px;">
-                                                {{ $banner->cta_text }} <i class="fas fa-arrow-right ml-1"></i>
-                                            </a>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    @if($banners->count() > 1)
-                        <div class="shv-carousel-dots pb-3">
-                            @foreach($banners as $idx => $banner)
-                                <button type="button" class="shv-carousel-dot {{ $idx === 0 ? 'active' : '' }}" aria-label="Slide {{ $idx + 1 }}"></button>
-                            @endforeach
-                        </div>
-                    @endif
+                <div class="shv-hero-media">
+                    <img src="{{ $primaryBanner->image_url }}" alt="{{ $primaryBanner->title }}">
+                </div>
+                <div class="shv-hero-actions-bar">
+                    <div class="shv-hero-actions">
+                        <a href="{{ $primaryBanner->cta_link ?: route('products.index') }}" class="shv-btn-red shv-hero-cta">
+                            Explore Products <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{{ route('order.categories') }}" class="shv-btn-outline shv-hero-cta">
+                            Order Bulk Now <i class="fas fa-boxes"></i>
+                        </a>
+                    </div>
                 </div>
             </section>
 
@@ -179,22 +152,22 @@
                 $c = $section->content ?? [];
                 $launchImg = ! empty($c['image']) ? asset(ltrim($c['image'], '/')) : asset('uploads/seed/new-launch-cables.svg');
             @endphp
-            <!-- Compact New Launches Card + Larger Photo + Button on Photo Bottom-Right -->
-            <section class="shv-container my-4">
+            <!-- Compact New Launches Card + Larger Photo -->
+            <section class="shv-container shv-section-block">
                 <div class="shv-new-launches-banner">
-                    <div>
+                    <div class="shv-new-launches-copy">
                         <h2 class="shv-new-launches-title">
                             <span class="gold">{{ $c['highlight_word'] ?? 'New' }}</span> {{ $c['rest_title'] ?? 'Launches' }}
                         </h2>
-                        <p class="mb-0 small" style="color: #E5E7EB; max-width: 360px;">
+                        <p class="mb-3 small" style="color: #E5E7EB; max-width: 380px;">
                             {{ $c['description'] ?? 'Explore Our Latest & Most Innovative Products.' }}
                         </p>
-                    </div>
-                    <div class="shv-new-launches-media">
-                        <img src="{{ $launchImg }}" alt="New Launches">
                         <a href="{{ $c['button_link'] ?? route('products.index', ['new_launches' => 1]) }}" class="shv-new-launches-btn">
                             {{ $c['button_text'] ?? 'View All New Launches' }} <i class="fas fa-arrow-right"></i>
                         </a>
+                    </div>
+                    <div class="shv-new-launches-media">
+                        <img src="{{ $launchImg }}" alt="New Launches">
                     </div>
                 </div>
             </section>

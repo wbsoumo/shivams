@@ -8,7 +8,7 @@
 @endphp
 <div class="shv-product-card">
     <a href="{{ route('products.show', $product->slug) }}" class="shv-product-img-wrap">
-        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
+        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" decoding="async">
         @if($product->is_new_launch)
             <span class="shv-product-badge shv-badge-new">New</span>
         @elseif($product->is_featured)
@@ -21,14 +21,16 @@
     </a>
 
     <div class="shv-product-body">
-        <div class="shv-product-meta">
-            <span>{{ $product->category?->name ?? 'Accessory' }}</span>
-            <span>{{ $product->sku }}</span>
-        </div>
+        <div class="shv-product-category">{{ $product->category?->name ?? 'Accessory' }}</div>
 
-        <a href="{{ route('products.show', $product->slug) }}" class="shv-product-title">
-            {{ $product->name }}
-        </a>
+        <div class="shv-product-title-row">
+            <a href="{{ route('products.show', $product->slug) }}" class="shv-product-title">
+                {{ $product->name }}
+            </a>
+            @if(!empty($product->sku))
+                <span class="shv-product-sku" title="{{ $product->sku }}">{{ $product->sku }}</span>
+            @endif
+        </div>
 
         <div class="shv-price-box"
             data-ajax-cart-box="1"
