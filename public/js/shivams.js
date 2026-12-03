@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Hero Carousel
+    const heroTrack = document.getElementById('shvHeroTrack');
     const slides = document.querySelectorAll('.shv-hero-slide');
     const dots = document.querySelectorAll('.shv-carousel-dot');
     const heroPrev = document.getElementById('shvHeroPrev');
@@ -86,6 +87,12 @@ document.addEventListener('DOMContentLoaded', function () {
     function showSlide(index) {
         if (slides.length === 0) return;
         currentSlide = (index + slides.length) % slides.length;
+        if (heroTrack) {
+            heroTrack.scrollTo({
+                left: currentSlide * heroTrack.clientWidth,
+                behavior: 'smooth',
+            });
+        }
         slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
         dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
     }
@@ -97,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function () {
     heroNext?.addEventListener('click', () => showSlide(currentSlide + 1));
 
     if (slides.length > 1) {
-        setInterval(() => showSlide(currentSlide + 1), 6000);
+        setInterval(() => showSlide(currentSlide + 1), 5000);
     }
 
     // AJAX Add-to-Cart + Inline MOQ Stepper (never reloads or scrolls page to top)
@@ -110,21 +117,48 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelectorAll('[data-ajax-cart-box]').forEach(function (box) {
         const form = box.querySelector('[data-ajax-cart-form]');
+        const formQtyInput = form?.querySelector('input[name="quantity"]');
         const stepper = box.querySelector('[data-card-stepper]');
         const qtyEl = box.querySelector('[data-step-qty]');
         const decBtn = box.querySelector('[data-step="dec"]');
         const incBtn = box.querySelector('[data-step="inc"]');
         const moq = Math.max(1, parseInt(box.dataset.moq || '1', 10));
 
+        function clampQty(val) {
+            const parsed = parseInt(val, 10);
+            if (Number.isNaN(parsed)) return moq;
+            return Math.max(moq, Math.min(10000, parsed));
+        }
+
+        function getStepperQty() {
+            const raw = qtyEl && 'value' in qtyEl ? qtyEl.value : qtyEl?.textContent;
+            return clampQty(raw || moq);
+        }
+
         function syncStepper(qty) {
-            const safeQty = Math.max(moq, parseInt(qty || moq, 10));
-            if (qtyEl) qtyEl.textContent = safeQty;
+            const safeQty = clampQty(qty);
+            if (qtyEl) {
+                if ('value' in qtyEl) {
+                    qtyEl.value = safeQty;
+                } else {
+                    qtyEl.textContent = safeQty;
+                }
+            }
             if (decBtn) decBtn.disabled = safeQty <= moq;
+        }
+
+        if (formQtyInput) {
+            formQtyInput.addEventListener('change', function () {
+                formQtyInput.value = clampQty(formQtyInput.value);
+            });
         }
 
         if (form) {
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
+                if (formQtyInput) {
+                    formQtyInput.value = clampQty(formQtyInput.value);
+                }
                 const submitBtn = form.querySelector('button[type="submit"]');
                 if (submitBtn) submitBtn.disabled = true;
 
@@ -190,18 +224,23 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         incBtn?.addEventListener('click', function () {
-            const current = parseInt(qtyEl?.textContent || String(moq), 10);
-            updateInlineQty(current + 1);
+            updateInlineQty(getStepperQty() + 1);
         });
 
         decBtn?.addEventListener('click', function () {
-            const current = parseInt(qtyEl?.textContent || String(moq), 10);
+            const current = getStepperQty();
             if (current <= moq) {
                 syncStepper(moq);
                 return;
             }
             updateInlineQty(current - 1);
         });
+
+        if (qtyEl && 'value' in qtyEl) {
+            qtyEl.addEventListener('change', function () {
+                updateInlineQty(clampQty(qtyEl.value));
+            });
+        }
     });
 
     // Collapsible One-Line Partner With Shivam's Form
@@ -226,21 +265,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function slideReels(direction) {
             const firstCard = reelsTrack.querySelector('.shv-reel-card');
-            const step = firstCard ? (firstCard.getBoundingClientRect().width + 8) : 260;
-            const maxScroll = reelsTrack.scrollWidth - reelsTrack.clientWidth;
+            const step = firstCard ? Math.round(firstCard.getBoundingClientRect().width + 8) : 260;
+            const maxScroll = Math.max(0, reelsTrack.scrollWidth - reelsTrack.clientWidth);
             if (maxScroll <= 6) return;
 
             if (direction > 0) {
-                if (reelsTrack.scrollLeft + 8 >= maxScroll) {
+                if (reelsTrack.scrollLeft + 16 >= maxScroll) {
                     reelsTrack.scrollTo({ left: 0, behavior: 'smooth' });
                 } else {
-                    reelsTrack.scrollBy({ left: step, behavior: 'smooth' });
+                    const nextLeft = Math.min(maxScroll, reelsTrack.scrollLeft + step);
+                    reelsTrack.scrollTo({ left: nextLeft, behavior: 'smooth' });
                 }
             } else {
-                if (reelsTrack.scrollLeft <= 8) {
+                if (reelsTrack.scrollLeft <= 16) {
                     reelsTrack.scrollTo({ left: maxScroll, behavior: 'smooth' });
                 } else {
-                    reelsTrack.scrollBy({ left: -step, behavior: 'smooth' });
+                    const prevLeft = Math.max(0, reelsTrack.scrollLeft - step);
+                    reelsTrack.scrollTo({ left: prevLeft, behavior: 'smooth' });
                 }
             }
         }
@@ -249,15 +290,24 @@ document.addEventListener('DOMContentLoaded', function () {
         reelPrev?.addEventListener('click', () => slideReels(-1));
 
         let reelPaused = false;
+        let reelResumeTimer = null;
+        const pauseBriefly = () => {
+            reelPaused = true;
+            clearTimeout(reelResumeTimer);
+            reelResumeTimer = setTimeout(() => { reelPaused = false; }, 3500);
+        };
+
         reelsTrack.addEventListener('mouseenter', () => { reelPaused = true; });
         reelsTrack.addEventListener('mouseleave', () => { reelPaused = false; });
         reelsTrack.addEventListener('touchstart', () => { reelPaused = true; }, { passive: true });
+        reelsTrack.addEventListener('touchend', pauseBriefly, { passive: true });
+        reelsTrack.addEventListener('touchcancel', pauseBriefly, { passive: true });
 
         setInterval(function () {
             if (!reelPaused) {
                 slideReels(1);
             }
-        }, 4200);
+        }, 3500);
     }
 
     const reelCards = document.querySelectorAll('[data-reel-trigger]');

@@ -20,8 +20,8 @@
             <div class="row align-items-start">
                 <div class="col-md-5 mb-4 mb-md-0">
                     @php $galleryUrls = $product->gallery_urls; @endphp
-                    <div class="p-3 rounded text-center mb-3 d-flex align-items-center justify-content-center" style="background: #F9FAFB; border: 1px solid #ECEEF2; min-height: 300px;">
-                        <img id="shvMainProductImg" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="img-fluid rounded" style="max-height: 360px; object-fit: contain;">
+                    <div class="shv-product-detail-stage p-3 rounded text-center mb-3 d-flex align-items-center justify-content-center" style="background: #F9FAFB; border: 1px solid #ECEEF2;">
+                        <img id="shvMainProductImg" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="img-fluid rounded" style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;">
                     </div>
                     @if(count($galleryUrls) > 1)
                         <div class="d-flex flex-wrap" style="gap: 8px;">

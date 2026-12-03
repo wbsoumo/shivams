@@ -6,15 +6,46 @@
     @foreach($sections as $sectionKey => $section)
         @if($sectionKey === 'hero_banner' && $banners->isNotEmpty())
             @php
-                $primaryBanner = $banners
+                $heroBanners = $banners
                     ->reject(fn ($b) => stripos((string) $b->title, '24 Hours Playback') !== false)
-                    ->first() ?? $banners->first();
+                    ->values();
+                if ($heroBanners->isEmpty()) {
+                    $heroBanners = $banners->values();
+                }
+                $primaryBanner = $heroBanners->first();
             @endphp
-            <!-- Full-Width Edge-to-Edge Primary Hero Banner + Two Side-by-Side CTAs Below -->
+            <!-- Full-Width Edge-to-Edge Primary Hero Slider + Two Side-by-Side CTAs Below -->
             <section class="shv-hero-section">
-                <div class="shv-hero-media">
-                    <img src="{{ $primaryBanner->image_url }}" alt="{{ $primaryBanner->title }}">
+                <div class="shv-hero-slider-wrap">
+                    @if($heroBanners->count() > 1)
+                        <button type="button" class="shv-hero-arrow prev" id="shvHeroPrev" aria-label="Previous slide">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="shv-hero-arrow next" id="shvHeroNext" aria-label="Next slide">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    @endif
+
+                    <div class="shv-hero-track" id="shvHeroTrack">
+                        @foreach($heroBanners as $idx => $banner)
+                            <div class="shv-hero-slide {{ $idx === 0 ? 'active' : '' }}">
+                                <div class="shv-hero-media">
+                                    <img class="shv-hero-bg-blur" src="{{ $banner->image_url }}" alt="" aria-hidden="true">
+                                    <img class="shv-hero-fg" src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if($heroBanners->count() > 1)
+                        <div class="shv-carousel-dots">
+                            @foreach($heroBanners as $idx => $banner)
+                                <button type="button" class="shv-carousel-dot {{ $idx === 0 ? 'active' : '' }}" aria-label="Slide {{ $idx + 1 }}"></button>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
+
                 <div class="shv-hero-actions-bar">
                     <div class="shv-hero-actions">
                         <a href="{{ $primaryBanner->cta_link ?: route('products.index') }}" class="shv-btn-red shv-hero-cta">
@@ -97,7 +128,7 @@
 
                 <div class="shv-category-grid">
                     @foreach($categories as $category)
-                        <a href="{{ route('categories.show', $category->slug) }}" class="shv-category-card">
+                        <a href="{{ route('categories.show', $category->slug) }}" class="shv-category-card" title="{{ $category->name }}" aria-label="{{ $category->name }}">
                             <div class="shv-category-thumb">
                                 <svg class="shv-hex-bg" viewBox="0 0 100 114" fill="none" aria-hidden="true">
                                     <path
@@ -116,7 +147,6 @@
                                     />
                                 </svg>
                                 <img src="{{ $category->image_url }}" alt="{{ $category->name }}" decoding="async">
-                                <span class="shv-category-name">{{ $category->name }}</span>
                             </div>
                         </a>
                     @endforeach

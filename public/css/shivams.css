@@ -361,7 +361,7 @@ a:visited {
     background: var(--shv-red-soft);
 }
 
-/* Full-Width Edge-to-Edge Primary Hero Banner */
+/* Full-Width Edge-to-Edge Primary Hero Slider */
 .shv-hero-section {
     width: 100%;
     margin: 0;
@@ -372,17 +372,105 @@ a:visited {
     overflow: hidden;
 }
 
+.shv-hero-slider-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+.shv-hero-track {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.shv-hero-track::-webkit-scrollbar {
+    display: none;
+}
+
+.shv-hero-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+}
+
 .shv-hero-media {
+    position: relative;
     width: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background: #140406;
 }
 
-.shv-hero-media img {
+.shv-hero-bg-blur {
+    display: none;
+}
+
+.shv-hero-fg {
     width: 100%;
     height: auto;
     display: block;
+}
+
+.shv-hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(17, 24, 39, 0.58);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.shv-hero-arrow:hover {
+    background: var(--shv-red);
+    border-color: var(--shv-red);
+}
+
+.shv-hero-arrow.prev {
+    left: 14px;
+}
+
+.shv-hero-arrow.next {
+    right: 14px;
+}
+
+.shv-carousel-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    gap: 8px;
+}
+
+.shv-carousel-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.shv-carousel-dot.active {
+    width: 24px;
+    background: var(--shv-red);
 }
 
 .shv-hero-actions-bar {
@@ -639,7 +727,7 @@ a:visited {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16% 18% 28%;
+    padding: 19%;
     filter: drop-shadow(0 4px 10px rgba(17, 24, 39, 0.06));
 }
 
@@ -663,27 +751,6 @@ a:visited {
 
 .shv-category-card:hover .shv-category-thumb img {
     transform: scale(1.07);
-}
-
-.shv-category-name {
-    position: absolute;
-    left: 50%;
-    bottom: 14%;
-    transform: translateX(-50%);
-    z-index: 2;
-    max-width: 88%;
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid #E5E7EB;
-    border-radius: 999px;
-    padding: 2px 7px;
-    font-size: 9.5px;
-    font-weight: 800;
-    color: #111827;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    box-shadow: 0 2px 6px rgba(17, 24, 39, 0.1);
 }
 
 /* Compact New Launches Banner + Clean Left CTA */
@@ -859,7 +926,7 @@ a:visited {
 }
 
 .shv-product-body {
-    padding: 12px 14px 14px;
+    padding: 10px 10px 12px;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -885,11 +952,48 @@ a:visited {
     margin-bottom: 8px;
 }
 
+.shv-card-add-form {
+    display: flex;
+    align-items: stretch;
+    gap: 5px;
+}
+
+.shv-card-qty-input {
+    width: 44px;
+    flex-shrink: 0;
+    height: 36px;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 999px;
+    background: #F9FAFB;
+    text-align: center;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: #111827;
+    outline: none;
+    padding: 0 2px;
+    -moz-appearance: textfield;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.shv-card-qty-input::-webkit-inner-spin-button,
+.shv-card-qty-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.shv-card-qty-input:focus {
+    border-color: var(--shv-red);
+    background: #FFFFFF;
+}
+
 .shv-card-add-form .shv-btn-red {
+    flex: 1;
+    min-width: 0;
     white-space: nowrap;
-    font-size: 12px !important;
-    min-height: 38px;
-    padding: 8px 14px !important;
+    font-size: 10px !important;
+    gap: 4px;
+    height: 36px;
+    padding: 0 6px !important;
 }
 
 .shv-product-title {
@@ -929,11 +1033,12 @@ a:visited {
     border-radius: 999px;
     background: #FDF1F2;
     overflow: hidden;
-    height: 35px;
+    height: 38px;
 }
 
 .shv-stepper-btn {
     width: 38px;
+    flex-shrink: 0;
     height: 100%;
     border: none;
     background: var(--shv-red);
@@ -953,11 +1058,30 @@ a:visited {
     cursor: not-allowed;
 }
 
-.shv-stepper-count {
+.shv-stepper-input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
     font-weight: 800;
     font-size: 13.5px;
     color: #111827;
-    padding: 0 8px;
+    outline: none;
+    padding: 0 4px;
+    -moz-appearance: textfield;
+}
+
+.shv-stepper-input::-webkit-inner-spin-button,
+.shv-stepper-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.shv-product-detail-stage {
+    min-height: 260px;
 }
 
 .shv-price-box {
@@ -1276,6 +1400,28 @@ a:visited {
 
 /* Responsive Breakpoints */
 @media (min-width: 576px) {
+    .shv-product-body {
+        padding: 12px 14px 14px;
+    }
+
+    .shv-card-add-form {
+        gap: 6px;
+    }
+
+    .shv-card-qty-input {
+        width: 56px;
+        height: 38px;
+        font-size: 13px;
+        padding: 0 4px;
+    }
+
+    .shv-card-add-form .shv-btn-red {
+        height: 38px;
+        font-size: 11.5px !important;
+        gap: 6px;
+        padding: 0 10px !important;
+    }
+
     .shv-product-title-row {
         flex-direction: row;
         align-items: flex-start;
@@ -1320,11 +1466,6 @@ a:visited {
         margin-top: -30px;
     }
 
-    .shv-category-name {
-        font-size: 11px;
-        padding: 3px 9px;
-    }
-
     .shv-benefits-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -1337,6 +1478,47 @@ a:visited {
 @media (min-width: 768px) {
     .shv-container {
         padding: 0 24px;
+    }
+
+    .shv-hero-media {
+        height: clamp(320px, 31vw, 490px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .shv-hero-bg-blur {
+        display: block;
+        position: absolute;
+        inset: -18px;
+        width: calc(100% + 36px);
+        height: calc(100% + 36px);
+        object-fit: cover;
+        filter: blur(22px) brightness(0.68);
+        transform: scale(1.06);
+        pointer-events: none;
+    }
+
+    .shv-hero-fg {
+        position: relative;
+        z-index: 1;
+        width: auto;
+        max-width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .shv-card-qty-input {
+        width: 64px;
+    }
+
+    .shv-card-add-form .shv-btn-red {
+        font-size: 12px !important;
+        padding: 0 12px !important;
+    }
+
+    .shv-product-detail-stage {
+        height: 380px;
     }
 
     .shv-order-top-btn {
@@ -1515,12 +1697,6 @@ a:visited {
 
     .shv-category-card:nth-child(n+6) {
         margin-top: -38px;
-    }
-
-    .shv-category-name {
-        font-size: 11.5px;
-        padding: 3px 10px;
-        bottom: 13%;
     }
 
     .shv-reels-track {
