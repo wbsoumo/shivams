@@ -30,7 +30,6 @@
                         @foreach($heroBanners as $idx => $banner)
                             <div class="shv-hero-slide {{ $idx === 0 ? 'active' : '' }}">
                                 <div class="shv-hero-media">
-                                    <img class="shv-hero-bg-blur" src="{{ $banner->image_url }}" alt="" aria-hidden="true">
                                     <img class="shv-hero-fg" src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
                                 </div>
                             </div>
