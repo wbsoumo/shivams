@@ -91,7 +91,7 @@ a:visited {
     gap: 8px;
     font-weight: 900;
     font-style: italic;
-    font-size: 24px;
+    font-size: 30px;
     color: var(--shv-red);
     letter-spacing: -0.03em;
     line-height: 1;
@@ -104,7 +104,7 @@ a:visited {
 }
 
 .shv-brand img {
-    max-height: 44px;
+    max-height: 56px;
     width: auto;
     object-fit: contain;
 }
@@ -1588,10 +1588,6 @@ a:visited {
 @media (min-width: 1024px) {
     .shv-nav-row {
         height: 90px;
-    }
-
-    .shv-brand {
-        font-size: 30px;
     }
 
     .shv-brand img {
