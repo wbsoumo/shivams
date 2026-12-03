@@ -465,7 +465,7 @@ class DatabaseSeeder extends Seeder
                 'subtitle' => '220 Hour Standby • High-Margin Retailer & Wholesaler Supply',
                 'cta_text' => 'Order Bulk Now',
                 'cta_link' => '/products?new_launches=1',
-                'image' => 'uploads/banners/hero-eb30.jpg',
+                'image' => 'uploads/banners/hero-eb30-wide.jpg',
                 'highlights' => [
                     ['icon' => 'fa-boxes', 'label' => 'Ready Stock'],
                     ['icon' => 'fa-tags', 'label' => 'Dealer Pricing'],

@@ -6,12 +6,7 @@
     @foreach($sections as $sectionKey => $section)
         @if($sectionKey === 'hero_banner' && $banners->isNotEmpty())
             @php
-                $heroBanners = $banners
-                    ->reject(fn ($b) => stripos((string) $b->title, '24 Hours Playback') !== false)
-                    ->values();
-                if ($heroBanners->isEmpty()) {
-                    $heroBanners = $banners->values();
-                }
+                $heroBanners = $banners->values();
                 $primaryBanner = $heroBanners->first();
             @endphp
             <!-- Full-Width Edge-to-Edge Primary Hero Slider + Two Side-by-Side CTAs Below -->
