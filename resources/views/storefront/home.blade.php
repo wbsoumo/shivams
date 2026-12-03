@@ -89,7 +89,7 @@
 
         @elseif($sectionKey === 'categories' && $categories->isNotEmpty())
             @php $c = $section->content ?? []; @endphp
-            <!-- Shop by Category with Rounded Icons -->
+            <!-- Shop by Category with Rounded Yellow Hexagon Honeycomb -->
             <section class="shv-container my-5">
                 <div class="shv-section-heading">
                     <h2>{{ $section->title ?: 'Shop by Category' }}</h2>
@@ -99,26 +99,36 @@
                     @foreach($categories as $category)
                         <a href="{{ route('categories.show', $category->slug) }}" class="shv-category-card">
                             <div class="shv-category-thumb">
-                                <img src="{{ $category->image_url }}" alt="{{ $category->name }}" loading="lazy">
+                                <svg class="shv-hex-bg" viewBox="0 0 100 114" fill="none" aria-hidden="true">
+                                    <path
+                                        d="M50 4 L95 30 L95 84 L50 110 L5 84 L5 30 Z"
+                                        fill="#FFFFFF"
+                                        stroke="#D5DAE1"
+                                        stroke-width="3.2"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M50 11.5 L88.5 33.5 L88.5 80.5 L50 102.5 L11.5 80.5 L11.5 33.5 Z"
+                                        fill="#FFCA08"
+                                        stroke="#FFCA08"
+                                        stroke-width="5.5"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                                <img src="{{ $category->image_url }}" alt="{{ $category->name }}" decoding="async">
+                                <span class="shv-category-name">{{ $category->name }}</span>
                             </div>
-                            <div class="shv-category-name">{{ $category->name }}</div>
                         </a>
                     @endforeach
-
-                    @if(($c['show_all_card'] ?? true))
-                        <a href="{{ route('order.categories') }}" class="shv-category-card">
-                            <div class="shv-category-thumb" style="background: #FDF1F2; border-color: #F4C7CB;">
-                                <div class="d-grid" style="display: grid; grid-template-columns: repeat(2, 20px); gap: 7px;">
-                                    <span style="width:20px;height:20px;border:3px solid var(--shv-red);border-radius:50%;display:block;"></span>
-                                    <span style="width:20px;height:20px;border:3px solid var(--shv-red);border-radius:50%;display:block;"></span>
-                                    <span style="width:20px;height:20px;border:3px solid var(--shv-red);border-radius:50%;display:block;"></span>
-                                    <span style="width:20px;height:20px;border:3px solid var(--shv-red);border-radius:50%;display:block;"></span>
-                                </div>
-                            </div>
-                            <div class="shv-category-name">{{ $c['all_card_label'] ?? 'All Products' }}</div>
-                        </a>
-                    @endif
                 </div>
+
+                @if(($c['show_all_card'] ?? true))
+                    <div class="text-center mt-4">
+                        <a href="{{ route('order.categories') }}" class="shv-btn-outline py-2 px-4" style="font-size: 13.5px;">
+                            {{ $c['all_card_label'] ?? 'All Products' }} <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                @endif
             </section>
 
         @elseif($sectionKey === 'featured_products' && $products->isNotEmpty())
