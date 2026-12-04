@@ -97,6 +97,7 @@ class DatabaseSeeder extends Seeder
             ['price_visibility_mode', 'category_toggle', 'pricing'],
             ['system_price_tier_mode', 'per_customer', 'pricing'],
             ['default_price_tier', 'both', 'pricing'],
+            ['moq_required', '1', 'pricing'],
             ['allow_orders_without_price_access', '1', 'pricing'],
             ['gst_enabled', '1', 'pricing'],
             ['default_gst_percent', '0', 'pricing'],

@@ -5,11 +5,28 @@ namespace App\Services;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class CartService
 {
+    /**
+     * Whether Minimum Order Quantity (MOQ) enforcement & UI is enabled globally.
+     */
+    public function isMoqRequired(): bool
+    {
+        return SiteSetting::getValue('moq_required', '1') === '1';
+    }
+
+    /**
+     * Effective MOQ for a product (1 when global MOQ requirement is disabled).
+     */
+    public function getEffectiveMoq(Product $product): int
+    {
+        return $this->isMoqRequired() ? max(1, (int) $product->min_order_qty) : 1;
+    }
+
     /**
      * Retrieve or create the active Cart for the current user or session.
      */
@@ -74,6 +91,7 @@ class CartService
     {
         $cart = $this->getCart(true);
         $qty = max(1, $quantity);
+        $effectiveMoq = $this->getEffectiveMoq($product);
 
         $item = $cart->items()->where('product_id', $product->id)->first();
         if ($item) {
@@ -84,7 +102,7 @@ class CartService
 
         return $cart->items()->create([
             'product_id' => $product->id,
-            'quantity' => max($qty, $product->min_order_qty),
+            'quantity' => max($qty, $effectiveMoq),
         ]);
     }
 

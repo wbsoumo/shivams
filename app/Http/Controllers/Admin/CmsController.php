@@ -273,6 +273,9 @@ class CmsController extends Controller
         SiteSetting::setValue('show_floating_social', $request->boolean('show_floating_social') ? '1' : '0', 'social');
         SiteSetting::setValue('allow_orders_without_price_access', $request->boolean('allow_orders_without_price_access') ? '1' : '0', 'pricing');
         SiteSetting::setValue('gst_enabled', $request->boolean('gst_enabled') ? '1' : '0', 'pricing');
+        if ($request->boolean('moq_toggle_submitted') || $request->has('moq_required')) {
+            SiteSetting::setValue('moq_required', $request->boolean('moq_required') ? '1' : '0', 'pricing');
+        }
         if (! empty($validated['system_price_tier_mode'])) {
             SiteSetting::setValue('system_price_tier_mode', $validated['system_price_tier_mode'], 'pricing');
         }

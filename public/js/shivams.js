@@ -1,6 +1,16 @@
 document.addEventListener('DOMContentLoaded', function () {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
+    function sameOriginUrl(rawUrl) {
+        if (!rawUrl) return rawUrl;
+        try {
+            const parsed = new URL(rawUrl, window.location.origin);
+            return parsed.pathname + parsed.search;
+        } catch (e) {
+            return rawUrl;
+        }
+    }
+
     // Mobile Drawer
     const drawer = document.getElementById('shvMobileDrawer');
     const backdrop = document.getElementById('shvDrawerBackdrop');
@@ -46,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             searchTimer = setTimeout(async function () {
                 try {
-                    const url = searchInput.dataset.suggestionsUrl + '?q=' + encodeURIComponent(term);
+                    const url = sameOriginUrl(searchInput.dataset.suggestionsUrl) + '?q=' + encodeURIComponent(term);
                     const res = await fetch(url);
                     const items = await res.json();
                     if (!Array.isArray(items) || items.length === 0) {
@@ -144,7 +154,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     qtyEl.textContent = safeQty;
                 }
             }
-            if (decBtn) decBtn.disabled = false;
+            if (decBtn) {
+                decBtn.disabled = false;
+                const isAtMoq = safeQty <= moq;
+                decBtn.title = isAtMoq ? ('Remove from cart (Min ' + moq + ')') : 'Decrease quantity';
+                const icon = decBtn.querySelector('i');
+                if (icon) {
+                    icon.className = 'fas ' + (isAtMoq ? 'fa-trash-alt' : 'fa-minus');
+                }
+            }
         }
 
         async function removeFromCart() {
@@ -156,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const body = new FormData();
                 body.append('_method', 'DELETE');
 
-                const res = await fetch(removeUrl, {
+                const res = await fetch(sameOriginUrl(removeUrl), {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': csrf,
@@ -197,7 +215,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (submitBtn) submitBtn.disabled = true;
 
                 try {
-                    const res = await fetch(form.action, {
+                    const res = await fetch(sameOriginUrl(form.getAttribute('action') || form.action), {
                         method: 'POST',
                         headers: {
                             'X-CSRF-TOKEN': csrf,
@@ -206,7 +224,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         body: new FormData(form),
                     });
 
-                    if (!res.ok) {
+                    const isJson = (res.headers.get('content-type') || '').includes('application/json');
+                    if (!res.ok || !isJson) {
                         form.submit();
                         return;
                     }
@@ -241,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 body.append('_method', 'PATCH');
                 body.append('quantity', String(target));
 
-                const res = await fetch(updateUrl, {
+                const res = await fetch(sameOriginUrl(updateUrl), {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': csrf,

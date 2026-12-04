@@ -71,11 +71,19 @@
                                 </select>
                             </div>
                             <div class="col-12 mb-3">
-                                <div class="custom-control custom-switch">
+                                <div class="custom-control custom-switch mb-2">
                                     <input class="custom-control-input" type="checkbox" id="allow_orders" name="allow_orders_without_price_access" value="1" {{ ($settings['allow_orders_without_price_access'] ?? '1') === '1' ? 'checked' : '' }}>
                                     <label class="custom-control-label font-weight-bold" for="allow_orders">
                                         Allow registered customers to place orders even when prices are hidden
                                     </label>
+                                </div>
+                                <input type="hidden" name="moq_toggle_submitted" value="1">
+                                <div class="custom-control custom-switch">
+                                    <input class="custom-control-input" type="checkbox" id="moq_required" name="moq_required" value="1" {{ ($settings['moq_required'] ?? '1') === '1' ? 'checked' : '' }}>
+                                    <label class="custom-control-label font-weight-bold" for="moq_required">
+                                        Require Minimum Order Quantity (MOQ) on Product Cards, Detail Page &amp; Cart
+                                    </label>
+                                    <div class="small text-muted">When ON, MOQ quantity selector &amp; rules show beside Add to Cart and in Cart. When OFF, customers can order starting from 1 pc cleanly.</div>
                                 </div>
                             </div>
                             <div class="col-md-8 form-group mb-md-0 d-flex align-items-center">

@@ -1,8 +1,10 @@
 @php
     $pricingService = app(\App\Services\PricingVisibilityService::class);
+    $cartService = app(\App\Services\CartService::class);
+    $moqRequired = $moqRequired ?? $cartService->isMoqRequired();
     $priceData = $pricingService->getPriceDisplayData(auth()->user(), $product);
     $showProductPrice = $priceData['visible'];
-    $moq = max(1, (int) $product->min_order_qty);
+    $moq = $moqRequired ? max(1, (int) $product->min_order_qty) : 1;
     $cartEntry = ($cartProductMap ?? [])[$product->id] ?? null;
     $inCartQty = $cartEntry ? max($moq, (int) $cartEntry['quantity']) : $moq;
     $updateUrl = $cartEntry ? route('cart.update', $cartEntry['item_id']) : '';
@@ -46,13 +48,17 @@
                 </div>
             @endif
 
-            <form action="{{ route('cart.add') }}" method="POST"
+            <form action="{{ route('cart.add', [], false) }}" method="POST"
                 class="shv-card-add-form {{ $cartEntry ? 'd-none' : '' }}" data-ajax-cart-form="1">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
-                <input type="number" name="quantity" class="shv-card-qty-input" value="{{ $moq }}" min="{{ $moq }}"
-                    max="10000" inputmode="numeric" title="Quantity (Min {{ $moq }})"
-                    aria-label="Quantity for {{ $product->name }}">
+                @if($moqRequired)
+                    <input type="number" name="quantity" class="shv-card-qty-input" value="{{ $moq }}" min="{{ $moq }}"
+                        max="10000" inputmode="numeric" title="Quantity (Min {{ $moq }})"
+                        aria-label="Quantity for {{ $product->name }}">
+                @else
+                    <input type="hidden" name="quantity" value="1">
+                @endif
                 <button type="submit" class="shv-btn-red flex-fill">
                     <i class="fas fa-cart-plus"></i> ADD TO CART
                 </button>
@@ -60,8 +66,8 @@
 
             <div class="shv-card-stepper {{ $cartEntry ? '' : 'd-none' }}" data-card-stepper="1">
                 <button type="button" class="shv-stepper-btn" data-step="dec"
-                    title="Decrease quantity (Removes below Min {{ $moq }})">
-                    <i class="fas fa-minus"></i>
+                    title="{{ $inCartQty <= $moq ? 'Remove from cart (Min '.$moq.')' : 'Decrease quantity' }}">
+                    <i class="fas {{ $inCartQty <= $moq ? 'fa-trash-alt' : 'fa-minus' }}"></i>
                 </button>
                 <input type="number" class="shv-stepper-input" data-step-qty="1" value="{{ $inCartQty }}"
                     min="{{ $moq }}" max="10000" inputmode="numeric"

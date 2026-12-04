@@ -33,7 +33,7 @@ class CartController extends Controller
             : collect();
 
         foreach ($items as $item) {
-            $moq = max(1, (int) ($item->product?->min_order_qty ?? 1));
+            $moq = $item->product ? $this->cartService->getEffectiveMoq($item->product) : 1;
             if ($item->quantity < $moq) {
                 $item->update(['quantity' => $moq]);
             }
@@ -66,7 +66,7 @@ class CartController extends Controller
         ]);
 
         $product = Product::query()->active()->findOrFail($validated['product_id']);
-        $moq = max(1, (int) $product->min_order_qty);
+        $moq = $this->cartService->getEffectiveMoq($product);
         $quantity = isset($validated['quantity']) ? max($moq, (int) $validated['quantity']) : $moq;
 
         $cartItem = $this->cartService->addProduct($product, $quantity);
@@ -99,7 +99,7 @@ class CartController extends Controller
 
         $cartItem->loadMissing('product');
         $product = $cartItem->product;
-        $moq = max(1, (int) ($product?->min_order_qty ?? 1));
+        $moq = $product ? $this->cartService->getEffectiveMoq($product) : 1;
         $unit = $product?->unit ?? 'Piece';
 
         $validated = $request->validate([

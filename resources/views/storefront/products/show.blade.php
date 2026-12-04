@@ -99,6 +99,10 @@
                         @endif
                     </div>
 
+                    @php
+                        $moqRequired = $moqRequired ?? app(\App\Services\CartService::class)->isMoqRequired();
+                        $pMoq = $moqRequired ? max(1, (int) $product->min_order_qty) : 1;
+                    @endphp
                     <div class="row small mb-4">
                         <div class="col-6 col-sm-3 mb-2">
                             <div class="text-muted">Availability</div>
@@ -106,10 +110,12 @@
                                 {{ $product->stock > 0 ? 'In Stock ('.$product->stock.' '.$product->unit.')' : 'Out of Stock' }}
                             </div>
                         </div>
-                        <div class="col-6 col-sm-3 mb-2">
-                            <div class="text-muted">Min Order Qty</div>
-                            <div class="font-weight-bold">{{ $product->min_order_qty }} {{ $product->unit }}</div>
-                        </div>
+                        @if($moqRequired)
+                            <div class="col-6 col-sm-3 mb-2">
+                                <div class="text-muted">Min Order Qty</div>
+                                <div class="font-weight-bold">{{ $product->min_order_qty }} {{ $product->unit }}</div>
+                            </div>
+                        @endif
                         <div class="col-6 col-sm-3 mb-2">
                             <div class="text-muted">Warranty</div>
                             <div class="font-weight-bold text-dark">
@@ -127,10 +133,9 @@
                             <i class="fas fa-ban mr-1"></i> {{ auth()->user()->blockMessage('placing new orders') }}
                         </div>
                     @else
-                        <form action="{{ route('cart.add') }}" method="POST" class="d-flex flex-wrap align-items-center mb-4" style="gap: 12px;">
+                        <form action="{{ route('cart.add', [], false) }}" method="POST" class="d-flex flex-wrap align-items-center mb-4" style="gap: 12px;">
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
-                            @php $pMoq = max(1, (int) $product->min_order_qty); @endphp
                             <div class="input-group" style="width: 170px;">
                                 <div class="input-group-prepend">
                                     <button type="button" class="btn btn-outline-secondary" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>-</button>

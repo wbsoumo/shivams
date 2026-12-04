@@ -106,7 +106,7 @@ class OrderController extends Controller
 
             foreach ($items as $cartItem) {
                 $product = $cartItem->product;
-                $moq = max(1, (int) $product->min_order_qty);
+                $moq = $this->cartService->getEffectiveMoq($product);
                 $qty = max($moq, (int) $cartItem->quantity);
                 $totalQuantity += $qty;
 
@@ -154,7 +154,7 @@ class OrderController extends Controller
 
             foreach ($items as $cartItem) {
                 $product = $cartItem->product;
-                $qty = max(max(1, (int) $product->min_order_qty), (int) $cartItem->quantity);
+                $qty = max($this->cartService->getEffectiveMoq($product), (int) $cartItem->quantity);
                 $effectiveUnitPrice = $this->pricingService->getEffectiveUnitPrice($user, $product);
                 $itemPriceVisible = $effectiveUnitPrice !== null;
                 $unitPrice = $itemPriceVisible ? $effectiveUnitPrice : 0.0;

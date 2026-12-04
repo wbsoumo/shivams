@@ -54,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
                 'cartProductMap' => $cartService->getProductQuantityMap(),
                 'canViewPrices' => $canViewPrices,
                 'canPlaceOrders' => $canPlaceOrders,
+                'moqRequired' => ($settings['moq_required'] ?? '1') === '1',
                 'pricingService' => $pricingService,
                 'currencySymbol' => $settings['currency_symbol'] ?? '₹',
             ]);

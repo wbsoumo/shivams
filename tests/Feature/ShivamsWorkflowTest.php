@@ -504,17 +504,20 @@ class ShivamsWorkflowTest extends TestCase
             ])
             ->assertJsonStructure(['item_id', 'update_url', 'remove_url', 'cart_count']);
 
-        // When product is in cart at MOQ, card & cart minus buttons stay enabled with remove URL
+        // When product is in cart at MOQ, card & cart decrement buttons show delete icon with remove URL
         $removeUrl = $addRes->json('remove_url');
         $cable->load('category');
         $this->actingAs($cartCustomer)->get(route('categories.show', $cable->category->slug))
             ->assertStatus(200)
             ->assertSee('data-remove-url="'.$removeUrl.'"', false)
-            ->assertSee('Removes below Min 10');
+            ->assertSee('Remove from cart (Min 10)')
+            ->assertSee('fa-trash-alt');
 
         $this->actingAs($cartCustomer)->get(route('cart.index'))
             ->assertStatus(200)
-            ->assertSee('data-remove-url="'.$removeUrl.'"', false);
+            ->assertSee('data-remove-url="'.$removeUrl.'"', false)
+            ->assertSee('Remove from cart (Min 10)')
+            ->assertSee('fa-trash-alt');
 
         // Clicking minus below MOQ deletes item cleanly via JSON remove_url
         $this->actingAs($cartCustomer)->deleteJson($removeUrl)
@@ -1124,5 +1127,71 @@ class ShivamsWorkflowTest extends TestCase
         $unblocked = $customer->fresh();
         $this->assertTrue($unblocked->is_active);
         $this->assertFalse($unblocked->hasAnyRestriction());
+    }
+
+    public function test_moq_setting_toggles_moq_enforcement_and_storefront_display(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $customer = User::factory()->priceApproved()->create();
+        $cable = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail(); // min_order_qty = 10
+        $cable->load('category');
+
+        // When MOQ is required (default ON): card shows qty box beside Add to Cart & product page shows Min Order Qty
+        $this->actingAs($customer)->get(route('categories.show', $cable->category->slug))
+            ->assertStatus(200)
+            ->assertSee('shv-card-qty-input', false)
+            ->assertSee('data-moq="10"', false);
+
+        $this->actingAs($customer)->get(route('products.show', $cable->slug))
+            ->assertStatus(200)
+            ->assertSee('Min Order Qty');
+
+        // Turn MOQ OFF from Website Settings
+        $this->actingAs($admin)->post(route('admin.cms.settings.update'), [
+            'site_name' => "Shivam's",
+            'price_visibility_mode' => 'category_toggle',
+            'currency_symbol' => '₹',
+            'moq_toggle_submitted' => '1',
+        ])->assertRedirect();
+
+        $this->assertSame('0', SiteSetting::getValue('moq_required'));
+
+        // Card hides MOQ qty box and uses effective MOQ = 1; detail page & cart hide MOQ info
+        $this->actingAs($customer)->get(route('categories.show', $cable->category->slug))
+            ->assertStatus(200)
+            ->assertDontSee('shv-card-qty-input', false)
+            ->assertSee('data-moq="1"', false);
+
+        $this->actingAs($customer)->get(route('products.show', $cable->slug))
+            ->assertStatus(200)
+            ->assertDontSee('Min Order Qty');
+
+        // Adding 1 pc succeeds when MOQ is OFF
+        $addRes = $this->actingAs($customer)->postJson(route('cart.add'), [
+            'product_id' => $cable->id,
+            'quantity' => 1,
+        ])
+            ->assertStatus(200)
+            ->assertJson([
+                'ok' => true,
+                'quantity' => 1,
+                'min_order_qty' => 1,
+            ]);
+
+        $this->actingAs($customer)->get(route('cart.index'))
+            ->assertStatus(200)
+            ->assertDontSee('MOQ: 10');
+
+        // Re-enable MOQ from Settings
+        $this->actingAs($admin)->post(route('admin.cms.settings.update'), [
+            'site_name' => "Shivam's",
+            'price_visibility_mode' => 'category_toggle',
+            'currency_symbol' => '₹',
+            'moq_toggle_submitted' => '1',
+            'moq_required' => '1',
+        ])->assertRedirect();
+
+        $this->assertSame('1', SiteSetting::getValue('moq_required'));
+        CartItem::query()->where('id', $addRes->json('item_id'))->delete();
     }
 }

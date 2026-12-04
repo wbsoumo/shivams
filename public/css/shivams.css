@@ -583,9 +583,9 @@ a:visited {
     background: linear-gradient(135deg, #FFF3F4 0%, #FFFFFF 55%, #FFF4F5 100%);
     border: 1px solid #F5D6DA;
     border-radius: 20px;
-    padding: 12px 10px;
+    padding: 14px 10px;
     display: grid;
-    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     gap: 8px;
     align-items: center;
     box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
@@ -612,10 +612,10 @@ a:visited {
 }
 
 .shv-retailer-title {
-    font-size: clamp(14px, 3.7vw, 27px);
+    font-size: clamp(16px, 4.3vw, 31px);
     font-weight: 800;
-    line-height: 1.22;
-    margin: 0 0 5px;
+    line-height: 1.2;
+    margin: 0 0 6px;
     color: #111827;
 }
 
@@ -625,8 +625,8 @@ a:visited {
 
 .shv-retailer-sub {
     color: #4B5563;
-    font-size: 12px;
-    line-height: 1.38;
+    font-size: 12.5px;
+    line-height: 1.4;
 }
 
 .shv-retailer-btns {
@@ -638,29 +638,29 @@ a:visited {
 }
 
 .shv-retailer-btn {
-    padding: 6px 8px;
-    font-size: clamp(9.5px, 2.55vw, 11.5px);
+    padding: 7px 10px;
+    font-size: clamp(10.5px, 2.75vw, 13px);
     font-weight: 700;
     border-radius: 999px;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
     flex: 0 1 auto;
     min-width: 0;
 }
 
 @media (min-width: 480px) {
     .shv-retailer-card {
-        grid-template-columns: 120px minmax(0, 1fr);
-        padding: 16px 14px;
+        grid-template-columns: 112px minmax(0, 1fr);
+        padding: 18px 16px;
         gap: 14px;
     }
 
     .shv-retailer-btn {
-        padding: 8px 14px;
-        font-size: 12px;
+        padding: 9px 15px;
+        font-size: 13px;
         gap: 6px;
     }
 }
@@ -760,37 +760,36 @@ a:visited {
     color: #111827;
 }
 
-/* Category Honeycomb Hexagon Grid */
+/* Category Hexagon Horizontal Scroll Row (Single Line) */
 .shv-category-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    column-gap: 8px;
-    row-gap: 0;
-    max-width: 370px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: safe center;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 4px 2px 10px;
     margin: 0 auto;
-    align-items: start;
+    width: 100%;
+}
+
+.shv-category-grid::-webkit-scrollbar {
+    display: none;
 }
 
 .shv-category-card {
-    grid-column: span 2;
+    flex: 0 0 88px;
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     position: relative;
     transition: transform 0.18s ease;
-}
-
-.shv-category-card:nth-child(4) {
-    grid-column: 2 / span 2;
-}
-
-.shv-category-card:nth-child(9) {
-    grid-column: 3 / span 2;
-}
-
-.shv-category-card:nth-child(n+4) {
-    margin-top: -22px;
 }
 
 .shv-category-card:hover {
@@ -1054,7 +1053,7 @@ a:visited {
 
 .shv-stock-badge {
     position: absolute;
-    top: 8px;
+    bottom: 8px;
     right: 8px;
     display: inline-flex;
     align-items: center;
@@ -1718,33 +1717,6 @@ a:visited {
 }
 
 @media (min-width: 640px) {
-    .shv-category-grid {
-        grid-template-columns: repeat(8, minmax(0, 1fr));
-        column-gap: 10px;
-        max-width: 640px;
-    }
-
-    .shv-category-card:nth-child(4),
-    .shv-category-card:nth-child(9) {
-        grid-column: span 2;
-    }
-
-    .shv-category-card:nth-child(5) {
-        grid-column: 2 / span 2;
-    }
-
-    .shv-category-card:nth-child(8) {
-        grid-column: 3 / span 2;
-    }
-
-    .shv-category-card:nth-child(n+4) {
-        margin-top: 0;
-    }
-
-    .shv-category-card:nth-child(n+5) {
-        margin-top: -30px;
-    }
-
     .shv-benefits-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -1794,12 +1766,20 @@ a:visited {
     }
 
     .shv-retailer-sub {
-        font-size: 15px;
+        font-size: 15.5px;
     }
 
     .shv-retailer-btn {
-        padding: 10px 22px;
-        font-size: 14px;
+        padding: 11px 24px;
+        font-size: 15px;
+    }
+
+    .shv-category-grid {
+        gap: 14px;
+    }
+
+    .shv-category-card {
+        flex: 0 0 110px;
     }
 
     .shv-trust-item {
@@ -1935,26 +1915,11 @@ a:visited {
     }
 
     .shv-category-grid {
-        grid-template-columns: repeat(10, minmax(0, 1fr));
-        column-gap: 12px;
-        max-width: 960px;
+        gap: 16px;
     }
 
-    .shv-category-card:nth-child(5),
-    .shv-category-card:nth-child(8) {
-        grid-column: span 2;
-    }
-
-    .shv-category-card:nth-child(6) {
-        grid-column: 2 / span 2;
-    }
-
-    .shv-category-card:nth-child(n+5) {
-        margin-top: 0;
-    }
-
-    .shv-category-card:nth-child(n+6) {
-        margin-top: -38px;
+    .shv-category-card {
+        flex: 0 0 124px;
     }
 
     .shv-reels-track {
@@ -1980,15 +1945,6 @@ a:visited {
 
     .shv-search-wrap {
         width: clamp(255px, 19vw, 300px);
-    }
-
-    .shv-category-grid {
-        max-width: 1020px;
-        column-gap: 14px;
-    }
-
-    .shv-category-card:nth-child(n+6) {
-        margin-top: -40px;
     }
 
     .shv-retailer-card {

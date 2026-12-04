@@ -30,6 +30,7 @@
     @else
         @php
             $authUser = auth()->user();
+            $moqRequired = $moqRequired ?? app(\App\Services\CartService::class)->isMoqRequired();
             $anyVisiblePrices = $items->contains(fn ($i) => $i->product && $pricingService->canViewProductPrice($authUser, $i->product));
         @endphp
         <div class="row">
@@ -56,7 +57,7 @@
                         @foreach($items as $item)
                             @php
                                 $p = $item->product;
-                                $moq = max(1, (int) $p->min_order_qty);
+                                $moq = $moqRequired ? max(1, (int) $p->min_order_qty) : 1;
                                 $priceData = $pricingService->getPriceDisplayData($authUser, $p);
                                 $itemPriceVisible = $priceData['visible'];
                                 $unitPrice = (float) ($priceData['primary'] ?? 0.0);
@@ -75,9 +76,11 @@
                                         <div class="small text-muted mt-1">
                                             Model No: {{ $p->display_model_number }}
                                         </div>
-                                        <div class="small font-weight-bold mt-1" style="color: var(--shv-purple);">
-                                            MOQ: {{ $moq }} {{ $p->unit }}
-                                        </div>
+                                        @if($moqRequired)
+                                            <div class="small font-weight-bold mt-1" style="color: var(--shv-purple);">
+                                                MOQ: {{ $moq }} {{ $p->unit }}
+                                            </div>
+                                        @endif
                                     </div>
                                     <form action="{{ route('cart.remove', $item) }}" method="POST" class="d-md-none flex-shrink-0">
                                         @csrf
@@ -111,9 +114,9 @@
                                                 <button
                                                     type="button"
                                                     class="btn btn-outline-secondary shv-qty-dec"
-                                                    title="Decrease quantity (Removes below Min {{ $moq }})"
+                                                    title="{{ $item->quantity <= $moq ? 'Remove from cart (Min '.$moq.')' : 'Decrease quantity' }}"
                                                 >
-                                                    <i class="fas fa-minus" style="font-size: 10px;"></i>
+                                                    <i class="fas {{ $item->quantity <= $moq ? 'fa-trash-alt text-danger' : 'fa-minus' }}" style="font-size: 10px;"></i>
                                                 </button>
                                             </div>
                                             <input
@@ -227,6 +230,16 @@
 document.addEventListener('DOMContentLoaded', function () {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
+    function sameOriginUrl(rawUrl) {
+        if (!rawUrl) return rawUrl;
+        try {
+            const parsed = new URL(rawUrl, window.location.origin);
+            return parsed.pathname + parsed.search;
+        } catch (e) {
+            return rawUrl;
+        }
+    }
+
     document.querySelectorAll('.shv-cart-qty-form').forEach(function (form) {
         const moq = Math.max(1, parseInt(form.dataset.moq || '1', 10));
         const input = form.querySelector('.shv-qty-input');
@@ -235,9 +248,17 @@ document.addEventListener('DOMContentLoaded', function () {
         const msg = form.querySelector('.shv-moq-msg');
         const row = form.closest('[data-cart-row]');
 
-        function syncButtons() {
-            if (decBtn) decBtn.disabled = false;
+        function syncButtons(val) {
+            if (!decBtn) return;
+            decBtn.disabled = false;
+            const isAtMoq = parseInt(val || moq, 10) <= moq;
+            decBtn.title = isAtMoq ? ('Remove from cart (Min ' + moq + ')') : 'Decrease quantity';
+            const icon = decBtn.querySelector('i');
+            if (icon) {
+                icon.className = 'fas ' + (isAtMoq ? 'fa-trash-alt text-danger' : 'fa-minus');
+            }
         }
+        syncButtons(input?.value || moq);
 
         async function removeRowItem() {
             const removeUrl = form.dataset.removeUrl;
@@ -248,7 +269,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const body = new FormData();
                 body.append('_method', 'DELETE');
 
-                const res = await fetch(removeUrl, {
+                const res = await fetch(sameOriginUrl(removeUrl), {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': csrf,
@@ -292,13 +313,13 @@ document.addEventListener('DOMContentLoaded', function () {
         async function sendUpdate(newQty) {
             const qty = Math.max(moq, Math.min(10000, parseInt(newQty || moq, 10)));
             input.value = qty;
-            syncButtons();
+            syncButtons(qty);
 
             try {
                 const body = new FormData(form);
                 body.set('quantity', qty);
 
-                const res = await fetch(form.action, {
+                const res = await fetch(sameOriginUrl(form.action), {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': csrf,
@@ -319,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const data = await res.json();
                 if (msg) msg.classList.add('d-none');
                 input.value = data.quantity;
-                syncButtons();
+                syncButtons(data.quantity);
 
                 const lineTotalCell = row?.querySelector('.shv-line-total');
                 if (lineTotalCell && data.line_total_formatted) {
