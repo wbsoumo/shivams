@@ -52,19 +52,34 @@
                         <th>SKU</th>
                         <th>Action</th>
                         <th>Product Name</th>
-                        <th>Old Price</th>
-                        <th>New Price</th>
+                        <th>Old WP</th>
+                        <th>New WP / RP</th>
                         <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($items as $item)
                         <tr>
-                            <td><code>{{ $item->sku }}</code></td>
+                            <td>
+                                <code>{{ $item->sku }}</code>
+                                @if(!empty($item->new_data['model_number']))
+                                    <div class="text-muted">{{ $item->new_data['model_number'] }}</div>
+                                @endif
+                            </td>
                             <td>{{ strtoupper($item->action_type) }}</td>
-                            <td class="font-weight-bold">{{ $item->new_data['name'] ?? '' }}</td>
+                            <td class="font-weight-bold">
+                                {{ $item->new_data['name'] ?? '' }}
+                                @if(!empty($item->new_data['warranty']))
+                                    <div class="small text-muted font-weight-normal">Warranty: {{ $item->new_data['warranty'] }}</div>
+                                @endif
+                            </td>
                             <td>{{ $item->old_price !== null ? '₹'.number_format((float)$item->old_price, 2) : '—' }}</td>
-                            <td class="text-danger font-weight-bold">₹{{ number_format((float)$item->new_price, 2) }}</td>
+                            <td>
+                                <span class="text-danger font-weight-bold">WP: ₹{{ number_format((float)$item->new_price, 2) }}</span>
+                                @if(isset($item->new_data['mrp']) && $item->new_data['mrp'] !== null)
+                                    <div class="text-muted">RP: ₹{{ number_format((float)$item->new_data['mrp'], 2) }}</div>
+                                @endif
+                            </td>
                             <td><span class="badge badge-{{ $item->status === 'approved' ? 'success' : ($item->status === 'rejected' ? 'danger' : 'warning') }}">{{ strtoupper($item->status) }}</span></td>
                         </tr>
                     @endforeach

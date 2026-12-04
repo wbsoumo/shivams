@@ -24,7 +24,13 @@
         <div class="card-body d-flex flex-wrap align-items-center justify-content-between" style="gap: 14px;">
             @if($canViewPrices)
                 <div>
-                    <span class="badge badge-success px-3 py-2 mb-1"><i class="fas fa-check-circle mr-1"></i> Price Access Enabled</span>
+                    <span class="badge badge-success px-3 py-2 mb-1">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        Price Access Enabled
+                        @if(in_array($user->price_tier, ['wp', 'rp', 'both'], true))
+                            ({{ $user->price_tier_label }})
+                        @endif
+                    </span>
                     <div class="small text-muted">You are authorized to view live wholesale/retail product prices and itemized totals.</div>
                 </div>
                 <a href="{{ route('products.index') }}" class="shv-btn-red py-2">Browse &amp; Order Products</a>

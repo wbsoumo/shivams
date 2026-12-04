@@ -157,12 +157,15 @@
             ->filter(fn ($bucket) => $bucket->isNotEmpty());
 
         $anyVisiblePrice = $order->price_authorized || $order->items->contains(fn ($i) => (bool) $i->price_visible);
+        $globalGstEnabled = ($settings['gst_enabled'] ?? '1') === '1';
         $subtotal = (float) ($order->subtotal ?: 0);
         $discount = (float) ($order->discount_amount ?: 0);
-        $gstPercent = (float) ($order->gst_percent ?: 0);
-        $gstAmount = (float) ($order->gst_amount ?: 0);
+        $gstPercent = $globalGstEnabled ? (float) ($order->gst_percent ?: 0) : 0.0;
+        $gstAmount = $globalGstEnabled ? (float) ($order->gst_amount ?: 0) : 0.0;
         $otherCharges = (float) ($order->other_charges ?: 0);
-        $grandTotal = (float) ($order->total_amount ?: max(0, $subtotal - $discount + $gstAmount + $otherCharges));
+        $grandTotal = $globalGstEnabled
+            ? (float) ($order->total_amount ?: max(0, $subtotal - $discount + $gstAmount + $otherCharges))
+            : max(0, $subtotal - $discount + $otherCharges);
     @endphp
 
     <div class="header-box">

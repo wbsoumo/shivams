@@ -45,6 +45,9 @@
                             <span class="badge badge-light border px-2 py-1">{{ $product->category->name }}</span>
                         @endif
                         <span class="badge badge-secondary px-2 py-1">Model No: {{ $product->display_model_number }}</span>
+                        @if($product->warranty)
+                            <span class="badge badge-light border text-success px-2 py-1"><i class="fas fa-shield-alt mr-1"></i>Warranty: {{ $product->warranty }}</span>
+                        @endif
                         @if($product->is_new_launch)
                             <span class="badge px-2 py-1 text-white" style="background: var(--shv-purple);">New Launch</span>
                         @endif
@@ -57,20 +60,25 @@
 
                     @php
                         $pricingService = app(\App\Services\PricingVisibilityService::class);
-                        $showProductPrice = $pricingService->canViewProductPrice(auth()->user(), $product);
+                        $priceData = $pricingService->getPriceDisplayData(auth()->user(), $product);
+                        $showProductPrice = $priceData['visible'];
                     @endphp
                     <div class="p-3 rounded mb-4" style="background: #F9FAFB; border: 1px solid #E5E7EB;">
                         @if($showProductPrice)
-                            <div class="d-flex align-items-baseline flex-wrap">
-                                <span class="h2 font-weight-bold text-danger mb-0 mr-2">
-                                    {{ $currencySymbol }}{{ number_format((float) $product->price, 2) }}
+                            <div class="d-flex align-items-baseline flex-wrap" style="gap: 8px;">
+                                <span class="h2 font-weight-bold text-danger mb-0">
+                                    {{ $currencySymbol }}{{ number_format((float) $priceData['primary'], 2) }}
                                 </span>
-                                @if($product->mrp && (float) $product->mrp > (float) $product->price)
-                                    <span class="text-muted" style="text-decoration: line-through;">
-                                        MRP {{ $currencySymbol }}{{ number_format((float) $product->mrp, 2) }}
+                                @if($priceData['secondary_rp'] !== null)
+                                    <span class="font-weight-bold text-secondary" style="font-size: 16px;">
+                                        (RP: {{ $currencySymbol }}{{ number_format((float) $priceData['secondary_rp'], 2) }})
                                     </span>
+                                @elseif($priceData['tier'] === 'rp')
+                                    <span class="badge badge-light border">Retail Price (RP)</span>
+                                @elseif($priceData['tier'] === 'wp')
+                                    <span class="badge badge-light border">Wholesale Price (WP)</span>
                                 @endif
-                                <span class="small text-muted ml-2">/ {{ $product->unit }}</span>
+                                <span class="small text-muted">/ {{ $product->unit }}</span>
                             </div>
                         @else
                             <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 10px;">
@@ -92,17 +100,23 @@
                     </div>
 
                     <div class="row small mb-4">
-                        <div class="col-6 col-sm-4 mb-2">
+                        <div class="col-6 col-sm-3 mb-2">
                             <div class="text-muted">Availability</div>
                             <div class="font-weight-bold {{ $product->stock > 0 ? 'text-success' : 'text-danger' }}">
                                 {{ $product->stock > 0 ? 'In Stock ('.$product->stock.' '.$product->unit.')' : 'Out of Stock' }}
                             </div>
                         </div>
-                        <div class="col-6 col-sm-4 mb-2">
+                        <div class="col-6 col-sm-3 mb-2">
                             <div class="text-muted">Min Order Qty</div>
                             <div class="font-weight-bold">{{ $product->min_order_qty }} {{ $product->unit }}</div>
                         </div>
-                        <div class="col-6 col-sm-4 mb-2">
+                        <div class="col-6 col-sm-3 mb-2">
+                            <div class="text-muted">Warranty</div>
+                            <div class="font-weight-bold text-dark">
+                                <i class="fas fa-shield-alt text-success mr-1"></i>{{ $product->warranty ?: 'Standard Brand Warranty' }}
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-3 mb-2">
                             <div class="text-muted">Dispatch</div>
                             <div class="font-weight-bold">Pan India</div>
                         </div>

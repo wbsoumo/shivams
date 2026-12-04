@@ -231,7 +231,10 @@ class CmsController extends Controller
             'whatsapp_channel_url' => ['nullable', 'url', 'max:500'],
             'instagram_url' => ['nullable', 'url', 'max:500'],
             'price_visibility_mode' => ['required', 'in:category_toggle,approved_only,logged_in_only,hidden_all,public'],
+            'system_price_tier_mode' => ['nullable', 'in:per_customer,wp,rp,both'],
+            'default_price_tier' => ['nullable', 'in:wp,rp,both'],
             'currency_symbol' => ['required', 'string', 'max:10'],
+            'default_gst_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'site_logo' => ['nullable', 'image', 'max:5120'],
             'selected_logo' => ['nullable', 'string', 'max:255'],
         ]);
@@ -260,6 +263,7 @@ class CmsController extends Controller
             'instagram_url' => 'social',
             'price_visibility_mode' => 'pricing',
             'currency_symbol' => 'pricing',
+            'default_gst_percent' => 'pricing',
         ];
 
         foreach ($textKeys as $key => $group) {
@@ -268,6 +272,13 @@ class CmsController extends Controller
 
         SiteSetting::setValue('show_floating_social', $request->boolean('show_floating_social') ? '1' : '0', 'social');
         SiteSetting::setValue('allow_orders_without_price_access', $request->boolean('allow_orders_without_price_access') ? '1' : '0', 'pricing');
+        SiteSetting::setValue('gst_enabled', $request->boolean('gst_enabled') ? '1' : '0', 'pricing');
+        if (! empty($validated['system_price_tier_mode'])) {
+            SiteSetting::setValue('system_price_tier_mode', $validated['system_price_tier_mode'], 'pricing');
+        }
+        if (! empty($validated['default_price_tier'])) {
+            SiteSetting::setValue('default_price_tier', $validated['default_price_tier'], 'pricing');
+        }
 
         return back()->with('success', 'Website settings updated successfully.');
     }

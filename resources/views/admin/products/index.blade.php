@@ -49,7 +49,7 @@
                         <th style="width: 68px;">Image</th>
                         <th>Product &amp; SKU</th>
                         <th>Category</th>
-                        <th>Price / MRP</th>
+                        <th>WP / RP</th>
                         <th>Stock</th>
                         <th>Flags</th>
                         <th>Visibility</th>
@@ -69,13 +69,16 @@
                                     @if($product->model_number)
                                         <span class="badge badge-light border ml-1">Model: {{ $product->model_number }}</span>
                                     @endif
+                                    @if($product->warranty)
+                                        <span class="badge badge-soft-success ml-1"><i class="fas fa-shield-alt mr-1"></i>{{ $product->warranty }}</span>
+                                    @endif
                                 </div>
                             </td>
                             <td>{{ $product->category?->name ?? '—' }}</td>
                             <td class="tabular-nums">
-                                <div class="font-weight-bold text-danger">₹{{ number_format((float) $product->price, 2) }}</div>
+                                <div class="font-weight-bold text-danger">WP: ₹{{ number_format((float) $product->price, 2) }}</div>
                                 @if($product->mrp)
-                                    <div class="small text-muted" style="text-decoration: line-through;">₹{{ number_format((float) $product->mrp, 2) }}</div>
+                                    <div class="small text-muted">RP: ₹{{ number_format((float) $product->mrp, 2) }}</div>
                                 @endif
                             </td>
                             <td class="tabular-nums">{{ $product->stock }} {{ $product->unit }}</td>

@@ -67,7 +67,8 @@
                         <li class="mb-0"><strong>Automatic Backup &amp; Rollback:</strong> Before applying approved updates, a snapshot backup is saved so any batch can be rolled back in one click.</li>
                     </ol>
                     <div class="p-2 bg-light border rounded">
-                        <strong>Supported Columns:</strong> <code>sku</code> (required), <code>name</code>, <code>category</code>, <code>price</code>, <code>mrp</code>, <code>stock</code>, <code>min_order_qty</code>, <code>unit</code>, <code>short_description</code>, <code>is_new_launch</code>, <code>is_featured</code>, <code>is_active</code>.
+                        <strong>Supported Columns:</strong>
+                        <code>sku</code> (required), <code>model No.</code>, <code>name</code>, <code>category</code>, <code>wp</code> (Wholesale Price), <code>rp</code> (Retail Price), <code>warranty</code>, <code>stock</code>, <code>min_order_qty</code>, <code>unit</code>, <code>short_description</code>, <code>is_new_launch</code>, <code>is_featured</code>, <code>is_active</code>.
                     </div>
                 </div>
             </div>

@@ -81,8 +81,8 @@
                                 <th>SKU</th>
                                 <th>Product / Model</th>
                                 <th>Sub-Category</th>
-                                <th style="width: 170px;">Selling Price (₹)</th>
-                                <th style="width: 170px;">MRP (₹)</th>
+                                <th style="width: 170px;">Wholesale Price - WP (₹)</th>
+                                <th style="width: 170px;">Retail Price - RP (₹)</th>
                                 <th>Website Status</th>
                             </tr>
                         </thead>

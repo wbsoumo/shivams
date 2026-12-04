@@ -51,13 +51,44 @@
                                 <label>Currency *</label>
                                 <input type="text" name="currency_symbol" class="form-control" required value="{{ old('currency_symbol', $settings['currency_symbol'] ?? '₹') }}">
                             </div>
-                            <div class="col-12">
+                            <div class="col-md-6 form-group">
+                                <label>WP / RP Price Display System</label>
+                                @php $sysTierMode = old('system_price_tier_mode', $settings['system_price_tier_mode'] ?? 'per_customer'); @endphp
+                                <select name="system_price_tier_mode" class="form-control">
+                                    <option value="per_customer" {{ $sysTierMode === 'per_customer' ? 'selected' : '' }}>Per-Customer Permission (WP / RP / Both + Guest Default)</option>
+                                    <option value="both" {{ $sysTierMode === 'both' ? 'selected' : '' }}>System-Wide: Show Both WP &amp; RP [WP (RP)]</option>
+                                    <option value="wp" {{ $sysTierMode === 'wp' ? 'selected' : '' }}>System-Wide: Show Wholesale Price (WP) Only</option>
+                                    <option value="rp" {{ $sysTierMode === 'rp' ? 'selected' : '' }}>System-Wide: Show Retail Price (RP) Only</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label>Default Tier (Guests &amp; Default Customers)</label>
+                                @php $defTier = old('default_price_tier', $settings['default_price_tier'] ?? 'both'); @endphp
+                                <select name="default_price_tier" class="form-control">
+                                    <option value="both" {{ $defTier === 'both' ? 'selected' : '' }}>Both WP &amp; RP [Wholesale (RP: Retail)]</option>
+                                    <option value="wp" {{ $defTier === 'wp' ? 'selected' : '' }}>Wholesale Price (WP) Only</option>
+                                    <option value="rp" {{ $defTier === 'rp' ? 'selected' : '' }}>Retail Price (RP) Only</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mb-3">
                                 <div class="custom-control custom-switch">
                                     <input class="custom-control-input" type="checkbox" id="allow_orders" name="allow_orders_without_price_access" value="1" {{ ($settings['allow_orders_without_price_access'] ?? '1') === '1' ? 'checked' : '' }}>
                                     <label class="custom-control-label font-weight-bold" for="allow_orders">
                                         Allow registered customers to place orders even when prices are hidden
                                     </label>
                                 </div>
+                            </div>
+                            <div class="col-md-8 form-group mb-md-0 d-flex align-items-center">
+                                <div class="custom-control custom-switch">
+                                    <input class="custom-control-input" type="checkbox" id="gst_enabled" name="gst_enabled" value="1" {{ ($settings['gst_enabled'] ?? '1') === '1' ? 'checked' : '' }}>
+                                    <label class="custom-control-label font-weight-bold" for="gst_enabled">
+                                        Enable GST Billing Option on Orders &amp; PDFs
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group mb-0">
+                                <label>Default GST (%) for New Orders</label>
+                                <input type="number" step="0.01" min="0" max="100" name="default_gst_percent" class="form-control" value="{{ old('default_gst_percent', $settings['default_gst_percent'] ?? '0') }}">
                             </div>
                         </div>
                     </div>

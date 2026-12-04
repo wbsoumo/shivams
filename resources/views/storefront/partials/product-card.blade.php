@@ -1,6 +1,7 @@
 @php
     $pricingService = app(\App\Services\PricingVisibilityService::class);
-    $showProductPrice = $pricingService->canViewProductPrice(auth()->user(), $product);
+    $priceData = $pricingService->getPriceDisplayData(auth()->user(), $product);
+    $showProductPrice = $priceData['visible'];
     $moq = max(1, (int) $product->min_order_qty);
     $cartEntry = ($cartProductMap ?? [])[$product->id] ?? null;
     $inCartQty = $cartEntry ? max($moq, (int) $cartEntry['quantity']) : $moq;
@@ -35,11 +36,10 @@
         <div class="shv-price-box" data-ajax-cart-box="1" data-product-id="{{ $product->id }}" data-moq="{{ $moq }}"
             data-update-url="{{ $updateUrl }}">
             @if($showProductPrice)
-                <div class="d-flex align-items-baseline flex-wrap mb-2">
-                    <span
-                        class="shv-price-current">{{ $currencySymbol }}{{ number_format((float) $product->price, 2) }}</span>
-                    @if($product->mrp && (float) $product->mrp > (float) $product->price)
-                        <span class="shv-price-mrp">{{ $currencySymbol }}{{ number_format((float) $product->mrp, 2) }}</span>
+                <div class="d-flex align-items-baseline flex-wrap mb-2" style="gap: 4px;">
+                    <span class="shv-price-current">{{ $currencySymbol }}{{ number_format((float) $priceData['primary'], 2) }}</span>
+                    @if($priceData['secondary_rp'] !== null)
+                        <span class="shv-price-rp">(RP: {{ $currencySymbol }}{{ number_format((float) $priceData['secondary_rp'], 2) }})</span>
                     @endif
                 </div>
             @endif

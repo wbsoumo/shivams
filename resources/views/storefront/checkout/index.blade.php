@@ -78,11 +78,12 @@
                     <div class="list-group list-group-flush mb-3">
                         @foreach($items as $item)
                             @php
-                                $itemPriceVisible = $pricingService->canViewProductPrice($authUser, $item->product);
+                                $unitPrice = $pricingService->getEffectiveUnitPrice($authUser, $item->product);
+                                $itemPriceVisible = $unitPrice !== null;
                                 if ($itemPriceVisible) {
                                     $anyVisiblePrices = true;
                                 }
-                                $lineTotal = $itemPriceVisible ? ((float) $item->product->price * $item->quantity) : 0;
+                                $lineTotal = $itemPriceVisible ? ($unitPrice * $item->quantity) : 0;
                                 $subtotal += $lineTotal;
                                 $totalQty += $item->quantity;
                             @endphp

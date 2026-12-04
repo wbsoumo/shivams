@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\OrderPdfService;
@@ -97,10 +98,10 @@ class OrderController extends Controller
                 $qty = max($moq, (int) $cartItem->quantity);
                 $totalQuantity += $qty;
 
-                $itemPriceVisible = $this->pricingService->canViewProductPrice($user, $product);
-                if ($itemPriceVisible) {
+                $effectiveUnitPrice = $this->pricingService->getEffectiveUnitPrice($user, $product);
+                if ($effectiveUnitPrice !== null) {
                     $anyItemPriceVisible = true;
-                    $subtotal += ((float) $product->price) * $qty;
+                    $subtotal += $effectiveUnitPrice * $qty;
                 }
             }
 
@@ -108,6 +109,12 @@ class OrderController extends Controller
             while (Order::query()->where('order_number', $orderNumber)->exists()) {
                 $orderNumber = 'SHV-'.now()->format('Ymd').'-'.strtoupper(Str::random(5));
             }
+
+            $gstEnabled = SiteSetting::getValue('gst_enabled', '1') === '1';
+            $defaultGstPct = $gstEnabled ? round(max(0.0, min(100.0, (float) SiteSetting::getValue('default_gst_percent', '0'))), 2) : 0.0;
+            $gstPercent = $anyItemPriceVisible ? $defaultGstPct : 0.0;
+            $gstAmount = $anyItemPriceVisible ? round($subtotal * ($gstPercent / 100), 2) : 0.0;
+            $grandTotal = round($subtotal + $gstAmount, 2);
 
             $order = Order::query()->create([
                 'order_number' => $orderNumber,
@@ -126,18 +133,19 @@ class OrderController extends Controller
                 'total_quantity' => $totalQuantity,
                 'subtotal' => $subtotal,
                 'discount_amount' => 0,
-                'gst_percent' => 0,
-                'gst_amount' => 0,
+                'gst_percent' => $gstPercent,
+                'gst_amount' => $gstAmount,
                 'other_charges' => 0,
-                'total_amount' => $subtotal,
+                'total_amount' => $grandTotal,
                 'status' => 'Pending',
             ]);
 
             foreach ($items as $cartItem) {
                 $product = $cartItem->product;
                 $qty = max(max(1, (int) $product->min_order_qty), (int) $cartItem->quantity);
-                $itemPriceVisible = $this->pricingService->canViewProductPrice($user, $product);
-                $unitPrice = $itemPriceVisible ? (float) $product->price : 0.0;
+                $effectiveUnitPrice = $this->pricingService->getEffectiveUnitPrice($user, $product);
+                $itemPriceVisible = $effectiveUnitPrice !== null;
+                $unitPrice = $itemPriceVisible ? $effectiveUnitPrice : 0.0;
                 OrderItem::query()->create([
                     'order_id' => $order->id,
                     'product_id' => $product->id,

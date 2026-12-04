@@ -39,6 +39,7 @@ class UserFactory extends Factory
             'pincode' => fake()->numerify('400###'),
             'is_active' => true,
             'price_access' => false,
+            'price_tier' => 'default',
             'remember_token' => Str::random(10),
         ];
     }

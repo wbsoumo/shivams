@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\SiteSetting;
 use App\Services\OrderPdfService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,6 +65,7 @@ class OrderController extends Controller
         return view('admin.orders.show', [
             'order' => $order,
             'statuses' => Order::STATUSES,
+            'globalGstEnabled' => SiteSetting::getValue('gst_enabled', '1') === '1',
         ]);
     }
 
@@ -86,8 +88,14 @@ class OrderController extends Controller
         ]);
 
         $revealAll = $request->boolean('reveal_all_prices');
+        $globalGstEnabled = SiteSetting::getValue('gst_enabled', '1') === '1';
+        $orderGstEnabled = $globalGstEnabled && (
+            $request->boolean('gst_toggle_submitted')
+                ? $request->boolean('gst_enabled')
+                : ($request->boolean('gst_enabled') || (float) ($validated['gst_percent'] ?? 0) > 0)
+        );
         $discountAmount = round((float) ($validated['discount_amount'] ?? 0), 2);
-        $gstPercent = round((float) ($validated['gst_percent'] ?? 0), 2);
+        $gstPercent = $orderGstEnabled ? round((float) ($validated['gst_percent'] ?? 0), 2) : 0.0;
         $otherCharges = round((float) ($validated['other_charges'] ?? 0), 2);
 
         DB::transaction(function () use ($order, $validated, $revealAll, $discountAmount, $gstPercent, $otherCharges): void {

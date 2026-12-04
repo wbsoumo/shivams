@@ -89,16 +89,20 @@
                         <tr>
                             <th>Row</th>
                             <th>Action</th>
-                            <th>SKU</th>
-                            <th>Product Name</th>
-                            <th>Old Price</th>
-                            <th>New Price</th>
+                            <th>SKU / Model No.</th>
+                            <th>Product &amp; Warranty</th>
+                            <th>Old WP / RP</th>
+                            <th>New WP / RP</th>
                             <th>Old Stock</th>
                             <th>New Stock</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($preview['valid_items'] as $item)
+                            @php
+                                $oldRp = $item['old_data']['mrp'] ?? null;
+                                $newRp = $item['new_data']['mrp'] ?? null;
+                            @endphp
                             <tr>
                                 <td>{{ $item['row'] }}</td>
                                 <td>
@@ -106,10 +110,26 @@
                                         {{ strtoupper($item['action_type']) }}
                                     </span>
                                 </td>
-                                <td><code>{{ $item['sku'] }}</code></td>
-                                <td class="font-weight-bold">{{ $item['new_data']['name'] ?? '' }}</td>
-                                <td>{{ $item['old_price'] !== null ? '₹'.number_format((float)$item['old_price'], 2) : '—' }}</td>
-                                <td class="font-weight-bold text-danger">₹{{ number_format((float)$item['new_price'], 2) }}</td>
+                                <td>
+                                    <code>{{ $item['sku'] }}</code>
+                                    @if(!empty($item['new_data']['model_number']))
+                                        <div class="text-muted">Model: {{ $item['new_data']['model_number'] }}</div>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="font-weight-bold">{{ $item['new_data']['name'] ?? '' }}</div>
+                                    @if(!empty($item['new_data']['warranty']))
+                                        <span class="badge badge-light border">Warranty: {{ $item['new_data']['warranty'] }}</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div>WP: {{ $item['old_price'] !== null ? '₹'.number_format((float)$item['old_price'], 2) : '—' }}</div>
+                                    <div class="text-muted">RP: {{ $oldRp !== null ? '₹'.number_format((float)$oldRp, 2) : '—' }}</div>
+                                </td>
+                                <td>
+                                    <div class="font-weight-bold text-danger">WP: ₹{{ number_format((float)$item['new_price'], 2) }}</div>
+                                    <div class="text-muted">RP: {{ $newRp !== null ? '₹'.number_format((float)$newRp, 2) : '—' }}</div>
+                                </td>
                                 <td>{{ $item['old_data']['stock'] ?? '—' }}</td>
                                 <td>{{ $item['new_data']['stock'] ?? '—' }}</td>
                             </tr>

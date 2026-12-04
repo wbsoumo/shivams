@@ -33,6 +33,7 @@ class ProductFactory extends Factory
             'stock' => fake()->numberBetween(15, 250),
             'min_order_qty' => 1,
             'unit' => 'Piece',
+            'warranty' => '6 Months',
             'is_new_launch' => false,
             'is_featured' => false,
             'is_active' => true,

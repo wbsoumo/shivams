@@ -30,22 +30,110 @@ class PricingVisibilityService
     }
 
     /**
-     * Determine whether the price for a specific product should be shown to the given user.
+     * Resolve which price tier ('none', 'wp', 'rp', 'both') a user may see for a product.
      */
-    public function canViewProductPrice(?User $user, Product $product): bool
+    public function getVisiblePriceTier(?User $user, Product $product): string
     {
         if ($user && $user->isAdmin()) {
-            return true;
+            return 'both';
         }
 
         $mode = SiteSetting::getValue('price_visibility_mode', 'category_toggle');
 
-        return match ($mode) {
+        $isVisible = match ($mode) {
             'category_toggle' => $product->isGroupPriceVisible(),
             'public' => $product->priceGroup ? (bool) $product->priceGroup->price_visible : true,
             'logged_in_only' => $user !== null && $user->is_active && ($product->priceGroup ? (bool) $product->priceGroup->price_visible : true),
             'hidden_all' => false,
             default => $user !== null && $user->is_active && $user->price_access,
+        };
+
+        if (! $isVisible) {
+            return 'none';
+        }
+
+        $systemTierMode = SiteSetting::getValue('system_price_tier_mode', 'per_customer');
+        if (in_array($systemTierMode, ['wp', 'rp', 'both'], true)) {
+            return $systemTierMode;
+        }
+
+        if ($user && $user->is_active && in_array($user->price_tier, ['wp', 'rp', 'both'], true)) {
+            return $user->price_tier;
+        }
+
+        $defaultTier = SiteSetting::getValue('default_price_tier', 'both');
+
+        return in_array($defaultTier, ['wp', 'rp', 'both'], true) ? $defaultTier : 'both';
+    }
+
+    /**
+     * Determine whether any price for a specific product should be shown to the given user.
+     */
+    public function canViewProductPrice(?User $user, Product $product): bool
+    {
+        return $this->getVisiblePriceTier($user, $product) !== 'none';
+    }
+
+    /**
+     * Get structured display data (WP / RP / Both) for a user viewing a product.
+     *
+     * @return array{
+     *     visible: bool,
+     *     tier: string,
+     *     primary: float|null,
+     *     secondary_rp: float|null,
+     *     primary_label: string|null
+     * }
+     */
+    public function getPriceDisplayData(?User $user, Product $product): array
+    {
+        $tier = $this->getVisiblePriceTier($user, $product);
+        $wp = (float) $product->price;
+        $rp = ($product->mrp !== null && (float) $product->mrp > 0) ? (float) $product->mrp : null;
+
+        return match ($tier) {
+            'none' => [
+                'visible' => false,
+                'tier' => 'none',
+                'primary' => null,
+                'secondary_rp' => null,
+                'primary_label' => null,
+            ],
+            'rp' => [
+                'visible' => true,
+                'tier' => 'rp',
+                'primary' => $rp ?? $wp,
+                'secondary_rp' => null,
+                'primary_label' => 'RP',
+            ],
+            'wp' => [
+                'visible' => true,
+                'tier' => 'wp',
+                'primary' => $wp,
+                'secondary_rp' => null,
+                'primary_label' => 'WP',
+            ],
+            default => [
+                'visible' => true,
+                'tier' => 'both',
+                'primary' => $wp,
+                'secondary_rp' => $rp,
+                'primary_label' => 'WP',
+            ],
+        };
+    }
+
+    /**
+     * Resolve the effective unit price billed for cart/order calculations.
+     */
+    public function getEffectiveUnitPrice(?User $user, Product $product): ?float
+    {
+        $tier = $this->getVisiblePriceTier($user, $product);
+
+        return match ($tier) {
+            'none' => null,
+            'rp' => $product->effective_retail_price,
+            default => (float) $product->price,
         };
     }
 

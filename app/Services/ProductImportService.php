@@ -162,13 +162,13 @@ class ProductImportService
                     'row' => $excelRowNumber,
                     'sku' => $sku,
                     'name' => (string) ($rowAssoc['name'] ?? ($existing->name ?? '')),
-                    'reason' => 'Missing required price value.',
+                    'reason' => 'Missing required wholesale price (WP / price) value.',
                 ];
 
                 continue;
             }
 
-            // Validate MRP if provided
+            // Validate RP / MRP if provided
             $parsedMrp = null;
             if (isset($rowAssoc['mrp']) && trim((string) $rowAssoc['mrp']) !== '') {
                 $cleanMrp = str_replace([',', '₹', 'INR', ' '], '', (string) $rowAssoc['mrp']);
@@ -177,7 +177,7 @@ class ProductImportService
                         'row' => $excelRowNumber,
                         'sku' => $sku,
                         'name' => (string) ($rowAssoc['name'] ?? ($existing->name ?? '')),
-                        'reason' => 'Invalid MRP value: "'.$rowAssoc['mrp'].'".',
+                        'reason' => 'Invalid RP / MRP value: "'.$rowAssoc['mrp'].'".',
                     ];
 
                     continue;
@@ -225,10 +225,12 @@ class ProductImportService
                     'old_data' => null,
                     'new_data' => [
                         'sku' => $sku,
+                        'model_number' => trim((string) ($rowAssoc['model_number'] ?? '')) ?: null,
                         'name' => $name,
                         'category' => trim((string) ($rowAssoc['category'] ?? 'General')),
                         'price' => $parsedPrice,
                         'mrp' => $parsedMrp,
+                        'warranty' => trim((string) ($rowAssoc['warranty'] ?? '')) ?: null,
                         'stock' => $parsedStock ?? 0,
                         'min_order_qty' => max(1, (int) ($rowAssoc['min_order_qty'] ?? 1)),
                         'unit' => trim((string) ($rowAssoc['unit'] ?? '')) ?: 'Piece',
@@ -244,10 +246,12 @@ class ProductImportService
                 $updateCount++;
                 $oldData = [
                     'sku' => $existing->sku,
+                    'model_number' => $existing->model_number,
                     'name' => $existing->name,
                     'category' => $existing->category?->name ?? '',
                     'price' => (float) $existing->price,
                     'mrp' => $existing->mrp !== null ? (float) $existing->mrp : null,
+                    'warranty' => $existing->warranty,
                     'stock' => $existing->stock,
                     'min_order_qty' => $existing->min_order_qty,
                     'unit' => $existing->unit,
@@ -260,6 +264,9 @@ class ProductImportService
                 ];
 
                 $newData = $oldData;
+                if (isset($rowAssoc['model_number']) && trim((string) $rowAssoc['model_number']) !== '') {
+                    $newData['model_number'] = trim((string) $rowAssoc['model_number']);
+                }
                 if (isset($rowAssoc['name']) && trim((string) $rowAssoc['name']) !== '') {
                     $newData['name'] = trim((string) $rowAssoc['name']);
                 }
@@ -271,6 +278,9 @@ class ProductImportService
                 }
                 if ($parsedMrp !== null) {
                     $newData['mrp'] = $parsedMrp;
+                }
+                if (isset($rowAssoc['warranty']) && trim((string) $rowAssoc['warranty']) !== '') {
+                    $newData['warranty'] = trim((string) $rowAssoc['warranty']);
                 }
                 if ($parsedStock !== null) {
                     $newData['stock'] = $parsedStock;
@@ -400,6 +410,7 @@ class ProductImportService
                     $product = Product::query()->create([
                         'category_id' => $categoryId,
                         'sku' => $item->sku,
+                        'model_number' => ! empty($newData['model_number']) ? $newData['model_number'] : null,
                         'name' => $newData['name'],
                         'slug' => $slug,
                         'short_description' => $newData['short_description'] ?: null,
@@ -409,6 +420,7 @@ class ProductImportService
                         'stock' => (int) ($newData['stock'] ?? 0),
                         'min_order_qty' => max(1, (int) ($newData['min_order_qty'] ?? 1)),
                         'unit' => $newData['unit'] ?? 'Piece',
+                        'warranty' => ! empty($newData['warranty']) ? $newData['warranty'] : null,
                         'image' => ! empty($newData['image']) ? $newData['image'] : null,
                         'is_new_launch' => (bool) ($newData['is_new_launch'] ?? false),
                         'is_featured' => (bool) ($newData['is_featured'] ?? false),
@@ -440,6 +452,7 @@ class ProductImportService
 
                     $snapshot = [
                         'category_id' => $product->category_id,
+                        'model_number' => $product->model_number,
                         'name' => $product->name,
                         'short_description' => $product->short_description,
                         'description' => $product->description,
@@ -448,6 +461,7 @@ class ProductImportService
                         'stock' => $product->stock,
                         'min_order_qty' => $product->min_order_qty,
                         'unit' => $product->unit,
+                        'warranty' => $product->warranty,
                         'image' => $product->image,
                         'is_new_launch' => $product->is_new_launch,
                         'is_featured' => $product->is_featured,
@@ -456,6 +470,7 @@ class ProductImportService
 
                     $product->update([
                         'category_id' => $categoryId ?? $product->category_id,
+                        'model_number' => array_key_exists('model_number', $newData) ? ($newData['model_number'] ?: null) : $product->model_number,
                         'name' => $newData['name'] ?? $product->name,
                         'short_description' => $newData['short_description'] ?? $product->short_description,
                         'description' => $newData['description'] ?? $product->description,
@@ -464,6 +479,7 @@ class ProductImportService
                         'stock' => $newData['stock'] ?? $product->stock,
                         'min_order_qty' => $newData['min_order_qty'] ?? $product->min_order_qty,
                         'unit' => $newData['unit'] ?? $product->unit,
+                        'warranty' => array_key_exists('warranty', $newData) ? ($newData['warranty'] ?: null) : $product->warranty,
                         'image' => ! empty($newData['image']) ? $newData['image'] : $product->image,
                         'is_new_launch' => $newData['is_new_launch'] ?? $product->is_new_launch,
                         'is_featured' => $newData['is_featured'] ?? $product->is_featured,
@@ -477,7 +493,9 @@ class ProductImportService
                         'reviewed_at' => now(),
                     ]);
 
-                    $action = ((float) $snapshot['price'] !== (float) $product->price) ? 'price_updated' : 'updated';
+                    $action = ((float) $snapshot['price'] !== (float) $product->price || (float) ($snapshot['mrp'] ?? 0) !== (float) ($product->mrp ?? 0))
+                        ? 'price_updated'
+                        : 'updated';
 
                     ProductUpdateLog::query()->create([
                         'product_id' => $product->id,
@@ -607,10 +625,12 @@ class ProductImportService
 
         $headers = [
             'sku',
+            'model No.',
             'name',
             'category',
-            'price',
-            'mrp',
+            'wp',
+            'rp',
+            'warranty',
             'stock',
             'min_order_qty',
             'unit',
@@ -626,10 +646,12 @@ class ProductImportService
         foreach ($products as $product) {
             $sheet->fromArray([
                 $product->sku,
+                $product->model_number ?? '',
                 $product->name,
                 $product->category?->name ?? 'General',
                 (float) $product->price,
                 $product->mrp !== null ? (float) $product->mrp : '',
+                $product->warranty ?? '',
                 $product->stock,
                 $product->min_order_qty,
                 $product->unit,
@@ -644,10 +666,12 @@ class ProductImportService
         if ($products->isEmpty()) {
             $sheet->fromArray([
                 'SHV-SAMPLE-001',
+                'SH-CH30',
                 "Shivam's 30W Fast Charger",
                 'Chargers',
                 349.00,
                 999.00,
+                '6 Months',
                 100,
                 5,
                 'Piece',
@@ -679,10 +703,12 @@ class ProductImportService
     {
         $aliases = [
             'sku' => ['sku', 'product_code', 'code', 'item_code', 'product_sku'],
+            'model_number' => ['model_no', 'model_number', 'model', 'model_name'],
             'name' => ['name', 'product_name', 'title', 'item_name'],
             'category' => ['category', 'category_name'],
-            'price' => ['price', 'new_price', 'rate', 'wholesale_price', 'dealer_price', 'selling_price'],
-            'mrp' => ['mrp', 'retail_price', 'list_price'],
+            'price' => ['wp', 'wholesale_price', 'w_p', 'price', 'new_price', 'rate', 'dealer_price', 'selling_price'],
+            'mrp' => ['rp', 'retail_price', 'r_p', 'mrp', 'list_price'],
+            'warranty' => ['warranty', 'warranty_period', 'guarantee'],
             'stock' => ['stock', 'qty', 'quantity', 'available_stock'],
             'min_order_qty' => ['min_order_qty', 'moq', 'min_qty'],
             'unit' => ['unit', 'uom'],
@@ -697,7 +723,7 @@ class ProductImportService
         $map = [];
         foreach ($headerRow as $index => $cell) {
             $normalized = Str::snake(strtolower(trim((string) $cell)));
-            $normalized = str_replace([' ', '-'], '_', $normalized);
+            $normalized = trim((string) preg_replace('/_+/', '_', str_replace([' ', '-', '.'], ['_', '_', ''], $normalized)), '_');
 
             foreach ($aliases as $canonical => $candidates) {
                 if (in_array($normalized, $candidates, true) && ! isset($map[$canonical])) {

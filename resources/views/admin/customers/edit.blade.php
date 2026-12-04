@@ -88,8 +88,20 @@
 
                         <div class="custom-control custom-switch mb-3">
                             <input class="custom-control-input" type="checkbox" id="cust_price" name="price_access" value="1" {{ old('price_access', $customer->price_access) ? 'checked' : '' }}>
-                            <label class="custom-control-label font-weight-bold" style="color: #5B21B6;" for="cust_price">Enable Wholesale Price Access</label>
-                            <div class="small text-muted">Allows viewing live product prices &amp; totals.</div>
+                            <label class="custom-control-label font-weight-bold" style="color: #5B21B6;" for="cust_price">Enable Price Access</label>
+                            <div class="small text-muted">Allows viewing live product prices &amp; totals when approval mode is active.</div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Allowed Price Tier (WP / RP / Both)</label>
+                            @php $tierVal = old('price_tier', $customer->price_tier ?: 'default'); @endphp
+                            <select name="price_tier" class="form-control">
+                                <option value="default" {{ $tierVal === 'default' ? 'selected' : '' }}>Follow System Default (Settings)</option>
+                                <option value="wp" {{ $tierVal === 'wp' ? 'selected' : '' }}>Wholesale Price (WP) Only</option>
+                                <option value="rp" {{ $tierVal === 'rp' ? 'selected' : '' }}>Retail Price (RP) Only</option>
+                                <option value="both" {{ $tierVal === 'both' ? 'selected' : '' }}>Both WP &amp; RP [WP (RP)]</option>
+                            </select>
+                            <div class="small text-muted mt-1">Controls whether this customer sees WP, RP, or both WP + (RP).</div>
                         </div>
 
                         <div class="form-group mb-3">

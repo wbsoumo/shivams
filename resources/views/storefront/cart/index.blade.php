@@ -57,8 +57,10 @@
                                         @php
                                             $p = $item->product;
                                             $moq = max(1, (int) $p->min_order_qty);
-                                            $itemPriceVisible = $pricingService->canViewProductPrice($authUser, $p);
-                                            $lineTotal = $itemPriceVisible ? ((float) $p->price * $item->quantity) : 0.0;
+                                            $priceData = $pricingService->getPriceDisplayData($authUser, $p);
+                                            $itemPriceVisible = $priceData['visible'];
+                                            $unitPrice = (float) ($priceData['primary'] ?? 0.0);
+                                            $lineTotal = $itemPriceVisible ? ($unitPrice * $item->quantity) : 0.0;
                                             $subtotal += $lineTotal;
                                             $totalQty += $item->quantity;
                                         @endphp
@@ -78,7 +80,10 @@
                                             @if($anyVisiblePrices)
                                                 <td style="vertical-align: middle;">
                                                     @if($itemPriceVisible)
-                                                        {{ $currencySymbol }}{{ number_format((float) $p->price, 2) }}
+                                                        <span>{{ $currencySymbol }}{{ number_format($unitPrice, 2) }}</span>
+                                                        @if($priceData['secondary_rp'] !== null)
+                                                            <span class="small text-muted d-block">(RP: {{ $currencySymbol }}{{ number_format((float) $priceData['secondary_rp'], 2) }})</span>
+                                                        @endif
                                                     @else
                                                         <span class="text-muted small">Price Hidden</span>
                                                     @endif

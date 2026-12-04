@@ -16,7 +16,7 @@
                     <h4 class="font-weight-bold mb-1">{{ $customer->name }}</h4>
                     <div class="text-muted small mb-3">{{ $customer->shop_name ?: 'No Shop Name' }} &bull; {{ ucfirst($customer->business_type) }}</div>
 
-                    <div class="mb-3 d-flex" style="gap: 8px;">
+                    <div class="mb-3 d-flex flex-wrap align-items-center" style="gap: 8px;">
                         <form action="{{ route('admin.customers.toggle-active', $customer) }}" method="POST">
                             @csrf @method('PATCH')
                             <button class="btn btn-sm {{ $customer->is_active ? 'btn-success' : 'btn-danger' }}">
@@ -30,6 +30,24 @@
                             </button>
                         </form>
                     </div>
+
+                    <form action="{{ route('admin.customers.price-tier', $customer) }}" method="POST" class="mb-3 p-2 bg-light border rounded">
+                        @csrf @method('PATCH')
+                        <label class="small font-weight-bold mb-1 d-block">Allowed Price View (WP / RP / Both)</label>
+                        @php $showCurrTier = $customer->price_access ? ($customer->price_tier ?: 'default') : 'off'; @endphp
+                        <div class="input-group input-group-sm">
+                            <select name="price_tier" class="form-control">
+                                <option value="off" {{ $showCurrTier === 'off' ? 'selected' : '' }}>OFF (Hidden)</option>
+                                <option value="default" {{ $showCurrTier === 'default' ? 'selected' : '' }}>Follow Settings Default</option>
+                                <option value="wp" {{ $showCurrTier === 'wp' ? 'selected' : '' }}>Wholesale Price (WP) Only</option>
+                                <option value="rp" {{ $showCurrTier === 'rp' ? 'selected' : '' }}>Retail Price (RP) Only</option>
+                                <option value="both" {{ $showCurrTier === 'both' ? 'selected' : '' }}>Both WP &amp; RP [WP (RP)]</option>
+                            </select>
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-shivam">Apply</button>
+                            </div>
+                        </div>
+                    </form>
 
                     <table class="table table-sm small mb-0">
                         <tr><th class="text-muted">Mobile</th><td>{{ $customer->mobile ?: '—' }}</td></tr>

@@ -82,6 +82,7 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
             'min_order_qty' => ['required', 'integer', 'min:1'],
             'unit' => ['required', 'string', 'max:40'],
+            'warranty' => ['nullable', 'string', 'max:120'],
             'image' => ['nullable', 'image', 'max:5120'],
             'selected_image' => ['nullable', 'string', 'max:255'],
             'gallery_images' => ['nullable', 'array'],
@@ -119,6 +120,7 @@ class ProductController extends Controller
             'stock' => $validated['stock'],
             'min_order_qty' => $validated['min_order_qty'],
             'unit' => $validated['unit'],
+            'warranty' => ! empty($validated['warranty']) ? trim((string) $validated['warranty']) : null,
             'image' => $imagePath,
             'gallery' => $gallery,
             'is_new_launch' => $request->boolean('is_new_launch'),
@@ -170,6 +172,7 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
             'min_order_qty' => ['required', 'integer', 'min:1'],
             'unit' => ['required', 'string', 'max:40'],
+            'warranty' => ['nullable', 'string', 'max:120'],
             'image' => ['nullable', 'image', 'max:5120'],
             'selected_image' => ['nullable', 'string', 'max:255'],
             'gallery_images' => ['nullable', 'array'],
@@ -181,7 +184,7 @@ class ProductController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        $oldValues = $product->only(['sku', 'name', 'category_id', 'price', 'mrp', 'stock', 'is_active']);
+        $oldValues = $product->only(['sku', 'name', 'category_id', 'price', 'mrp', 'warranty', 'stock', 'is_active']);
 
         $imagePath = $product->image;
         if ($request->hasFile('image')) {
@@ -205,6 +208,7 @@ class ProductController extends Controller
             'stock' => $validated['stock'],
             'min_order_qty' => $validated['min_order_qty'],
             'unit' => $validated['unit'],
+            'warranty' => ! empty($validated['warranty']) ? trim((string) $validated['warranty']) : null,
             'image' => $imagePath,
             'gallery' => $gallery,
             'is_new_launch' => $request->boolean('is_new_launch'),
@@ -220,7 +224,7 @@ class ProductController extends Controller
             'sku' => $product->sku,
             'action' => $action,
             'old_values' => $oldValues,
-            'new_values' => $product->fresh()->only(['sku', 'name', 'category_id', 'price', 'mrp', 'stock', 'is_active']),
+            'new_values' => $product->fresh()->only(['sku', 'name', 'category_id', 'price', 'mrp', 'warranty', 'stock', 'is_active']),
             'description' => 'Manually updated by admin',
         ]);
 

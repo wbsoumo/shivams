@@ -68,10 +68,10 @@
                             <th style="width: 36px;"><input type="checkbox" id="selectAllPending"></th>
                             <th>Batch</th>
                             <th>Type</th>
-                            <th>SKU</th>
+                            <th>SKU / Model</th>
                             <th>Old Values</th>
                             <th>New Values</th>
-                            <th>Price Change</th>
+                            <th>WP &amp; RP Change</th>
                             <th>Stock</th>
                         </tr>
                     </thead>
@@ -80,6 +80,8 @@
                             @php
                                 $old = $item->old_data ?? [];
                                 $new = $item->new_data ?? [];
+                                $oldRp = $old['mrp'] ?? null;
+                                $newRp = $new['mrp'] ?? null;
                             @endphp
                             <tr>
                                 <td><input type="checkbox" name="item_ids[]" value="{{ $item->id }}" class="pending-cb"></td>
@@ -89,30 +91,51 @@
                                         {{ strtoupper($item->action_type) }}
                                     </span>
                                 </td>
-                                <td><code>{{ $item->sku }}</code></td>
+                                <td>
+                                    <code>{{ $item->sku }}</code>
+                                    @if(!empty($new['model_number']))
+                                        <div class="text-muted">{{ $new['model_number'] }}</div>
+                                    @endif
+                                </td>
                                 <td>
                                     @if($item->action_type === 'create')
                                         <span class="text-muted">New Product</span>
                                     @else
                                         <div><strong>{{ $old['name'] ?? '' }}</strong></div>
                                         <div class="text-muted">Cat: {{ $old['category'] ?? '—' }}</div>
+                                        @if(!empty($old['warranty']))
+                                            <div class="text-muted">Warranty: {{ $old['warranty'] }}</div>
+                                        @endif
                                     @endif
                                 </td>
                                 <td>
                                     <div><strong>{{ $new['name'] ?? '' }}</strong></div>
                                     <div class="text-muted">Cat: {{ $new['category'] ?? '—' }}</div>
+                                    @if(!empty($new['warranty']))
+                                        <div class="text-success font-weight-bold">Warranty: {{ $new['warranty'] }}</div>
+                                    @endif
                                 </td>
                                 <td>
-                                    @if($item->old_price !== null)
-                                        <span class="text-muted">₹{{ number_format((float)$item->old_price, 2) }}</span> &rarr;
-                                    @endif
-                                    <strong class="text-danger">₹{{ number_format((float)$item->new_price, 2) }}</strong>
-                                    @if($item->old_price !== null && (float)$item->old_price != (float)$item->new_price)
-                                        @php $diff = (float)$item->new_price - (float)$item->old_price; @endphp
-                                        <span class="badge badge-{{ $diff > 0 ? 'danger' : 'success' }}">
-                                            {{ $diff > 0 ? '+' : '' }}{{ number_format($diff, 2) }}
-                                        </span>
-                                    @endif
+                                    <div>
+                                        WP:
+                                        @if($item->old_price !== null)
+                                            <span class="text-muted">₹{{ number_format((float)$item->old_price, 2) }}</span> &rarr;
+                                        @endif
+                                        <strong class="text-danger">₹{{ number_format((float)$item->new_price, 2) }}</strong>
+                                        @if($item->old_price !== null && (float)$item->old_price != (float)$item->new_price)
+                                            @php $diff = (float)$item->new_price - (float)$item->old_price; @endphp
+                                            <span class="badge badge-{{ $diff > 0 ? 'danger' : 'success' }}">
+                                                {{ $diff > 0 ? '+' : '' }}{{ number_format($diff, 2) }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div class="text-muted">
+                                        RP:
+                                        @if($oldRp !== null)
+                                            ₹{{ number_format((float)$oldRp, 2) }} &rarr;
+                                        @endif
+                                        {{ $newRp !== null ? '₹'.number_format((float)$newRp, 2) : '—' }}
+                                    </div>
                                 </td>
                                 <td>
                                     @if(isset($old['stock']))

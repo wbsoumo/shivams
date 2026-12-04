@@ -1115,6 +1115,12 @@ a:visited {
     margin-left: 6px;
 }
 
+.shv-price-rp {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4B5563;
+}
+
 .shv-price-locked {
     display: inline-flex;
     align-items: center;

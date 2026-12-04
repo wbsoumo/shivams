@@ -72,8 +72,22 @@
                                         @method('PATCH')
                                         <button type="submit" class="btn btn-xs {{ $customer->price_access ? 'badge-soft-purple' : 'btn-light border text-muted' }}">
                                             <i class="fas {{ $customer->price_access ? 'fa-eye' : 'fa-eye-slash' }}"></i>
-                                            <span>{{ $customer->price_access ? 'Price ON' : 'Price OFF' }}</span>
+                                            <span>{{ $customer->price_access ? 'ON' : 'OFF' }}</span>
                                         </button>
+                                    </form>
+                                    <form action="{{ route('admin.customers.price-tier', $customer) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        @php
+                                            $currTier = $customer->price_access ? ($customer->price_tier ?: 'default') : 'off';
+                                        @endphp
+                                        <select name="price_tier" class="form-control form-control-sm py-0" style="height: 26px; font-size: 11px;" onchange="this.form.submit()" aria-label="Allowed price tier for {{ $customer->name }}">
+                                            <option value="off" {{ $currTier === 'off' ? 'selected' : '' }}>OFF (Hidden)</option>
+                                            <option value="default" {{ $currTier === 'default' ? 'selected' : '' }}>System Default</option>
+                                            <option value="wp" {{ $currTier === 'wp' ? 'selected' : '' }}>WP Only</option>
+                                            <option value="rp" {{ $currTier === 'rp' ? 'selected' : '' }}>RP Only</option>
+                                            <option value="both" {{ $currTier === 'both' ? 'selected' : '' }}>Both (WP + RP)</option>
+                                        </select>
                                     </form>
                                     @if(!$customer->price_access && $customer->price_access_requested_at)
                                         <span class="badge badge-soft-warning">Requested</span>

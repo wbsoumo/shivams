@@ -29,6 +29,7 @@ class Product extends Model
         'stock',
         'min_order_qty',
         'unit',
+        'warranty',
         'image',
         'gallery',
         'specifications',
@@ -103,6 +104,32 @@ class Product extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Wholesale price (WP) stored in price column.
+     */
+    public function getWholesalePriceAttribute(): float
+    {
+        return (float) $this->price;
+    }
+
+    /**
+     * Retail price (RP) stored in mrp column (nullable if unset).
+     */
+    public function getRetailPriceAttribute(): ?float
+    {
+        return $this->mrp !== null ? (float) $this->mrp : null;
+    }
+
+    /**
+     * Retail price (RP) for billing/display, falling back to WP if RP is unset.
+     */
+    public function getEffectiveRetailPriceAttribute(): float
+    {
+        return ($this->mrp !== null && (float) $this->mrp > 0)
+            ? (float) $this->mrp
+            : (float) $this->price;
     }
 
     /**

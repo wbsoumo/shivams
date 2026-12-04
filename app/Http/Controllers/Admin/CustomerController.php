@@ -97,6 +97,7 @@ class CustomerController extends Controller
             'pincode' => ['nullable', 'string', 'max:20'],
             'is_active' => ['nullable', 'boolean'],
             'price_access' => ['nullable', 'boolean'],
+            'price_tier' => ['nullable', Rule::in(['default', 'wp', 'rp', 'both'])],
             'price_access_note' => ['nullable', 'string', 'max:500'],
             'new_password' => ['nullable', 'string', 'min:6'],
         ]);
@@ -114,6 +115,7 @@ class CustomerController extends Controller
             'pincode' => $validated['pincode'] ?? null,
             'is_active' => $request->boolean('is_active'),
             'price_access' => $request->boolean('price_access'),
+            'price_tier' => $validated['price_tier'] ?? ($customer->price_tier ?: 'default'),
             'price_access_note' => $validated['price_access_note'] ?? null,
         ];
 
@@ -147,5 +149,32 @@ class CustomerController extends Controller
         $customer->update(['price_access' => ! $customer->price_access]);
 
         return back()->with('success', 'Price access for '.$customer->name.' turned '.($customer->price_access ? 'ON' : 'OFF').'.');
+    }
+
+    /**
+     * Set allowed price tier (OFF, System Default, WP only, RP only, or Both WP & RP).
+     */
+    public function updatePriceTier(Request $request, User $customer): RedirectResponse
+    {
+        abort_if($customer->isAdmin(), 404);
+
+        $validated = $request->validate([
+            'price_tier' => ['required', Rule::in(['off', 'default', 'wp', 'rp', 'both'])],
+        ]);
+
+        if ($validated['price_tier'] === 'off') {
+            $customer->update([
+                'price_access' => false,
+            ]);
+
+            return back()->with('success', 'Price access for '.$customer->name.' turned OFF.');
+        }
+
+        $customer->update([
+            'price_access' => true,
+            'price_tier' => $validated['price_tier'],
+        ]);
+
+        return back()->with('success', 'Price access for '.$customer->name.' set to '.$customer->fresh()->price_tier_label.'.');
     }
 }

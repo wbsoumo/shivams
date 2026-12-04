@@ -113,14 +113,18 @@ class CartController extends Controller
             $anyVisible = false;
             foreach ($activeItems as $item) {
                 $totalQty += $item->quantity;
-                if ($item->product && $this->pricingService->canViewProductPrice($userModel, $item->product)) {
-                    $anyVisible = true;
-                    $subtotal += ((float) $item->product->price) * $item->quantity;
+                if ($item->product) {
+                    $effectivePrice = $this->pricingService->getEffectiveUnitPrice($userModel, $item->product);
+                    if ($effectivePrice !== null) {
+                        $anyVisible = true;
+                        $subtotal += $effectivePrice * $item->quantity;
+                    }
                 }
             }
 
-            $itemPriceVisible = $product && $this->pricingService->canViewProductPrice($userModel, $product);
-            $lineTotal = ((float) ($product?->price ?? 0)) * $cartItem->quantity;
+            $itemEffectivePrice = $product ? $this->pricingService->getEffectiveUnitPrice($userModel, $product) : null;
+            $itemPriceVisible = $itemEffectivePrice !== null;
+            $lineTotal = ($itemEffectivePrice ?? 0.0) * $cartItem->quantity;
 
             return response()->json([
                 'message' => 'Order quantity updated.',

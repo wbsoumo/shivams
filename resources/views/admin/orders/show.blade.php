@@ -154,7 +154,12 @@
                                         -₹{{ number_format((float) $order->discount_amount, 2) }}
                                     </th>
                                 </tr>
-                                <tr>
+                                @php
+                                    $showGstRow = $globalGstEnabled && (old('gst_toggle_submitted')
+                                        ? old('gst_enabled') === '1'
+                                        : ((float) $order->gst_percent > 0 || (float) $order->gst_amount > 0));
+                                @endphp
+                                <tr id="shvOrderGstRow" @if(!$showGstRow) style="display: none;" @endif>
                                     <th colspan="6" class="text-right">
                                         GST (<span id="shvOrderGstPctDisplay">{{ rtrim(rtrim(number_format((float) $order->gst_percent, 2), '0'), '.') ?: '0' }}</span>%):
                                     </th>
@@ -220,29 +225,57 @@
                             >
                         </div>
 
-                        <div class="form-group">
-                            <label class="small font-weight-bold d-flex justify-content-between align-items-center">
-                                <span>GST (%)</span>
-                                <span class="text-muted font-weight-normal" id="shvGstPreviewInline">₹{{ number_format((float) $order->gst_amount, 2) }}</span>
-                            </label>
-                            <input
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                max="100"
-                                name="gst_percent"
-                                id="shvGstPercentInput"
-                                class="form-control"
-                                value="{{ old('gst_percent', number_format((float) $order->gst_percent, 2, '.', '')) }}"
-                            >
-                            <div class="d-flex flex-wrap mt-2" style="gap: 6px;">
-                                @foreach([0, 5, 12, 18, 28] as $preset)
-                                    <button type="button" class="btn btn-xs btn-outline-secondary shv-gst-preset" data-gst="{{ $preset }}">
-                                        {{ $preset }}%
-                                    </button>
-                                @endforeach
+                        <input type="hidden" name="gst_toggle_submitted" value="1">
+                        @if($globalGstEnabled)
+                            @php
+                                $orderGstChecked = old('gst_toggle_submitted')
+                                    ? old('gst_enabled') === '1'
+                                    : ((float) $order->gst_percent > 0 || (float) $order->gst_amount > 0);
+                            @endphp
+                            <div class="form-group">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="custom-control custom-switch">
+                                        <input
+                                            type="checkbox"
+                                            class="custom-control-input"
+                                            id="shvGstEnabledSwitch"
+                                            name="gst_enabled"
+                                            value="1"
+                                            @checked($orderGstChecked)
+                                        >
+                                        <label class="custom-control-label small font-weight-bold" for="shvGstEnabledSwitch">Apply GST</label>
+                                    </div>
+                                    <span class="text-muted small" id="shvGstPreviewInline">
+                                        {{ $orderGstChecked ? '₹' . number_format((float) $order->gst_amount, 2) : 'OFF' }}
+                                    </span>
+                                </div>
+                                <div id="shvGstFieldsWrap" @if(!$orderGstChecked) style="display: none;" @endif>
+                                    <label class="small font-weight-bold d-block">GST (%)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        max="100"
+                                        name="gst_percent"
+                                        id="shvGstPercentInput"
+                                        class="form-control"
+                                        value="{{ old('gst_percent', number_format((float) $order->gst_percent, 2, '.', '')) }}"
+                                    >
+                                    <div class="d-flex flex-wrap mt-2" style="gap: 6px;">
+                                        @foreach([0, 5, 12, 18, 28] as $preset)
+                                            <button type="button" class="btn btn-xs btn-outline-secondary shv-gst-preset" data-gst="{{ $preset }}">
+                                                {{ $preset }}%
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
-                        </div>
+                        @else
+                            <div class="alert alert-light border small text-muted mb-3">
+                                <strong>GST is turned OFF globally.</strong>
+                                <a href="{{ route('admin.cms.settings') }}" class="font-weight-bold ml-1">Website Settings</a>
+                            </div>
+                        @endif
 
                         <div class="form-group">
                             <label class="small font-weight-bold">Shipping / Other Charges (₹)</label>
@@ -289,6 +322,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const revealAllToggle = document.getElementById('shvRevealAllPrices');
     const loadCatalogBtn = document.getElementById('shvLoadCatalogPrices');
     const discountInput = document.getElementById('shvDiscountInput');
+    const gstEnabledSwitch = document.getElementById('shvGstEnabledSwitch');
+    const gstFieldsWrap = document.getElementById('shvGstFieldsWrap');
+    const gstSummaryRow = document.getElementById('shvOrderGstRow');
+    const gstPreviewInline = document.getElementById('shvGstPreviewInline');
     const gstInput = document.getElementById('shvGstPercentInput');
     const otherChargesInput = document.getElementById('shvOtherChargesInput');
 
@@ -326,19 +363,25 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         const discount = Math.max(0, parseFloat(discountInput?.value || '0'));
-        const gstPct = Math.max(0, Math.min(100, parseFloat(gstInput?.value || '0')));
+        const gstEnabled = Boolean(gstEnabledSwitch && gstEnabledSwitch.checked);
+        const gstPct = gstEnabled ? Math.max(0, Math.min(100, parseFloat(gstInput?.value || '0'))) : 0;
         const otherCharges = Math.max(0, parseFloat(otherChargesInput?.value || '0'));
 
         const taxable = Math.max(0, subtotal - discount);
-        const gstAmt = anyVisible ? (taxable * (gstPct / 100)) : 0;
+        const gstAmt = anyVisible && gstEnabled ? (taxable * (gstPct / 100)) : 0;
         const grandTotal = anyVisible ? (taxable + gstAmt + otherCharges) : 0;
+
+        if (gstFieldsWrap) gstFieldsWrap.style.display = gstEnabled ? '' : 'none';
+        if (gstSummaryRow) gstSummaryRow.style.display = gstEnabled ? '' : 'none';
 
         document.getElementById('shvOrderTotalQty').textContent = totalQty;
         document.getElementById('shvOrderSubtotal').textContent = anyVisible ? fmt(subtotal) : 'Price Hidden';
         document.getElementById('shvOrderDiscountDisplay').textContent = '-' + fmt(discount);
-        document.getElementById('shvOrderGstPctDisplay').textContent = gstPct % 1 === 0 ? String(gstPct) : gstPct.toFixed(2);
-        document.getElementById('shvOrderGstAmtDisplay').textContent = fmt(gstAmt);
-        document.getElementById('shvGstPreviewInline').textContent = fmt(gstAmt);
+        const gstPctEl = document.getElementById('shvOrderGstPctDisplay');
+        if (gstPctEl) gstPctEl.textContent = gstPct % 1 === 0 ? String(gstPct) : gstPct.toFixed(2);
+        const gstAmtEl = document.getElementById('shvOrderGstAmtDisplay');
+        if (gstAmtEl) gstAmtEl.textContent = fmt(gstAmt);
+        if (gstPreviewInline) gstPreviewInline.textContent = gstEnabled ? fmt(gstAmt) : 'OFF';
         document.getElementById('shvOrderOtherChargesDisplay').textContent = fmt(otherCharges);
         document.getElementById('shvOrderGrandTotal').textContent = anyVisible ? fmt(grandTotal) : 'Price Hidden';
     }
@@ -390,6 +433,8 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.shv-item-qty, .shv-item-price').forEach(function (el) {
         el.addEventListener('input', recalcTotals);
     });
+
+    gstEnabledSwitch?.addEventListener('change', recalcTotals);
 
     [discountInput, gstInput, otherChargesInput].forEach(function (el) {
         el?.addEventListener('input', recalcTotals);

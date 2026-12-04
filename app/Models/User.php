@@ -30,6 +30,7 @@ class User extends Authenticatable
         'pincode',
         'is_active',
         'price_access',
+        'price_tier',
         'price_access_requested_at',
         'price_access_note',
     ];
@@ -80,6 +81,23 @@ class User extends Authenticatable
             'logged_in_only' => $this->is_active,
             'hidden_all' => false,
             default => $this->is_active && $this->price_access,
+        };
+    }
+
+    /**
+     * Human-readable price tier label for Admin UI.
+     */
+    public function getPriceTierLabelAttribute(): string
+    {
+        if (! $this->price_access) {
+            return 'Hidden (OFF)';
+        }
+
+        return match ($this->price_tier) {
+            'wp' => 'Wholesale (WP) Only',
+            'rp' => 'Retail (RP) Only',
+            'both' => 'Both (WP & RP)',
+            default => 'System Default',
         };
     }
 

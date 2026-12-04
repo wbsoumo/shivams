@@ -635,4 +635,266 @@ class ShivamsWorkflowTest extends TestCase
 
         File::delete(storage_path('app/'.$order->pdf_path));
     }
+
+    public function test_admin_can_toggle_gst_off_per_order_and_globally_from_settings(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $customer = User::factory()->create(['mobile' => '9333444555', 'is_active' => true]);
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add'), ['product_id' => $charger->id, 'quantity' => 2]);
+        $this->actingAs($customer)->post(route('checkout.store'), [
+            'customer_name' => 'Rohan Mobile Hub',
+            'mobile' => '9333444555',
+            'address' => '22 Market Lane, Patna',
+        ])->assertRedirect();
+
+        $order = Order::query()->where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $item = $order->items()->firstOrFail();
+
+        // 1. Enable GST on the order first (18% on 2 * 500 = 1000 => GST 180, Total 1180)
+        $this->actingAs($admin)
+            ->put(route('admin.orders.update', $order), [
+                'status' => 'Confirmed',
+                'reveal_all_prices' => '1',
+                'gst_toggle_submitted' => '1',
+                'gst_enabled' => '1',
+                'gst_percent' => '18',
+                'items' => [
+                    $item->id => ['quantity' => 2, 'unit_price' => '500.00', 'price_visible' => '1'],
+                ],
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $this->assertEquals(18.0, (float) $order->gst_percent);
+        $this->assertEquals(180.0, (float) $order->gst_amount);
+        $this->assertEquals(1180.0, (float) $order->total_amount);
+
+        // 2. Turn GST OFF on this specific order via the toggle
+        $this->actingAs($admin)
+            ->put(route('admin.orders.update', $order), [
+                'status' => 'Confirmed',
+                'reveal_all_prices' => '1',
+                'gst_toggle_submitted' => '1',
+                'gst_percent' => '18',
+                'items' => [
+                    $item->id => ['quantity' => 2, 'unit_price' => '500.00', 'price_visible' => '1'],
+                ],
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $this->assertEquals(0.0, (float) $order->gst_percent);
+        $this->assertEquals(0.0, (float) $order->gst_amount);
+        $this->assertEquals(1000.0, (float) $order->total_amount);
+
+        // 3. Turn GST OFF globally from Admin Website Settings
+        $this->actingAs($admin)
+            ->get(route('admin.cms.settings'))
+            ->assertStatus(200)
+            ->assertSee('Enable GST Billing Option on Orders &amp; PDFs', false)
+            ->assertSee('Default GST (%) for New Orders');
+
+        $this->actingAs($admin)
+            ->post(route('admin.cms.settings.update'), [
+                'site_name' => "Shivam's",
+                'price_visibility_mode' => 'category_toggle',
+                'currency_symbol' => '₹',
+                'default_gst_percent' => '18',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('0', SiteSetting::getValue('gst_enabled'));
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.show', $order))
+            ->assertStatus(200)
+            ->assertSee('GST is turned OFF globally.');
+
+        $pdfHtml = view('pdf.order', [
+            'order' => $order->fresh()->load('items.product.category', 'user'),
+            'settings' => SiteSetting::getAllCached(),
+        ])->render();
+        $this->assertStringNotContainsString('GST (', $pdfHtml);
+
+        // Attempting to submit GST while global setting is OFF keeps GST at 0
+        $this->actingAs($admin)
+            ->put(route('admin.orders.update', $order), [
+                'status' => 'Confirmed',
+                'reveal_all_prices' => '1',
+                'gst_toggle_submitted' => '1',
+                'gst_enabled' => '1',
+                'gst_percent' => '18',
+                'items' => [
+                    $item->id => ['quantity' => 2, 'unit_price' => '500.00', 'price_visible' => '1'],
+                ],
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $this->assertEquals(0.0, (float) $order->gst_percent);
+        $this->assertEquals(0.0, (float) $order->gst_amount);
+
+        // 4. Turn GST back ON globally from Admin Website Settings
+        $this->actingAs($admin)
+            ->post(route('admin.cms.settings.update'), [
+                'site_name' => "Shivam's",
+                'price_visibility_mode' => 'category_toggle',
+                'currency_symbol' => '₹',
+                'default_gst_percent' => '0',
+                'gst_enabled' => '1',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('1', SiteSetting::getValue('gst_enabled'));
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.show', $order))
+            ->assertStatus(200)
+            ->assertSee('Apply GST');
+
+        File::delete(storage_path('app/'.$order->pdf_path));
+    }
+
+    public function test_new_bulk_upload_format_supports_model_no_wp_rp_and_warranty(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        $sampleCsvRes = $this->actingAs($admin)
+            ->get(route('admin.imports.sample', 'csv'))
+            ->assertStatus(200);
+        $samplePath = $sampleCsvRes->getFile()->getPathname();
+        $sampleContents = File::get($samplePath);
+        $this->assertStringContainsString('sku', $sampleContents);
+        $this->assertStringContainsString('model No.', $sampleContents);
+        $this->assertStringContainsString('wp', $sampleContents);
+        $this->assertStringContainsString('rp', $sampleContents);
+        $this->assertStringContainsString('warranty', $sampleContents);
+
+        $csvContent = implode("\n", [
+            "sku\tmodel No.\tname\tcategory\twp\trp\twarranty\tstock\tmin_order_qty\tunit\tshort_description\tis_new_launch\tis_featured\tis_active",
+            "SHV-CHG-045\tSH-GAN45\tShivam 45W GaN Charger Updated\tChargers\t520\t1299\t1 Year Replacement\t300\t2\tPiece\tFast PD GaN charger\t1\t1\t1",
+            "SHV-NEW-888\tSH-WAR88\tShivam Pro Neckband\tNeckbands\t399\t899\t6 Months Warranty\t120\t5\tPiece\tMagnetic wireless neckband\t1\t0\t1",
+        ]);
+        // PhpSpreadsheet auto-detects CSV by extension; use commas in CSV
+        $csvContent = str_replace("\t", ',', $csvContent);
+
+        $file = UploadedFile::fake()->createWithContent('new_format_products.csv', $csvContent);
+
+        $previewRes = $this->actingAs($admin)->post(route('admin.imports.preview'), [
+            'file' => $file,
+            'import_mode' => 'mixed',
+            'notes' => 'New format with model No., wp, rp, warranty',
+        ])->assertStatus(200);
+
+        $previewRes->assertSee('SH-GAN45')
+            ->assertSee('1 Year Replacement')
+            ->assertSee('520.00')
+            ->assertSee('1,299.00');
+
+        preg_match('/name="token"\s+value="([^"]+)"/', $previewRes->getContent(), $matches);
+        $this->assertNotEmpty($matches[1] ?? null);
+
+        $this->actingAs($admin)->post(route('admin.imports.confirm-stage'), [
+            'token' => $matches[1],
+        ])->assertRedirect();
+
+        $batch = ImportBatch::query()->latest('id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.imports.batch.approve', $batch))
+            ->assertRedirect();
+
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $this->assertSame('SH-GAN45', $charger->model_number);
+        $this->assertEquals(520.00, (float) $charger->price);
+        $this->assertEquals(1299.00, (float) $charger->mrp);
+        $this->assertSame('1 Year Replacement', $charger->warranty);
+
+        $newProd = Product::query()->where('sku', 'SHV-NEW-888')->firstOrFail();
+        $this->assertSame('SH-WAR88', $newProd->model_number);
+        $this->assertEquals(399.00, (float) $newProd->price);
+        $this->assertEquals(899.00, (float) $newProd->mrp);
+        $this->assertSame('6 Months Warranty', $newProd->warranty);
+
+        $this->get(route('products.show', $newProd->slug))
+            ->assertStatus(200)
+            ->assertSee('Model No: SH-WAR88')
+            ->assertSee('6 Months Warranty');
+    }
+
+    public function test_wp_rp_both_permissions_display_and_settings_override(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $product->update([
+            'price' => 450.00,
+            'mrp' => 999.00,
+            'warranty' => '1 Year Brand Warranty',
+        ]);
+
+        SiteSetting::setValue('price_visibility_mode', 'approved_only', 'pricing');
+        SiteSetting::setValue('system_price_tier_mode', 'per_customer', 'pricing');
+
+        $wpUser = User::factory()->create(['mobile' => '9111111111', 'is_active' => true]);
+        $rpUser = User::factory()->create(['mobile' => '9222222222', 'is_active' => true]);
+        $bothUser = User::factory()->create(['mobile' => '9333333333', 'is_active' => true]);
+
+        // Admin sets per-customer tiers: WP only, RP only, Both (WP + RP)
+        $this->actingAs($admin)->patch(route('admin.customers.price-tier', $wpUser), ['price_tier' => 'wp'])->assertRedirect();
+        $this->actingAs($admin)->patch(route('admin.customers.price-tier', $rpUser), ['price_tier' => 'rp'])->assertRedirect();
+        $this->actingAs($admin)->patch(route('admin.customers.price-tier', $bothUser), ['price_tier' => 'both'])->assertRedirect();
+
+        // WP only sees 450.00, does NOT see 999.00
+        $this->actingAs($wpUser->fresh())
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('450.00')
+            ->assertSee('1 Year Brand Warranty')
+            ->assertDontSee('999.00');
+
+        // RP only sees 999.00, does NOT see 450.00
+        $this->actingAs($rpUser->fresh())
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('999.00')
+            ->assertDontSee('450.00');
+
+        // Both sees wholesale price 450.00 and retail price (RP: ₹999.00) in brackets
+        $this->actingAs($bothUser->fresh())
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('450.00')
+            ->assertSee('(RP: ₹999.00)');
+
+        // RP user adding product to cart & placing order gets billed at RP (MOQ 5 * 999 = 4995)
+        $this->actingAs($rpUser->fresh())->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 5]);
+        $this->actingAs($rpUser->fresh())->post(route('checkout.store'), [
+            'customer_name' => 'Retail Buyer',
+            'mobile' => '9222222222',
+            'address' => '15 MG Road',
+        ])->assertRedirect();
+
+        $rpOrder = Order::query()->where('user_id', $rpUser->id)->latest('id')->firstOrFail();
+        $this->assertEquals(4995.00, (float) $rpOrder->subtotal);
+        File::delete(storage_path('app/'.$rpOrder->pdf_path));
+
+        // System-wide adjustment from Admin Website Settings overrides all customers to RP only
+        $this->actingAs($admin)
+            ->post(route('admin.cms.settings.update'), [
+                'site_name' => "Shivam's",
+                'price_visibility_mode' => 'approved_only',
+                'system_price_tier_mode' => 'rp',
+                'default_price_tier' => 'rp',
+                'currency_symbol' => '₹',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($bothUser->fresh())
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('999.00')
+            ->assertDontSee('450.00');
+    }
 }
