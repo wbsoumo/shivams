@@ -21,7 +21,8 @@ class PricingVisibilityService
         $mode = SiteSetting::getValue('price_visibility_mode', 'category_toggle');
 
         return match ($mode) {
-            'category_toggle' => PriceGroup::query()->where('price_visible', true)->exists(),
+            'category_toggle' => ($user !== null && $user->is_active && $user->price_access)
+                || PriceGroup::query()->where('price_visible', true)->exists(),
             'public' => true,
             'logged_in_only' => $user !== null && $user->is_active,
             'hidden_all' => false,
@@ -41,9 +42,10 @@ class PricingVisibilityService
         $mode = SiteSetting::getValue('price_visibility_mode', 'category_toggle');
 
         $isVisible = match ($mode) {
-            'category_toggle' => $product->isGroupPriceVisible(),
-            'public' => $product->priceGroup ? (bool) $product->priceGroup->price_visible : true,
-            'logged_in_only' => $user !== null && $user->is_active && ($product->priceGroup ? (bool) $product->priceGroup->price_visible : true),
+            'category_toggle' => ($user !== null && $user->is_active && $user->price_access)
+                || $product->isGroupPriceVisible(),
+            'public' => true,
+            'logged_in_only' => $user !== null && $user->is_active,
             'hidden_all' => false,
             default => $user !== null && $user->is_active && $user->price_access,
         };

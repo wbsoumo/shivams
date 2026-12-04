@@ -74,12 +74,14 @@ class User extends Authenticatable
             return true;
         }
 
-        $mode = $visibilityMode ?? SiteSetting::getValue('price_visibility_mode', 'approved_only');
+        $mode = $visibilityMode ?? SiteSetting::getValue('price_visibility_mode', 'category_toggle');
 
         return match ($mode) {
             'public' => true,
             'logged_in_only' => $this->is_active,
             'hidden_all' => false,
+            'category_toggle' => ($this->is_active && $this->price_access)
+                || PriceGroup::query()->where('price_visible', true)->exists(),
             default => $this->is_active && $this->price_access,
         };
     }

@@ -897,4 +897,52 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('999.00')
             ->assertDontSee('450.00');
     }
+
+    public function test_approved_customer_sees_prices_even_when_default_category_toggles_are_off(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+
+        // Default seeded state: price_visibility_mode = category_toggle, all category groups OFF
+        $this->assertSame('category_toggle', SiteSetting::getValue('price_visibility_mode'));
+        $this->assertFalse(PriceGroup::query()->where('price_visible', true)->exists());
+
+        $customer = User::factory()->create(['mobile' => '9555666777', 'is_active' => true, 'price_access' => false]);
+
+        // Unapproved customer sees locked price state
+        $this->actingAs($customer)
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertDontSee('499.00');
+
+        // Admin approves customer price access (or WP / RP / Both)
+        $this->actingAs($admin)
+            ->patch(route('admin.customers.toggle-price-access', $customer))
+            ->assertRedirect();
+
+        // Approved customer now sees prices on product page, catalog, and dashboard even while category toggles are OFF
+        $this->actingAs($customer->fresh())
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('499.00');
+
+        $this->actingAs($customer->fresh())
+            ->get(route('products.index'))
+            ->assertStatus(200)
+            ->assertSee('499.00')
+            ->assertDontSee('Wholesale Prices Hidden');
+
+        $this->actingAs($customer->fresh())
+            ->get(route('account.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Price Access Enabled');
+
+        // Also logged_in_only and public modes show prices regardless of category toggles being OFF
+        SiteSetting::setValue('price_visibility_mode', 'logged_in_only', 'pricing');
+        $unapproved = User::factory()->create(['mobile' => '9666777888', 'is_active' => true, 'price_access' => false]);
+        $this->actingAs($unapproved)
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('499.00');
+    }
 }
