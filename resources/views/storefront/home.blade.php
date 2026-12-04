@@ -91,10 +91,6 @@
                         </h2>
                         <p class="shv-retailer-sub mb-3">Get Best Prices, Bulk Deals &amp; Dedicated Business Support.</p>
                         <div class="shv-retailer-btns">
-                            <a href="{{ $c['button_link'] ?? '#wholesale-inquiry' }}"
-                                class="shv-btn-red shv-retailer-btn shv-retailer-contact">
-                                <i class="fas fa-headset"></i> Contact Us
-                            </a>
                             @if(!empty($waNumber))
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener" class="shv-retailer-wa shv-retailer-btn">
                                     <i class="fab fa-whatsapp"></i> WhatsApp Enquiry

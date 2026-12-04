@@ -59,7 +59,7 @@ class ShivamsWorkflowTest extends TestCase
         $this->get(route('products.show', $product->slug))
             ->assertStatus(200)
             ->assertSee('Price Visible to Approved Retailers')
-            ->assertDontSee('499.00');
+            ->assertDontSee('₹499');
 
         $unapproved = User::factory()->create([
             'mobile' => '9988776655',
@@ -70,7 +70,7 @@ class ShivamsWorkflowTest extends TestCase
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
             ->assertSee('Request Price Access')
-            ->assertDontSee('499.00');
+            ->assertDontSee('₹499');
 
         $admin = User::query()->where('role', 'admin')->firstOrFail();
         $this->actingAs($admin)
@@ -82,7 +82,7 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($unapproved->fresh())
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertSee('499.00');
+            ->assertSee('₹499');
     }
 
     public function test_customer_can_register_with_mobile_only_login_and_place_order_with_pdf_generation(): void
@@ -403,16 +403,16 @@ class ShivamsWorkflowTest extends TestCase
         // All 3 OFF by default -> all prices hidden, Add to Cart stays visible
         $this->get(route('products.show', $charger->slug))
             ->assertStatus(200)
-            ->assertDontSee('499.00')
+            ->assertDontSee('₹499')
             ->assertSee('Add to Order Cart');
 
         $this->get(route('products.show', $schemePowerbank->slug))
             ->assertStatus(200)
-            ->assertDontSee('989.00');
+            ->assertDontSee('₹989');
 
         $this->get(route('products.show', $battery->slug))
             ->assertStatus(200)
-            ->assertDontSee('240.00');
+            ->assertDontSee('₹240');
 
         // Turn ON All Accessories ONLY -> Charger shows price, Scheme & Battery remain hidden
         $this->actingAs($admin)
@@ -426,15 +426,15 @@ class ShivamsWorkflowTest extends TestCase
 
         $this->get(route('products.show', $charger->slug))
             ->assertStatus(200)
-            ->assertSee('499.00');
+            ->assertSee('₹499');
 
         $this->get(route('products.show', $schemePowerbank->slug))
             ->assertStatus(200)
-            ->assertDontSee('989.00');
+            ->assertDontSee('₹989');
 
         $this->get(route('products.show', $battery->slug))
             ->assertStatus(200)
-            ->assertDontSee('240.00');
+            ->assertDontSee('₹240');
 
         // Admin edits Battery price in Price Control and turns Battery toggle ON independently
         $this->actingAs($admin)
@@ -456,11 +456,11 @@ class ShivamsWorkflowTest extends TestCase
 
         $this->get(route('products.show', $battery->slug))
             ->assertStatus(200)
-            ->assertSee('275.00');
+            ->assertSee('₹275');
 
         $this->get(route('products.show', $schemePowerbank->slug))
             ->assertStatus(200)
-            ->assertDontSee('989.00');
+            ->assertDontSee('₹989');
     }
 
     public function test_homepage_v2_layout_compact_cards_ajax_cart_moq_and_collapsible_partner(): void
@@ -471,7 +471,7 @@ class ShivamsWorkflowTest extends TestCase
             ->assertDontSee('shv-order-top-btn', false)
             ->assertSee('Retailer')
             ->assertSee('Wholesaler?')
-            ->assertSee('Contact Us')
+            ->assertDontSee('shv-retailer-contact', false)
             ->assertSee('WhatsApp Enquiry')
             ->assertSee('Trusted Brand')
             ->assertSee('Pan India Supply')
@@ -872,27 +872,34 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($admin)->patch(route('admin.customers.price-tier', $rpUser), ['price_tier' => 'rp'])->assertRedirect();
         $this->actingAs($admin)->patch(route('admin.customers.price-tier', $bothUser), ['price_tier' => 'both'])->assertRedirect();
 
-        // WP only sees 450.00, does NOT see 999.00
+        // WP only sees ₹450, does NOT see ₹999
         $this->actingAs($wpUser->fresh())
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertSee('450.00')
+            ->assertSee('₹450')
             ->assertSee('1 Year Brand Warranty')
-            ->assertDontSee('999.00');
+            ->assertDontSee('₹999');
 
-        // RP only sees 999.00, does NOT see 450.00
+        // RP only sees ₹999, does NOT see ₹450
         $this->actingAs($rpUser->fresh())
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertSee('999.00')
-            ->assertDontSee('450.00');
+            ->assertSee('₹999')
+            ->assertDontSee('₹450');
 
-        // Both sees wholesale price 450.00 and retail price (RP: ₹999.00) in brackets
+        // Both sees wholesale price in red and retail price in brackets (.shv-price-rp-inline) as ₹450(999)
         $this->actingAs($bothUser->fresh())
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertSee('450.00')
-            ->assertSee('(RP: ₹999.00)');
+            ->assertSee('shv-price-rp-inline', false)
+            ->assertSeeText('₹450(999)');
+
+        // RP-only catalog card also uses the WP .shv-price-current red design without .shv-price-rp-inline
+        $this->actingAs($rpUser->fresh())
+            ->get(route('products.index'))
+            ->assertStatus(200)
+            ->assertSee('<span class="shv-price-current">₹999</span>', false)
+            ->assertDontSee('shv-price-rp-inline', false);
 
         // RP user adding product to cart & placing order gets billed at RP (MOQ 5 * 999 = 4995)
         $this->actingAs($rpUser->fresh())->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 5]);
@@ -920,8 +927,8 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($bothUser->fresh())
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertSee('999.00')
-            ->assertDontSee('450.00');
+            ->assertSee('₹999')
+            ->assertDontSee('₹450');
     }
 
     public function test_approved_customer_sees_prices_even_when_default_category_toggles_are_off(): void
@@ -939,7 +946,7 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($customer)
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertDontSee('499.00');
+            ->assertDontSee('₹499');
 
         // Admin approves customer price access (or WP / RP / Both)
         $this->actingAs($admin)
@@ -950,12 +957,12 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($customer->fresh())
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertSee('499.00');
+            ->assertSee('₹499');
 
         $this->actingAs($customer->fresh())
             ->get(route('products.index'))
             ->assertStatus(200)
-            ->assertSee('499.00')
+            ->assertSee('₹499')
             ->assertDontSee('Wholesale Prices Hidden');
 
         $this->actingAs($customer->fresh())
@@ -969,7 +976,7 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($unapproved)
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertSee('499.00');
+            ->assertSee('₹499');
     }
 
     public function test_granular_user_blocks_admin_control_center_and_my_account_sections(): void
@@ -1086,7 +1093,7 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($customer->fresh())
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertDontSee('499.00');
+            ->assertDontSee('₹499');
 
         // 4. Custom Profile Edit & Inquiry Block
         $this->actingAs($admin)->patch(route('admin.customers.restrictions', $customer), [

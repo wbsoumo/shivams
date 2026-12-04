@@ -40,11 +40,14 @@
         <div class="shv-price-box" data-ajax-cart-box="1" data-product-id="{{ $product->id }}" data-moq="{{ $moq }}"
             data-update-url="{{ $updateUrl }}" data-remove-url="{{ $removeUrl }}">
             @if($showProductPrice)
-                <div class="d-flex align-items-baseline flex-wrap mb-2" style="gap: 4px;">
-                    <span class="shv-price-current">{{ $currencySymbol }}{{ number_format((float) $priceData['primary'], 2) }}</span>
-                    @if($priceData['secondary_rp'] !== null)
-                        <span class="shv-price-rp">(RP: {{ $currencySymbol }}{{ number_format((float) $priceData['secondary_rp'], 2) }})</span>
-                    @endif
+                @php
+                    $primaryText = $pricingService->formatCompactPrice((float) $priceData['primary']);
+                    $rpText = $priceData['secondary_rp'] !== null
+                        ? $pricingService->formatCompactPrice((float) $priceData['secondary_rp'])
+                        : null;
+                @endphp
+                <div class="d-flex align-items-baseline flex-wrap mb-2">
+                    <span class="shv-price-current">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline">({{ $rpText }})</span>@endif</span>
                 </div>
             @endif
 

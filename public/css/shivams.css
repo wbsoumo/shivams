@@ -583,10 +583,10 @@ a:visited {
     background: linear-gradient(135deg, #FFF3F4 0%, #FFFFFF 55%, #FFF4F5 100%);
     border: 1px solid #F5D6DA;
     border-radius: 20px;
-    padding: 14px 10px;
+    padding: 16px 14px;
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
     align-items: center;
     box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
 }
@@ -603,7 +603,7 @@ a:visited {
 
 .shv-retailer-media img {
     width: 100%;
-    max-width: 240px;
+    max-width: 300px;
     height: auto;
     display: block;
     margin: 0 auto;
@@ -633,35 +633,34 @@ a:visited {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     width: 100%;
 }
 
 .shv-retailer-btn {
-    padding: 7px 10px;
-    font-size: clamp(10.5px, 2.75vw, 13px);
+    padding: 9px 18px;
+    font-size: 13px;
     font-weight: 700;
     border-radius: 999px;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     flex: 0 1 auto;
     min-width: 0;
 }
 
 @media (min-width: 480px) {
     .shv-retailer-card {
-        grid-template-columns: 112px minmax(0, 1fr);
-        padding: 18px 16px;
-        gap: 14px;
+        grid-template-columns: 145px minmax(0, 1fr);
+        padding: 18px 18px;
+        gap: 18px;
     }
 
     .shv-retailer-btn {
-        padding: 9px 15px;
-        font-size: 13px;
-        gap: 6px;
+        padding: 10px 20px;
+        font-size: 14px;
     }
 }
 
@@ -1380,6 +1379,13 @@ a:visited {
     color: var(--shv-red);
 }
 
+.shv-price-rp-inline {
+    color: var(--shv-ink);
+    font-weight: inherit;
+    font-size: inherit;
+    font-family: inherit;
+}
+
 .shv-price-mrp {
     font-size: 12px;
     color: #9CA3AF;
@@ -1760,9 +1766,9 @@ a:visited {
     }
 
     .shv-retailer-card {
-        grid-template-columns: 230px 1fr;
+        grid-template-columns: 270px 1fr;
         padding: 24px 36px;
-        gap: 28px;
+        gap: 32px;
     }
 
     .shv-retailer-sub {
@@ -1895,9 +1901,9 @@ a:visited {
     }
 
     .shv-retailer-card {
-        grid-template-columns: 240px 1fr;
+        grid-template-columns: 280px 1fr;
         padding: 24px 40px;
-        gap: 32px;
+        gap: 36px;
     }
 
     .shv-catalog-grid {
@@ -1948,9 +1954,9 @@ a:visited {
     }
 
     .shv-retailer-card {
-        grid-template-columns: 260px 1fr;
+        grid-template-columns: 300px 1fr;
         padding: 26px 48px;
-        gap: 36px;
+        gap: 40px;
     }
 }
 

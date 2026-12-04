@@ -148,6 +148,18 @@ class PricingVisibilityService
     }
 
     /**
+     * Format price cleanly without trailing .00 (e.g. 699.00 -> "699", 699.50 -> "699.5").
+     */
+    public function formatCompactPrice(float $amount): string
+    {
+        $str = number_format($amount, 2, '.', '');
+
+        return str_ends_with($str, '.00')
+            ? substr($str, 0, -3)
+            : rtrim(rtrim($str, '0'), '.');
+    }
+
+    /**
      * Determine whether the given user can submit an order even when prices are hidden.
      */
     public function canPlaceOrders(?User $user): bool

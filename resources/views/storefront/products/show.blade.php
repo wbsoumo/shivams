@@ -65,15 +65,15 @@
                     @endphp
                     <div class="p-3 rounded mb-4" style="background: #F9FAFB; border: 1px solid #E5E7EB;">
                         @if($showProductPrice)
+                            @php
+                                $primaryText = $pricingService->formatCompactPrice((float) $priceData['primary']);
+                                $rpText = $priceData['secondary_rp'] !== null
+                                    ? $pricingService->formatCompactPrice((float) $priceData['secondary_rp'])
+                                    : null;
+                            @endphp
                             <div class="d-flex align-items-baseline flex-wrap" style="gap: 8px;">
-                                <span class="h2 font-weight-bold text-danger mb-0">
-                                    {{ $currencySymbol }}{{ number_format((float) $priceData['primary'], 2) }}
-                                </span>
-                                @if($priceData['secondary_rp'] !== null)
-                                    <span class="font-weight-bold text-secondary" style="font-size: 16px;">
-                                        (RP: {{ $currencySymbol }}{{ number_format((float) $priceData['secondary_rp'], 2) }})
-                                    </span>
-                                @elseif($priceData['tier'] === 'rp')
+                                <span class="h2 font-weight-bold text-danger mb-0">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline">({{ $rpText }})</span>@endif</span>
+                                @if($priceData['tier'] === 'rp')
                                     <span class="badge badge-light border">Retail Price (RP)</span>
                                 @elseif($priceData['tier'] === 'wp')
                                     <span class="badge badge-light border">Wholesale Price (WP)</span>
