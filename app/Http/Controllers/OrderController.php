@@ -126,6 +126,9 @@ class OrderController extends Controller
                 'total_quantity' => $totalQuantity,
                 'subtotal' => $subtotal,
                 'discount_amount' => 0,
+                'gst_percent' => 0,
+                'gst_amount' => 0,
+                'other_charges' => 0,
                 'total_amount' => $subtotal,
                 'status' => 'Pending',
             ]);
@@ -141,6 +144,7 @@ class OrderController extends Controller
                     'category_name' => $product->category?->name ?? 'Other Accessories',
                     'product_name' => $product->name,
                     'sku' => $product->sku,
+                    'model_number' => $product->display_model_number,
                     'unit' => $product->unit,
                     'quantity' => $qty,
                     'unit_price' => $unitPrice,

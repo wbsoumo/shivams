@@ -42,6 +42,9 @@ class Order extends Model
         'total_quantity',
         'subtotal',
         'discount_amount',
+        'gst_percent',
+        'gst_amount',
+        'other_charges',
         'total_amount',
         'status',
         'pdf_path',
@@ -58,6 +61,9 @@ class Order extends Model
             'total_quantity' => 'integer',
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
+            'gst_percent' => 'decimal:2',
+            'gst_amount' => 'decimal:2',
+            'other_charges' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];
     }

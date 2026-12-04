@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <img src="${item.image}" alt="">
                             <div>
                                 <div style="font-weight:700;color:#111827;">${escapeHtml(item.name)}</div>
-                                <div style="font-size:11px;color:#6B7280;">SKU: ${escapeHtml(item.sku)}</div>
+                                <div style="font-size:11px;color:#6B7280;">Model No: ${escapeHtml(item.model_number || item.sku)}</div>
                             </div>
                         </a>
                     `).join('');

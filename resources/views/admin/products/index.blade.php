@@ -20,7 +20,7 @@
         <div class="card-header">
             <form method="GET" action="{{ route('admin.products.index') }}" class="shv-filter-bar">
                 <div class="shv-filter-grow">
-                    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search by product name or SKU...">
+                    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search by product name, model number, or SKU...">
                 </div>
                 <div class="shv-filter-select">
                     <select name="category_id" class="form-control">
@@ -64,7 +64,12 @@
                             </td>
                             <td>
                                 <div class="font-weight-bold text-dark">{{ $product->name }}</div>
-                                <div class="mt-1"><code>{{ $product->sku }}</code></div>
+                                <div class="mt-1">
+                                    <code>{{ $product->sku }}</code>
+                                    @if($product->model_number)
+                                        <span class="badge badge-light border ml-1">Model: {{ $product->model_number }}</span>
+                                    @endif
+                                </div>
                             </td>
                             <td>{{ $product->category?->name ?? '—' }}</td>
                             <td class="tabular-nums">

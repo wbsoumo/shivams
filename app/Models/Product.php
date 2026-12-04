@@ -19,6 +19,7 @@ class Product extends Model
         'category_id',
         'price_group_id',
         'sku',
+        'model_number',
         'name',
         'slug',
         'short_description',
@@ -102,6 +103,14 @@ class Product extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Display model number (falls back to SKU code when dedicated model number is unset).
+     */
+    public function getDisplayModelNumberAttribute(): string
+    {
+        return trim((string) ($this->model_number ?: $this->sku));
     }
 
     /**

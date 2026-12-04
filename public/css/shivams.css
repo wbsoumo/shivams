@@ -140,8 +140,8 @@ a:visited {
     border-radius: 999px;
     border: 1px solid #D1D5DB;
     background: var(--shv-surface);
-    padding: 0 42px 0 16px;
-    font-size: 14px;
+    padding: 0 38px 0 14px;
+    font-size: 13.5px;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -480,20 +480,34 @@ a:visited {
 
 .shv-hero-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
 }
 
 .shv-hero-cta {
-    height: 42px;
-    padding: 0 20px;
-    font-size: 13.5px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
+    flex: 0 1 auto;
+    min-width: 0;
     border: 1.5px solid transparent;
+}
+
+@media (min-width: 420px) {
+    .shv-hero-actions {
+        gap: 10px;
+    }
+
+    .shv-hero-cta {
+        height: 42px;
+        padding: 0 20px;
+        font-size: 13.5px;
+    }
 }
 
 .shv-btn-outline.shv-hero-cta {
@@ -1698,6 +1712,10 @@ a:visited {
     .shv-container {
         max-width: 1300px;
         padding: 0 24px;
+    }
+
+    .shv-search-wrap {
+        width: clamp(255px, 19vw, 300px);
     }
 
     .shv-category-grid {

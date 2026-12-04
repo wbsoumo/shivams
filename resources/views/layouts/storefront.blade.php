@@ -59,7 +59,7 @@
                         id="shvDesktopSearchInput"
                         value="{{ request('q') }}"
                         class="shv-search-input"
-                        placeholder="Search products, SKU..."
+                        placeholder="Search products or Model number"
                         autocomplete="off"
                         data-suggestions-url="{{ route('products.suggestions') }}"
                     >
@@ -94,7 +94,7 @@
     <!-- Mobile Expandable Search Bar -->
     <div id="shvMobileSearchBar" class="shv-mobile-search-bar">
         <form action="{{ route('products.index') }}" method="GET" class="d-flex" style="gap: 8px;">
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control rounded-pill" placeholder="Search products or SKU...">
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control rounded-pill" placeholder="Search products or Model number">
             <button type="submit" class="shv-btn-red px-3 py-2"><i class="fas fa-search"></i></button>
         </form>
     </div>

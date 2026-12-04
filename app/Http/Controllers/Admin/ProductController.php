@@ -30,7 +30,8 @@ class ProductController extends Controller
             $term = trim((string) $request->input('q'));
             $query->where(function ($sub) use ($term): void {
                 $sub->where('name', 'like', "%{$term}%")
-                    ->orWhere('sku', 'like', "%{$term}%");
+                    ->orWhere('sku', 'like', "%{$term}%")
+                    ->orWhere('model_number', 'like', "%{$term}%");
             });
         }
 
@@ -72,6 +73,7 @@ class ProductController extends Controller
             'category_id' => ['nullable', 'exists:categories,id'],
             'price_group_id' => ['nullable', 'exists:price_groups,id'],
             'sku' => ['required', 'string', 'max:100', 'unique:products,sku'],
+            'model_number' => ['nullable', 'string', 'max:100'],
             'name' => ['required', 'string', 'max:200'],
             'short_description' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -107,6 +109,7 @@ class ProductController extends Controller
             'category_id' => $validated['category_id'] ?? null,
             'price_group_id' => $validated['price_group_id'] ?? null,
             'sku' => $sku,
+            'model_number' => ! empty($validated['model_number']) ? trim((string) $validated['model_number']) : null,
             'name' => $validated['name'],
             'slug' => $slug,
             'short_description' => $validated['short_description'] ?? null,
@@ -158,6 +161,7 @@ class ProductController extends Controller
             'category_id' => ['nullable', 'exists:categories,id'],
             'price_group_id' => ['nullable', 'exists:price_groups,id'],
             'sku' => ['required', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product->id)],
+            'model_number' => ['nullable', 'string', 'max:100'],
             'name' => ['required', 'string', 'max:200'],
             'short_description' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -192,6 +196,7 @@ class ProductController extends Controller
             'category_id' => $validated['category_id'] ?? null,
             'price_group_id' => $validated['price_group_id'] ?? null,
             'sku' => strtoupper(trim($validated['sku'])),
+            'model_number' => ! empty($validated['model_number']) ? trim((string) $validated['model_number']) : null,
             'name' => $validated['name'],
             'short_description' => $validated['short_description'] ?? null,
             'description' => $validated['description'] ?? null,

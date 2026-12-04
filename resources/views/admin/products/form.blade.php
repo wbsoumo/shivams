@@ -38,13 +38,17 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-8 form-group">
+                            <div class="col-md-6 form-group">
                                 <label>Product Name *</label>
                                 <input type="text" name="name" class="form-control" required value="{{ old('name', $product->name) }}" placeholder="e.g. Shivam's 45W GaN Fast Charger">
                             </div>
-                            <div class="col-md-4 form-group">
+                            <div class="col-md-3 form-group">
                                 <label>SKU / Product Code *</label>
                                 <input type="text" name="sku" class="form-control" required value="{{ old('sku', $product->sku) }}" placeholder="e.g. SHV-CHG-045">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Model Number</label>
+                                <input type="text" name="model_number" class="form-control" value="{{ old('model_number', $product->model_number) }}" placeholder="e.g. SH-NB30">
                             </div>
                             <div class="col-md-4 form-group">
                                 <label>Category</label>

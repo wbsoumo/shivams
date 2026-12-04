@@ -89,7 +89,7 @@
                             <div class="list-group-item px-0 d-flex justify-content-between align-items-center small">
                                 <div>
                                     <div class="font-weight-bold">{{ $item->product->name }}</div>
-                                    <div class="text-muted">SKU: {{ $item->product->sku }} &bull; Qty: {{ $item->quantity }}</div>
+                                    <div class="text-muted">Model No: {{ $item->product->display_model_number }} &bull; Qty: {{ $item->quantity }}</div>
                                 </div>
                                 @if($itemPriceVisible)
                                     <div class="font-weight-bold">{{ $currencySymbol }}{{ number_format($lineTotal, 2) }}</div>

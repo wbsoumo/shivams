@@ -551,4 +551,88 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertStringContainsString('Rs. 499.00', $html);
         $this->assertStringContainsString('Hidden', $html);
     }
+
+    public function test_storefront_search_placeholder_hero_buttons_and_model_number_display(): void
+    {
+        $product = Product::query()->where('sku', 'SHV-TWS-001')->firstOrFail();
+        $product->update(['model_number' => 'SH-EB30']);
+
+        $home = $this->get(route('home'))->assertStatus(200);
+        $home->assertSee('Search products or Model number');
+        $home->assertSee('Explore Products');
+        $home->assertSee('Order Now');
+        $home->assertDontSee('Order Bulk Now');
+        $home->assertSee('SH-EB30');
+
+        $detail = $this->get(route('products.show', $product->slug))->assertStatus(200);
+        $detail->assertSee('Model No: SH-EB30');
+        $detail->assertDontSee('SKU: SHV-TWS-001');
+
+        $this->getJson(route('products.suggestions', ['q' => 'SH-EB30']))
+            ->assertStatus(200)
+            ->assertJsonFragment(['model_number' => 'SH-EB30']);
+    }
+
+    public function test_admin_can_reveal_prices_edit_order_items_add_gst_and_regenerate_pdf(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $customer = User::factory()->create(['mobile' => '9444555666', 'is_active' => true]);
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+
+        // Place order while prices are hidden (price_visible = false, total = 0)
+        $this->actingAs($customer)->post(route('cart.add'), ['product_id' => $charger->id, 'quantity' => 5]);
+        $this->actingAs($customer)->post(route('checkout.store'), [
+            'customer_name' => 'Aman Telecom',
+            'mobile' => '9444555666',
+            'address' => '10 Station Road, Gaya',
+        ])->assertRedirect();
+
+        $order = Order::query()->where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $item = $order->items()->firstOrFail();
+        $this->assertFalse($order->price_authorized);
+        $this->assertEquals(0.0, (float) $order->total_amount);
+
+        // Admin reveals prices, updates qty & unit_price, applies discount, 18% GST & other charges, and regenerates PDF
+        $this->actingAs($admin)
+            ->put(route('admin.orders.update', $order), [
+                'status' => 'Confirmed',
+                'admin_notes' => 'Prices revealed with 18% GST',
+                'reveal_all_prices' => '1',
+                'discount_amount' => '100.00',
+                'gst_percent' => '18',
+                'other_charges' => '150.00',
+                'items' => [
+                    $item->id => [
+                        'quantity' => 10,
+                        'unit_price' => '450.00',
+                        'price_visible' => '1',
+                    ],
+                ],
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $item->refresh();
+
+        // Subtotal = 10 * 450 = 4500; taxable = 4500 - 100 = 4400; GST 18% = 792; Grand Total = 4400 + 792 + 150 = 5342
+        $this->assertTrue($order->price_authorized);
+        $this->assertSame('Confirmed', $order->status);
+        $this->assertSame(10, $order->total_quantity);
+        $this->assertEquals(4500.00, (float) $order->subtotal);
+        $this->assertEquals(100.00, (float) $order->discount_amount);
+        $this->assertEquals(18.00, (float) $order->gst_percent);
+        $this->assertEquals(792.00, (float) $order->gst_amount);
+        $this->assertEquals(150.00, (float) $order->other_charges);
+        $this->assertEquals(5342.00, (float) $order->total_amount);
+        $this->assertTrue((bool) $item->price_visible);
+        $this->assertEquals(450.00, (float) $item->unit_price);
+        $this->assertEquals(4500.00, (float) $item->line_total);
+        $this->assertTrue(File::exists(storage_path('app/'.$order->pdf_path)));
+
+        $this->actingAs($admin)
+            ->post(route('admin.orders.regenerate-pdf', $order))
+            ->assertRedirect();
+
+        File::delete(storage_path('app/'.$order->pdf_path));
+    }
 }

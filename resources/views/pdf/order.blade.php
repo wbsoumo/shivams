@@ -159,7 +159,10 @@
         $anyVisiblePrice = $order->price_authorized || $order->items->contains(fn ($i) => (bool) $i->price_visible);
         $subtotal = (float) ($order->subtotal ?: 0);
         $discount = (float) ($order->discount_amount ?: 0);
-        $grandTotal = (float) ($order->total_amount ?: max(0, $subtotal - $discount));
+        $gstPercent = (float) ($order->gst_percent ?: 0);
+        $gstAmount = (float) ($order->gst_amount ?: 0);
+        $otherCharges = (float) ($order->other_charges ?: 0);
+        $grandTotal = (float) ($order->total_amount ?: max(0, $subtotal - $discount + $gstAmount + $otherCharges));
     @endphp
 
     <div class="header-box">
@@ -236,7 +239,7 @@
                     <tr>
                         <td>
                             <strong>{{ $item->product_name }}</strong><br>
-                            <span style="color: #6B7280; font-size: 9px;">SKU: {{ $item->sku }}</span>
+                            <span style="color: #6B7280; font-size: 9px;">Model No: {{ $item->model_number ?: ($item->product?->display_model_number ?: $item->sku) }}</span>
                         </td>
                         <td class="text-center">{{ $item->quantity }} {{ $item->unit }}</td>
                         <td class="text-right">
@@ -265,6 +268,18 @@
                 <td><strong>Discount / Other Charges</strong></td>
                 <td class="text-right">{{ $anyVisiblePrice ? $currency.number_format($discount, 2) : 'N/A' }}</td>
             </tr>
+            @if($anyVisiblePrice && ($gstPercent > 0 || $gstAmount > 0))
+                <tr>
+                    <td><strong>GST ({{ rtrim(rtrim(number_format($gstPercent, 2), '0'), '.') }}%)</strong></td>
+                    <td class="text-right">{{ $currency.number_format($gstAmount, 2) }}</td>
+                </tr>
+            @endif
+            @if($anyVisiblePrice && $otherCharges > 0)
+                <tr>
+                    <td><strong>Shipping / Packing Charges</strong></td>
+                    <td class="text-right">{{ $currency.number_format($otherCharges, 2) }}</td>
+                </tr>
+            @endif
             <tr>
                 <td><strong>GRAND TOTAL</strong></td>
                 <td class="text-right">{{ $anyVisiblePrice ? $currency.number_format($grandTotal, 2) : 'Quote on Request' }}</td>

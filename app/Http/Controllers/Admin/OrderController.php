@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Services\OrderPdfService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -66,6 +68,96 @@ class OrderController extends Controller
     }
 
     /**
+     * Update full order details: item quantities, prices, price reveal, discount, GST, other charges, status, notes, and regenerate PDF.
+     */
+    public function update(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(Order::STATUSES)],
+            'admin_notes' => ['nullable', 'string', 'max:1000'],
+            'reveal_all_prices' => ['nullable', 'boolean'],
+            'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'gst_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'other_charges' => ['nullable', 'numeric', 'min:0'],
+            'items' => ['nullable', 'array'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
+            'items.*.price_visible' => ['nullable', 'boolean'],
+        ]);
+
+        $revealAll = $request->boolean('reveal_all_prices');
+        $discountAmount = round((float) ($validated['discount_amount'] ?? 0), 2);
+        $gstPercent = round((float) ($validated['gst_percent'] ?? 0), 2);
+        $otherCharges = round((float) ($validated['other_charges'] ?? 0), 2);
+
+        DB::transaction(function () use ($order, $validated, $revealAll, $discountAmount, $gstPercent, $otherCharges): void {
+            $order->load('items.product');
+            $itemsInput = $validated['items'] ?? [];
+
+            $totalQuantity = 0;
+            $subtotal = 0.0;
+            $anyVisible = false;
+
+            /** @var OrderItem $item */
+            foreach ($order->items as $item) {
+                $rowInput = $itemsInput[$item->id] ?? null;
+
+                $qty = is_array($rowInput) && isset($rowInput['quantity'])
+                    ? max(1, (int) $rowInput['quantity'])
+                    : (int) $item->quantity;
+
+                $itemVisible = $revealAll || (is_array($rowInput) && ! empty($rowInput['price_visible']));
+
+                $unitPrice = is_array($rowInput) && array_key_exists('unit_price', $rowInput) && $rowInput['unit_price'] !== null && $rowInput['unit_price'] !== ''
+                    ? round((float) $rowInput['unit_price'], 2)
+                    : round((float) $item->unit_price, 2);
+
+                // If revealed and price is still 0, fall back to current product catalog price when available
+                if ($itemVisible && $unitPrice <= 0.0 && $item->product) {
+                    $unitPrice = round((float) $item->product->price, 2);
+                }
+
+                $lineTotal = $itemVisible ? round($unitPrice * $qty, 2) : 0.0;
+
+                $item->update([
+                    'quantity' => $qty,
+                    'unit_price' => $itemVisible ? $unitPrice : 0.0,
+                    'line_total' => $lineTotal,
+                    'price_visible' => $itemVisible,
+                ]);
+
+                $totalQuantity += $qty;
+                if ($itemVisible) {
+                    $anyVisible = true;
+                    $subtotal += $lineTotal;
+                }
+            }
+
+            $taxable = max(0.0, $subtotal - $discountAmount);
+            $gstAmount = $anyVisible ? round($taxable * ($gstPercent / 100), 2) : 0.0;
+            $grandTotal = $anyVisible ? round($taxable + $gstAmount + $otherCharges, 2) : 0.0;
+
+            $order->update([
+                'status' => $validated['status'],
+                'admin_notes' => $validated['admin_notes'] ?? null,
+                'price_authorized' => $anyVisible,
+                'total_items' => $order->items->count(),
+                'total_quantity' => $totalQuantity,
+                'subtotal' => round($subtotal, 2),
+                'discount_amount' => $discountAmount,
+                'gst_percent' => $gstPercent,
+                'gst_amount' => $gstAmount,
+                'other_charges' => $otherCharges,
+                'total_amount' => $grandTotal,
+            ]);
+        });
+
+        $this->pdfService->generateAndSave($order->fresh());
+
+        return back()->with('success', 'Order '.$order->order_number.' updated (prices, GST & totals saved) and PDF regenerated.');
+    }
+
+    /**
      * Update order status and optional admin notes.
      */
     public function updateStatus(Request $request, Order $order): RedirectResponse
@@ -84,6 +176,16 @@ class OrderController extends Controller
         $this->pdfService->generateAndSave($order);
 
         return back()->with('success', 'Order '.$order->order_number.' status updated to '.$order->status.'.');
+    }
+
+    /**
+     * Regenerate order PDF on demand from Admin Panel.
+     */
+    public function regeneratePdf(Order $order): RedirectResponse
+    {
+        $this->pdfService->generateAndSave($order->fresh());
+
+        return back()->with('success', 'Order PDF regenerated for '.$order->order_number.'.');
     }
 
     /**

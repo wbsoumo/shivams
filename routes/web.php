@@ -104,7 +104,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         // Orders & PDF
         Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::put('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
         Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+        Route::post('orders/{order}/regenerate-pdf', [AdminOrderController::class, 'regeneratePdf'])->name('orders.regenerate-pdf');
         Route::get('orders/{order}/pdf', [AdminOrderController::class, 'downloadPdf'])->name('orders.pdf');
 
         // Customers & Price Access Management

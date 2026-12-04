@@ -47,7 +47,7 @@
                     <thead class="bg-light small">
                         <tr>
                             <th>#</th>
-                            <th>SKU</th>
+                            <th>Model No.</th>
                             <th>Product</th>
                             <th class="text-center">Qty</th>
                             @if($anyVisiblePrices)
@@ -61,7 +61,7 @@
                             @php $itemVisible = $item->price_visible ?? $order->price_authorized; @endphp
                             <tr>
                                 <td>{{ $idx + 1 }}</td>
-                                <td><code>{{ $item->sku }}</code></td>
+                                <td><code>{{ $item->model_number ?: ($item->product?->display_model_number ?: $item->sku) }}</code></td>
                                 <td class="font-weight-bold">
                                     {{ $item->product_name }}
                                     @if($item->category_name)
@@ -82,6 +82,30 @@
                     </tbody>
                     @if($anyVisiblePrices)
                         <tfoot>
+                            @if((float) $order->discount_amount > 0 || (float) $order->gst_amount > 0 || (float) $order->other_charges > 0)
+                                <tr>
+                                    <th colspan="5" class="text-right">Subtotal</th>
+                                    <th class="text-right">{{ $currencySymbol }}{{ number_format((float) $order->subtotal, 2) }}</th>
+                                </tr>
+                                @if((float) $order->discount_amount > 0)
+                                    <tr>
+                                        <th colspan="5" class="text-right text-success">Discount</th>
+                                        <th class="text-right text-success">-{{ $currencySymbol }}{{ number_format((float) $order->discount_amount, 2) }}</th>
+                                    </tr>
+                                @endif
+                                @if((float) $order->gst_amount > 0)
+                                    <tr>
+                                        <th colspan="5" class="text-right">GST ({{ rtrim(rtrim(number_format((float) $order->gst_percent, 2), '0'), '.') }}%)</th>
+                                        <th class="text-right">{{ $currencySymbol }}{{ number_format((float) $order->gst_amount, 2) }}</th>
+                                    </tr>
+                                @endif
+                                @if((float) $order->other_charges > 0)
+                                    <tr>
+                                        <th colspan="5" class="text-right">Shipping / Other Charges</th>
+                                        <th class="text-right">{{ $currencySymbol }}{{ number_format((float) $order->other_charges, 2) }}</th>
+                                    </tr>
+                                @endif
+                            @endif
                             <tr>
                                 <th colspan="5" class="text-right">Grand Total</th>
                                 <th class="text-right text-danger h5 mb-0">{{ $currencySymbol }}{{ number_format((float) $order->total_amount, 2) }}</th>

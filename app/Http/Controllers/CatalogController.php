@@ -45,7 +45,8 @@ class CatalogController extends Controller
             $term = trim((string) $request->input('q'));
             $query->where(function ($sub) use ($term): void {
                 $sub->where('name', 'like', "%{$term}%")
-                    ->orWhere('sku', 'like', "%{$term}%");
+                    ->orWhere('sku', 'like', "%{$term}%")
+                    ->orWhere('model_number', 'like', "%{$term}%");
             });
         }
 
@@ -95,6 +96,7 @@ class CatalogController extends Controller
             $query->where(function ($sub) use ($term): void {
                 $sub->where('name', 'like', "%{$term}%")
                     ->orWhere('sku', 'like', "%{$term}%")
+                    ->orWhere('model_number', 'like', "%{$term}%")
                     ->orWhere('short_description', 'like', "%{$term}%");
             });
         }
@@ -135,7 +137,8 @@ class CatalogController extends Controller
             $term = trim((string) $request->input('q'));
             $query->where(function ($sub) use ($term): void {
                 $sub->where('name', 'like', "%{$term}%")
-                    ->orWhere('sku', 'like', "%{$term}%");
+                    ->orWhere('sku', 'like', "%{$term}%")
+                    ->orWhere('model_number', 'like', "%{$term}%");
             });
         }
 
@@ -210,15 +213,17 @@ class CatalogController extends Controller
             ->active()
             ->where(function ($q) use ($term): void {
                 $q->where('name', 'like', "%{$term}%")
-                    ->orWhere('sku', 'like', "%{$term}%");
+                    ->orWhere('sku', 'like', "%{$term}%")
+                    ->orWhere('model_number', 'like', "%{$term}%");
             })
             ->limit(6)
-            ->get(['id', 'name', 'slug', 'sku', 'image']);
+            ->get(['id', 'name', 'slug', 'sku', 'model_number', 'image']);
 
         return response()->json($products->map(fn (Product $p): array => [
             'id' => $p->id,
             'name' => $p->name,
             'sku' => $p->sku,
+            'model_number' => $p->display_model_number,
             'url' => route('products.show', $p->slug),
             'image' => $p->image_url,
         ]));

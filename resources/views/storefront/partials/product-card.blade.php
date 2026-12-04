@@ -27,8 +27,8 @@
             <a href="{{ route('products.show', $product->slug) }}" class="shv-product-title">
                 {{ $product->name }}
             </a>
-            @if(!empty($product->sku))
-                <span class="shv-product-sku" title="{{ $product->sku }}">{{ $product->sku }}</span>
+            @if(!empty($product->display_model_number))
+                <span class="shv-product-sku" title="Model No: {{ $product->display_model_number }}">{{ $product->display_model_number }}</span>
             @endif
         </div>
 
@@ -48,17 +48,9 @@
                 class="shv-card-add-form {{ $cartEntry ? 'd-none' : '' }}" data-ajax-cart-form="1">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
-                <input
-                    type="number"
-                    name="quantity"
-                    class="shv-card-qty-input"
-                    value="{{ $moq }}"
-                    min="{{ $moq }}"
-                    max="10000"
-                    inputmode="numeric"
-                    title="Quantity (Min {{ $moq }})"
-                    aria-label="Quantity for {{ $product->name }}"
-                >
+                <input type="number" name="quantity" class="shv-card-qty-input" value="{{ $moq }}" min="{{ $moq }}"
+                    max="10000" inputmode="numeric" title="Quantity (Min {{ $moq }})"
+                    aria-label="Quantity for {{ $product->name }}">
                 <button type="submit" class="shv-btn-red flex-fill">
                     <i class="fas fa-cart-plus"></i> ADD TO CART
                 </button>
@@ -69,16 +61,9 @@
                     {{ $inCartQty <= $moq ? 'disabled' : '' }}>
                     <i class="fas fa-minus"></i>
                 </button>
-                <input
-                    type="number"
-                    class="shv-stepper-input"
-                    data-step-qty="1"
-                    value="{{ $inCartQty }}"
-                    min="{{ $moq }}"
-                    max="10000"
-                    inputmode="numeric"
-                    aria-label="Cart quantity for {{ $product->name }}"
-                >
+                <input type="number" class="shv-stepper-input" data-step-qty="1" value="{{ $inCartQty }}"
+                    min="{{ $moq }}" max="10000" inputmode="numeric"
+                    aria-label="Cart quantity for {{ $product->name }}">
                 <button type="button" class="shv-stepper-btn" data-step="inc" title="Increase quantity">
                     <i class="fas fa-plus"></i>
                 </button>

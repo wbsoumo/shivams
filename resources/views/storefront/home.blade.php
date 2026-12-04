@@ -43,10 +43,10 @@
                 <div class="shv-hero-actions-bar">
                     <div class="shv-hero-actions">
                         <a href="{{ $primaryBanner->cta_link ?: route('products.index') }}" class="shv-btn-red shv-hero-cta">
-                            Explore Products <i class="fas fa-arrow-right"></i>
+                            Explore Products
                         </a>
                         <a href="{{ route('order.categories') }}" class="shv-btn-outline shv-hero-cta">
-                            Order Bulk Now <i class="fas fa-boxes"></i>
+                            Order Now <i class="fas fa-boxes"></i>
                         </a>
                     </div>
                 </div>

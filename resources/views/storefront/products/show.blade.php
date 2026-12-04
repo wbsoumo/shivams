@@ -44,7 +44,7 @@
                         @if($product->category)
                             <span class="badge badge-light border px-2 py-1">{{ $product->category->name }}</span>
                         @endif
-                        <span class="badge badge-secondary px-2 py-1">SKU: {{ $product->sku }}</span>
+                        <span class="badge badge-secondary px-2 py-1">Model No: {{ $product->display_model_number }}</span>
                         @if($product->is_new_launch)
                             <span class="badge px-2 py-1 text-white" style="background: var(--shv-purple);">New Launch</span>
                         @endif

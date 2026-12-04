@@ -69,7 +69,7 @@
                                                     <div>
                                                         <a href="{{ route('products.show', $p->slug) }}" class="font-weight-bold text-dark d-block">{{ $p->name }}</a>
                                                         <div class="small text-muted">
-                                                            SKU: {{ $p->sku }} &bull;
+                                                            Model No: {{ $p->display_model_number }} &bull;
                                                             <span class="font-weight-bold" style="color: var(--shv-purple);">MOQ: {{ $moq }} {{ $p->unit }}</span>
                                                         </div>
                                                     </div>
