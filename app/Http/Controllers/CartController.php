@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\SiteSetting;
@@ -80,6 +81,7 @@ class CartController extends Controller
                 'quantity' => $cartItem->quantity,
                 'min_order_qty' => $moq,
                 'update_url' => route('cart.update', $cartItem),
+                'remove_url' => route('cart.remove', $cartItem),
                 'cart_count' => $count,
             ]);
         }
@@ -109,42 +111,11 @@ class CartController extends Controller
         $cartItem->update(['quantity' => (int) $validated['quantity']]);
 
         if ($request->expectsJson()) {
-            $activeItems = $cart->items()
-                ->with(['product.category.priceGroup', 'product.priceGroup'])
-                ->whereHas('product', fn ($q) => $q->where('is_active', true))
-                ->get();
-
-            $user = Auth::user();
-            $userModel = $user instanceof User ? $user : null;
-            $currency = SiteSetting::getValue('currency_symbol', '₹') ?? '₹';
-
-            $subtotal = 0.0;
-            $totalQty = 0;
-            $anyVisible = false;
-            foreach ($activeItems as $item) {
-                $totalQty += $item->quantity;
-                if ($item->product) {
-                    $effectivePrice = $this->pricingService->getEffectiveUnitPrice($userModel, $item->product);
-                    if ($effectivePrice !== null) {
-                        $anyVisible = true;
-                        $subtotal += $effectivePrice * $item->quantity;
-                    }
-                }
-            }
-
-            $itemEffectivePrice = $product ? $this->pricingService->getEffectiveUnitPrice($userModel, $product) : null;
-            $itemPriceVisible = $itemEffectivePrice !== null;
-            $lineTotal = ($itemEffectivePrice ?? 0.0) * $cartItem->quantity;
-
-            return response()->json([
-                'message' => 'Order quantity updated.',
+            return response()->json($this->buildCartSummaryPayload($cart, 'Order quantity updated.', [
                 'quantity' => $cartItem->quantity,
                 'moq' => $moq,
-                'line_total_formatted' => $itemPriceVisible ? $currency.number_format($lineTotal, 2) : null,
-                'subtotal_formatted' => $anyVisible ? $currency.number_format($subtotal, 2) : null,
-                'total_quantity' => $totalQty,
-                'cart_count' => $totalQty,
-            ]);
+                'line_total_formatted' => $this->formatProductLineTotal($product, $cartItem->quantity),
+            ]));
         }
 
         return back()->with('success', 'Order quantity updated.');
@@ -153,13 +124,76 @@ class CartController extends Controller
     /**
      * Remove an item from the cart.
      */
-    public function remove(CartItem $cartItem): RedirectResponse
+    public function remove(Request $request, CartItem $cartItem): RedirectResponse|JsonResponse
     {
         $cart = $this->cartService->getCart(false);
         abort_unless($cart && $cartItem->cart_id === $cart->id, 403);
 
         $cartItem->delete();
 
+        if ($request->expectsJson()) {
+            return response()->json($this->buildCartSummaryPayload($cart, 'Product removed from your order cart.', [
+                'removed' => true,
+            ]));
+        }
+
         return back()->with('success', 'Product removed from your order cart.');
+    }
+
+    /**
+     * Build live JSON cart totals payload after update or removal.
+     *
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    private function buildCartSummaryPayload(Cart $cart, string $message, array $extra = []): array
+    {
+        $activeItems = $cart->items()
+            ->with(['product.category.priceGroup', 'product.priceGroup'])
+            ->whereHas('product', fn ($q) => $q->where('is_active', true))
+            ->get();
+
+        $user = Auth::user();
+        $userModel = $user instanceof User ? $user : null;
+        $currency = SiteSetting::getValue('currency_symbol', '₹') ?? '₹';
+
+        $subtotal = 0.0;
+        $totalQty = 0;
+        $anyVisible = false;
+        foreach ($activeItems as $item) {
+            $totalQty += $item->quantity;
+            if ($item->product) {
+                $effectivePrice = $this->pricingService->getEffectiveUnitPrice($userModel, $item->product);
+                if ($effectivePrice !== null) {
+                    $anyVisible = true;
+                    $subtotal += $effectivePrice * $item->quantity;
+                }
+            }
+        }
+
+        return array_merge([
+            'ok' => true,
+            'message' => $message,
+            'subtotal_formatted' => $anyVisible ? $currency.number_format($subtotal, 2) : null,
+            'total_quantity' => $totalQty,
+            'cart_count' => $totalQty,
+            'item_count' => $activeItems->count(),
+        ], $extra);
+    }
+
+    private function formatProductLineTotal(?Product $product, int $quantity): ?string
+    {
+        if (! $product) {
+            return null;
+        }
+        $user = Auth::user();
+        $userModel = $user instanceof User ? $user : null;
+        $effectivePrice = $this->pricingService->getEffectiveUnitPrice($userModel, $product);
+        if ($effectivePrice === null) {
+            return null;
+        }
+        $currency = SiteSetting::getValue('currency_symbol', '₹') ?? '₹';
+
+        return $currency.number_format($effectivePrice * $quantity, 2);
     }
 }

@@ -90,7 +90,7 @@
                                                 </td>
                                             @endif
                                             <td style="vertical-align: middle;">
-                                                <form action="{{ route('cart.update', $item) }}" method="POST" class="shv-cart-qty-form" data-moq="{{ $moq }}">
+                                                <form action="{{ route('cart.update', $item) }}" method="POST" class="shv-cart-qty-form" data-moq="{{ $moq }}" data-remove-url="{{ route('cart.remove', $item) }}">
                                                     @csrf
                                                     @method('PATCH')
                                                     <div class="input-group input-group-sm" style="width: 158px;">
@@ -98,8 +98,7 @@
                                                             <button
                                                                 type="button"
                                                                 class="btn btn-outline-secondary shv-qty-dec"
-                                                                title="Decrease quantity (Min {{ $moq }})"
-                                                                {{ $item->quantity <= $moq ? 'disabled' : '' }}
+                                                                title="Decrease quantity (Removes below Min {{ $moq }})"
                                                             >
                                                                 <i class="fas fa-minus" style="font-size: 10px;"></i>
                                                             </button>
@@ -158,7 +157,7 @@
                         <h5 class="font-weight-bold mb-3">Order Summary</h5>
                         <div class="d-flex justify-content-between small mb-2">
                             <span class="text-muted">Products</span>
-                            <span class="font-weight-bold">{{ $items->count() }}</span>
+                            <span class="font-weight-bold" id="shvCartProductsCount">{{ $items->count() }}</span>
                         </div>
                         <div class="d-flex justify-content-between small mb-3">
                             <span class="text-muted">Total Quantity</span>
@@ -219,14 +218,64 @@ document.addEventListener('DOMContentLoaded', function () {
         const msg = form.querySelector('.shv-moq-msg');
         const row = form.closest('tr');
 
-        function syncButtons(val) {
-            decBtn.disabled = val <= moq;
+        function syncButtons() {
+            if (decBtn) decBtn.disabled = false;
+        }
+
+        async function removeRowItem() {
+            const removeUrl = form.dataset.removeUrl;
+            if (!removeUrl) return;
+
+            if (decBtn) decBtn.disabled = true;
+            try {
+                const body = new FormData();
+                body.append('_method', 'DELETE');
+
+                const res = await fetch(removeUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrf,
+                        'Accept': 'application/json',
+                    },
+                    body: body,
+                });
+
+                if (!res.ok) {
+                    window.location.reload();
+                    return;
+                }
+
+                const data = await res.json();
+                if (data.item_count === 0) {
+                    window.location.reload();
+                    return;
+                }
+
+                row?.remove();
+                const productsCountEl = document.getElementById('shvCartProductsCount');
+                if (productsCountEl && data.item_count !== undefined) {
+                    productsCountEl.textContent = data.item_count;
+                }
+                const totalQtyEl = document.getElementById('shvCartTotalQty');
+                if (totalQtyEl && data.total_quantity !== undefined) {
+                    totalQtyEl.textContent = data.total_quantity + ' pcs';
+                }
+                const subtotalEl = document.getElementById('shvCartSubtotal');
+                if (subtotalEl && data.subtotal_formatted) {
+                    subtotalEl.textContent = data.subtotal_formatted;
+                }
+                document.querySelectorAll('.shv-cart-badge').forEach(b => {
+                    if (data.cart_count !== undefined) b.textContent = data.cart_count;
+                });
+            } catch (e) {
+                window.location.reload();
+            }
         }
 
         async function sendUpdate(newQty) {
             const qty = Math.max(moq, Math.min(10000, parseInt(newQty || moq, 10)));
             input.value = qty;
-            syncButtons(qty);
+            syncButtons();
 
             try {
                 const body = new FormData(form);
@@ -253,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const data = await res.json();
                 if (msg) msg.classList.add('d-none');
                 input.value = data.quantity;
-                syncButtons(data.quantity);
+                syncButtons();
 
                 const lineTotalCell = row?.querySelector('.shv-line-total');
                 if (lineTotalCell && data.line_total_formatted) {
@@ -286,8 +335,7 @@ document.addEventListener('DOMContentLoaded', function () {
         decBtn?.addEventListener('click', function () {
             const current = parseInt(input.value || moq, 10);
             if (current <= moq) {
-                if (msg) msg.classList.remove('d-none');
-                syncButtons(moq);
+                removeRowItem();
                 return;
             }
             sendUpdate(current - 1);
@@ -295,8 +343,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         input?.addEventListener('change', function () {
             const typed = parseInt(input.value || '0', 10);
-            if (isNaN(typed) || typed < moq) {
-                if (msg) msg.classList.remove('d-none');
+            if (!isNaN(typed) && typed < moq) {
+                removeRowItem();
+                return;
+            }
+            if (isNaN(typed)) {
                 input.value = moq;
                 sendUpdate(moq);
                 return;
@@ -308,8 +359,11 @@ document.addEventListener('DOMContentLoaded', function () {
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             const typed = parseInt(input.value || '0', 10);
-            if (isNaN(typed) || typed < moq) {
-                if (msg) msg.classList.remove('d-none');
+            if (!isNaN(typed) && typed < moq) {
+                removeRowItem();
+                return;
+            }
+            if (isNaN(typed)) {
                 input.value = moq;
                 sendUpdate(moq);
                 return;

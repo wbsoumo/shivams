@@ -6,6 +6,7 @@
     $cartEntry = ($cartProductMap ?? [])[$product->id] ?? null;
     $inCartQty = $cartEntry ? max($moq, (int) $cartEntry['quantity']) : $moq;
     $updateUrl = $cartEntry ? route('cart.update', $cartEntry['item_id']) : '';
+    $removeUrl = $cartEntry ? route('cart.remove', $cartEntry['item_id']) : '';
 @endphp
 <div class="shv-product-card" data-category-slug="{{ $product->category?->slug ?? '' }}">
     <a href="{{ route('products.show', $product->slug) }}" class="shv-product-img-wrap">
@@ -35,7 +36,7 @@
         </div>
 
         <div class="shv-price-box" data-ajax-cart-box="1" data-product-id="{{ $product->id }}" data-moq="{{ $moq }}"
-            data-update-url="{{ $updateUrl }}">
+            data-update-url="{{ $updateUrl }}" data-remove-url="{{ $removeUrl }}">
             @if($showProductPrice)
                 <div class="d-flex align-items-baseline flex-wrap mb-2" style="gap: 4px;">
                     <span class="shv-price-current">{{ $currencySymbol }}{{ number_format((float) $priceData['primary'], 2) }}</span>
@@ -58,8 +59,8 @@
             </form>
 
             <div class="shv-card-stepper {{ $cartEntry ? '' : 'd-none' }}" data-card-stepper="1">
-                <button type="button" class="shv-stepper-btn" data-step="dec" title="Decrease quantity (Min {{ $moq }})"
-                    {{ $inCartQty <= $moq ? 'disabled' : '' }}>
+                <button type="button" class="shv-stepper-btn" data-step="dec"
+                    title="Decrease quantity (Removes below Min {{ $moq }})">
                     <i class="fas fa-minus"></i>
                 </button>
                 <input type="number" class="shv-stepper-input" data-step-qty="1" value="{{ $inCartQty }}"

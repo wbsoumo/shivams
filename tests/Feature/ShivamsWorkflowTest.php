@@ -490,7 +490,8 @@ class ShivamsWorkflowTest extends TestCase
 
         // AJAX Add-to-Cart returns MOQ quantity & inline stepper endpoints (no page reload/scroll jump)
         $cable = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
-        $this->postJson(route('cart.add'), [
+        $cartCustomer = User::factory()->priceApproved()->create();
+        $addRes = $this->actingAs($cartCustomer)->postJson(route('cart.add'), [
             'product_id' => $cable->id,
             'quantity' => $cable->min_order_qty,
         ])
@@ -501,7 +502,29 @@ class ShivamsWorkflowTest extends TestCase
                 'quantity' => 10,
                 'min_order_qty' => 10,
             ])
-            ->assertJsonStructure(['item_id', 'update_url', 'cart_count']);
+            ->assertJsonStructure(['item_id', 'update_url', 'remove_url', 'cart_count']);
+
+        // When product is in cart at MOQ, card & cart minus buttons stay enabled with remove URL
+        $removeUrl = $addRes->json('remove_url');
+        $cable->load('category');
+        $this->actingAs($cartCustomer)->get(route('categories.show', $cable->category->slug))
+            ->assertStatus(200)
+            ->assertSee('data-remove-url="'.$removeUrl.'"', false)
+            ->assertSee('Removes below Min 10');
+
+        $this->actingAs($cartCustomer)->get(route('cart.index'))
+            ->assertStatus(200)
+            ->assertSee('data-remove-url="'.$removeUrl.'"', false);
+
+        // Clicking minus below MOQ deletes item cleanly via JSON remove_url
+        $this->actingAs($cartCustomer)->deleteJson($removeUrl)
+            ->assertStatus(200)
+            ->assertJson([
+                'ok' => true,
+                'removed' => true,
+                'cart_count' => 0,
+                'item_count' => 0,
+            ]);
     }
 
     public function test_category_wise_order_pdf_groups_items_and_hides_empty_categories(): void

@@ -144,7 +144,41 @@ document.addEventListener('DOMContentLoaded', function () {
                     qtyEl.textContent = safeQty;
                 }
             }
-            if (decBtn) decBtn.disabled = safeQty <= moq;
+            if (decBtn) decBtn.disabled = false;
+        }
+
+        async function removeFromCart() {
+            const removeUrl = box.dataset.removeUrl;
+            if (!removeUrl) return;
+
+            if (decBtn) decBtn.disabled = true;
+            try {
+                const body = new FormData();
+                body.append('_method', 'DELETE');
+
+                const res = await fetch(removeUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrf,
+                        'Accept': 'application/json',
+                    },
+                    body: body,
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    box.dataset.updateUrl = '';
+                    box.dataset.removeUrl = '';
+                    if (formQtyInput) formQtyInput.value = moq;
+                    if (stepper) stepper.classList.add('d-none');
+                    form?.classList.remove('d-none');
+                    updateCartBadges(data.cart_count ?? 0);
+                }
+            } catch (err) {
+                // Keep UI reactive cleanly
+            } finally {
+                if (decBtn) decBtn.disabled = false;
+            }
         }
 
         if (formQtyInput) {
@@ -180,6 +214,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     const data = await res.json();
                     if (data.update_url) {
                         box.dataset.updateUrl = data.update_url;
+                    }
+                    if (data.remove_url) {
+                        box.dataset.removeUrl = data.remove_url;
                     }
                     syncStepper(data.quantity || moq);
                     form.classList.add('d-none');
@@ -230,7 +267,7 @@ document.addEventListener('DOMContentLoaded', function () {
         decBtn?.addEventListener('click', function () {
             const current = getStepperQty();
             if (current <= moq) {
-                syncStepper(moq);
+                removeFromCart();
                 return;
             }
             updateInlineQty(current - 1);
@@ -238,6 +275,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (qtyEl && 'value' in qtyEl) {
             qtyEl.addEventListener('change', function () {
+                const raw = parseInt(qtyEl.value || '0', 10);
+                if (!Number.isNaN(raw) && raw < moq) {
+                    removeFromCart();
+                    return;
+                }
                 updateInlineQty(clampQty(qtyEl.value));
             });
         }
