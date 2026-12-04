@@ -7,17 +7,18 @@
     $inCartQty = $cartEntry ? max($moq, (int) $cartEntry['quantity']) : $moq;
     $updateUrl = $cartEntry ? route('cart.update', $cartEntry['item_id']) : '';
 @endphp
-<div class="shv-product-card">
+<div class="shv-product-card" data-category-slug="{{ $product->category?->slug ?? '' }}">
     <a href="{{ route('products.show', $product->slug) }}" class="shv-product-img-wrap">
         <img src="{{ $product->image_url }}" alt="{{ $product->name }}" decoding="async">
         @if($product->is_new_launch)
-            <span class="shv-product-badge shv-badge-new">New</span>
+            <span class="shv-corner-ribbon shv-ribbon-new">NEW</span>
         @elseif($product->is_featured)
-            <span class="shv-product-badge shv-badge-featured">Hot</span>
+            <span class="shv-corner-ribbon shv-ribbon-hot">HOT</span>
         @endif
 
         <span class="shv-stock-badge {{ $product->stock > 0 ? 'in-stock' : 'out-of-stock' }}">
-            {{ $product->stock > 0 ? 'In Stock' : 'Out of Stock' }}
+            <span class="shv-stock-dot"></span>
+            <span>{{ $product->stock > 0 ? 'In Stock' : 'Out of Stock' }}</span>
         </span>
     </a>
 

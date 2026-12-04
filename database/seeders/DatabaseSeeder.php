@@ -516,7 +516,7 @@ class DatabaseSeeder extends Seeder
                     'description' => 'Get Best Prices, Bulk Deals & Dedicated Business Support.',
                     'button_text' => 'Contact Us',
                     'button_link' => '#wholesale-inquiry',
-                    'image' => 'uploads/seed/retailer-shop.svg',
+                    'image' => 'uploads/categories/Shivam’s Red-and-White Shopfront.png',
                 ],
             ],
             [
