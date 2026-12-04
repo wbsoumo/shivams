@@ -72,7 +72,7 @@
                                     : null;
                             @endphp
                             <div class="d-flex align-items-baseline flex-wrap" style="gap: 8px;">
-                                <span class="h2 font-weight-bold text-danger mb-0">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline">({{ $rpText }})</span>@endif</span>
+                                <span class="h2 font-weight-bold text-danger mb-0">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline">({{ $currencySymbol }}{{ $rpText }})</span>@endif</span>
                                 @if($priceData['tier'] === 'rp')
                                     <span class="badge badge-light border">Retail Price (RP)</span>
                                 @elseif($priceData['tier'] === 'wp')

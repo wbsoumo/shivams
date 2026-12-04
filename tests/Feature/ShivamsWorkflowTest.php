@@ -887,12 +887,12 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('₹999')
             ->assertDontSee('₹450');
 
-        // Both sees wholesale price in red and retail price in brackets (.shv-price-rp-inline) as ₹450(999)
+        // Both sees wholesale price in red and retail price in brackets (.shv-price-rp-inline) as ₹450(₹999)
         $this->actingAs($bothUser->fresh())
             ->get(route('products.show', $product->slug))
             ->assertStatus(200)
             ->assertSee('shv-price-rp-inline', false)
-            ->assertSeeText('₹450(999)');
+            ->assertSeeText('₹450(₹999)');
 
         // RP-only catalog card also uses the WP .shv-price-current red design without .shv-price-rp-inline
         $this->actingAs($rpUser->fresh())

@@ -47,7 +47,7 @@
                         : null;
                 @endphp
                 <div class="d-flex align-items-baseline flex-wrap mb-2">
-                    <span class="shv-price-current">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline">({{ $rpText }})</span>@endif</span>
+                    <span class="shv-price-current">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline">({{ $currencySymbol }}{{ $rpText }})</span>@endif</span>
                 </div>
             @endif
 
