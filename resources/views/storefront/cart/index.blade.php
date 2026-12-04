@@ -34,119 +34,136 @@
         @endphp
         <div class="row">
             <div class="col-lg-8 mb-4">
-                <div class="card border-0 shadow-sm" style="border-radius: 16px;">
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table mb-0">
-                                <thead class="bg-light small">
-                                    <tr>
-                                        <th>Product</th>
-                                        @if($anyVisiblePrices)
-                                            <th>Unit Price</th>
-                                        @endif
-                                        <th style="width: 215px;">Order Quantity</th>
-                                        @if($anyVisiblePrices)
-                                            <th class="text-right">Total</th>
-                                        @endif
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @php $subtotal = 0; $totalQty = 0; @endphp
-                                    @foreach($items as $item)
-                                        @php
-                                            $p = $item->product;
-                                            $moq = max(1, (int) $p->min_order_qty);
-                                            $priceData = $pricingService->getPriceDisplayData($authUser, $p);
-                                            $itemPriceVisible = $priceData['visible'];
-                                            $unitPrice = (float) ($priceData['primary'] ?? 0.0);
-                                            $lineTotal = $itemPriceVisible ? ($unitPrice * $item->quantity) : 0.0;
-                                            $subtotal += $lineTotal;
-                                            $totalQty += $item->quantity;
-                                        @endphp
-                                        <tr data-cart-row="{{ $item->id }}">
-                                            <td style="vertical-align: middle;">
-                                                <div class="d-flex align-items-center" style="gap: 12px;">
-                                                    <img src="{{ $p->image_url }}" alt="{{ $p->name }}" style="width: 56px; height: 56px; object-fit: contain; background: #F9FAFB; border-radius: 10px; padding: 4px;">
-                                                    <div>
-                                                        <a href="{{ route('products.show', $p->slug) }}" class="font-weight-bold text-dark d-block">{{ $p->name }}</a>
-                                                        <div class="small text-muted">
-                                                            Model No: {{ $p->display_model_number }} &bull;
-                                                            <span class="font-weight-bold" style="color: var(--shv-purple);">MOQ: {{ $moq }} {{ $p->unit }}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            @if($anyVisiblePrices)
-                                                <td style="vertical-align: middle;">
-                                                    @if($itemPriceVisible)
-                                                        <span>{{ $currencySymbol }}{{ number_format($unitPrice, 2) }}</span>
-                                                        @if($priceData['secondary_rp'] !== null)
-                                                            <span class="small text-muted d-block">(RP: {{ $currencySymbol }}{{ number_format((float) $priceData['secondary_rp'], 2) }})</span>
-                                                        @endif
-                                                    @else
-                                                        <span class="text-muted small">Price Hidden</span>
-                                                    @endif
-                                                </td>
-                                            @endif
-                                            <td style="vertical-align: middle;">
-                                                <form action="{{ route('cart.update', $item) }}" method="POST" class="shv-cart-qty-form" data-moq="{{ $moq }}" data-remove-url="{{ route('cart.remove', $item) }}">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <div class="input-group input-group-sm" style="width: 158px;">
-                                                        <div class="input-group-prepend">
-                                                            <button
-                                                                type="button"
-                                                                class="btn btn-outline-secondary shv-qty-dec"
-                                                                title="Decrease quantity (Removes below Min {{ $moq }})"
-                                                            >
-                                                                <i class="fas fa-minus" style="font-size: 10px;"></i>
-                                                            </button>
-                                                        </div>
-                                                        <input
-                                                            type="number"
-                                                            name="quantity"
-                                                            value="{{ $item->quantity }}"
-                                                            min="{{ $moq }}"
-                                                            max="10000"
-                                                            class="form-control text-center font-weight-bold shv-qty-input"
-                                                            aria-label="Quantity for {{ $p->name }}"
-                                                        >
-                                                        <div class="input-group-append">
-                                                            <button type="button" class="btn btn-outline-secondary shv-qty-inc" title="Increase quantity">
-                                                                <i class="fas fa-plus" style="font-size: 10px;"></i>
-                                                            </button>
-                                                            <button type="submit" class="btn btn-outline-danger shv-qty-save" title="Save quantity">
-                                                                <i class="fas fa-check" style="font-size: 10px;"></i>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div class="text-danger shv-moq-msg d-none" style="font-size: 11px; margin-top: 4px;">
-                                                        Min order qty is {{ $moq }} {{ $p->unit }}
-                                                    </div>
-                                                </form>
-                                            </td>
-                                            @if($anyVisiblePrices)
-                                                <td class="text-right font-weight-bold text-danger shv-line-total" style="vertical-align: middle;">
-                                                    @if($itemPriceVisible)
-                                                        {{ $currencySymbol }}{{ number_format($lineTotal, 2) }}
-                                                    @else
-                                                        <span class="text-muted font-weight-normal small">—</span>
-                                                    @endif
-                                                </td>
-                                            @endif
-                                            <td class="text-right" style="vertical-align: middle;">
-                                                <form action="{{ route('cart.remove', $item) }}" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm text-danger" title="Remove"><i class="fas fa-trash"></i></button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 16px;">
+                    @if($anyVisiblePrices)
+                        <div class="shv-cart-grid-head has-prices d-none d-md-grid bg-light small font-weight-bold text-muted px-3 py-2 border-bottom">
+                            <div>Product</div>
+                            <div>Unit Price</div>
+                            <div>Order Quantity</div>
+                            <div class="text-right">Total</div>
+                            <div></div>
                         </div>
+                    @else
+                        <div class="shv-cart-grid-head d-none d-md-grid bg-light small font-weight-bold text-muted px-3 py-2 border-bottom">
+                            <div>Product</div>
+                            <div>Order Quantity</div>
+                            <div></div>
+                        </div>
+                    @endif
+
+                    <div class="shv-cart-list">
+                        @php $subtotal = 0; $totalQty = 0; @endphp
+                        @foreach($items as $item)
+                            @php
+                                $p = $item->product;
+                                $moq = max(1, (int) $p->min_order_qty);
+                                $priceData = $pricingService->getPriceDisplayData($authUser, $p);
+                                $itemPriceVisible = $priceData['visible'];
+                                $unitPrice = (float) ($priceData['primary'] ?? 0.0);
+                                $lineTotal = $itemPriceVisible ? ($unitPrice * $item->quantity) : 0.0;
+                                $subtotal += $lineTotal;
+                                $totalQty += $item->quantity;
+                            @endphp
+                            <div class="shv-cart-item {{ $anyVisiblePrices ? 'has-prices' : '' }}" data-cart-row="{{ $item->id }}">
+                                <!-- Product Info + Mobile Top Remove -->
+                                <div class="shv-cart-product-cell">
+                                    <a href="{{ route('products.show', $p->slug) }}" class="shv-cart-thumb">
+                                        <img src="{{ $p->image_url }}" alt="{{ $p->name }}">
+                                    </a>
+                                    <div class="min-w-0 flex-fill">
+                                        <a href="{{ route('products.show', $p->slug) }}" class="font-weight-bold text-dark d-block" style="line-height: 1.3;">{{ $p->name }}</a>
+                                        <div class="small text-muted mt-1">
+                                            Model No: {{ $p->display_model_number }}
+                                        </div>
+                                        <div class="small font-weight-bold mt-1" style="color: var(--shv-purple);">
+                                            MOQ: {{ $moq }} {{ $p->unit }}
+                                        </div>
+                                    </div>
+                                    <form action="{{ route('cart.remove', $item) }}" method="POST" class="d-md-none flex-shrink-0">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-light border text-danger" title="Remove"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+
+                                @if($anyVisiblePrices)
+                                    <!-- Unit Price -->
+                                    <div class="shv-cart-unit-cell">
+                                        <span class="d-md-none text-muted small mr-1">Rate:</span>
+                                        @if($itemPriceVisible)
+                                            <span class="font-weight-bold text-dark">{{ $currencySymbol }}{{ number_format($unitPrice, 2) }}</span>
+                                            @if($priceData['secondary_rp'] !== null)
+                                                <span class="small text-muted d-md-block">(RP: {{ $currencySymbol }}{{ number_format((float) $priceData['secondary_rp'], 2) }})</span>
+                                            @endif
+                                        @else
+                                            <span class="text-muted small">Price Hidden</span>
+                                        @endif
+                                    </div>
+                                @endif
+
+                                <!-- Quantity Controls -->
+                                <div class="shv-cart-qty-cell">
+                                    <form action="{{ route('cart.update', $item) }}" method="POST" class="shv-cart-qty-form" data-moq="{{ $moq }}" data-remove-url="{{ route('cart.remove', $item) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <div class="input-group input-group-sm" style="width: 148px;">
+                                            <div class="input-group-prepend">
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-outline-secondary shv-qty-dec"
+                                                    title="Decrease quantity (Removes below Min {{ $moq }})"
+                                                >
+                                                    <i class="fas fa-minus" style="font-size: 10px;"></i>
+                                                </button>
+                                            </div>
+                                            <input
+                                                type="number"
+                                                name="quantity"
+                                                value="{{ $item->quantity }}"
+                                                min="{{ $moq }}"
+                                                max="10000"
+                                                class="form-control text-center font-weight-bold shv-qty-input"
+                                                aria-label="Quantity for {{ $p->name }}"
+                                            >
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-outline-secondary shv-qty-inc" title="Increase quantity">
+                                                    <i class="fas fa-plus" style="font-size: 10px;"></i>
+                                                </button>
+                                                <button type="submit" class="btn btn-outline-danger shv-qty-save" title="Save quantity">
+                                                    <i class="fas fa-check" style="font-size: 10px;"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="text-danger shv-moq-msg d-none" style="font-size: 11px; margin-top: 4px;">
+                                            Min order qty is {{ $moq }} {{ $p->unit }}
+                                        </div>
+                                    </form>
+                                </div>
+
+                                @if($anyVisiblePrices)
+                                    <!-- Line Total -->
+                                    <div class="shv-cart-total-cell">
+                                        <span class="d-md-none text-muted small mr-1">Total:</span>
+                                        <span class="font-weight-bold text-danger shv-line-total">
+                                            @if($itemPriceVisible)
+                                                {{ $currencySymbol }}{{ number_format($lineTotal, 2) }}
+                                            @else
+                                                <span class="text-muted font-weight-normal small">—</span>
+                                            @endif
+                                        </span>
+                                    </div>
+                                @endif
+
+                                <!-- Desktop Trash Remove -->
+                                <div class="d-none d-md-flex justify-content-end align-items-center">
+                                    <form action="{{ route('cart.remove', $item) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm text-danger" title="Remove"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -216,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const decBtn = form.querySelector('.shv-qty-dec');
         const incBtn = form.querySelector('.shv-qty-inc');
         const msg = form.querySelector('.shv-moq-msg');
-        const row = form.closest('tr');
+        const row = form.closest('[data-cart-row]');
 
         function syncButtons() {
             if (decBtn) decBtn.disabled = false;
