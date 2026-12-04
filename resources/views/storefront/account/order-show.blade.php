@@ -6,7 +6,7 @@
 <div class="shv-container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
         <div>
-            <a href="{{ route('account.dashboard') }}" class="small text-muted"><i class="fas fa-arrow-left mr-1"></i> Back to My Account</a>
+            <a href="{{ route('account.section', 'orders') }}" class="small text-muted"><i class="fas fa-arrow-left mr-1"></i> Back to My Orders</a>
             <h1 class="h4 font-weight-bold mt-1 mb-0">Order {{ $order->order_number }}</h1>
         </div>
         <div class="d-flex align-items-center" style="gap: 10px;">

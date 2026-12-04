@@ -47,6 +47,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Customer Account & Order Checkout (Authenticated)
 Route::middleware(['auth'])->group(function (): void {
     Route::get('/account', [AccountController::class, 'dashboard'])->name('account.dashboard');
+    Route::get('/account/{section}', [AccountController::class, 'dashboard'])
+        ->whereIn('section', ['overview', 'orders', 'price-access', 'profile', 'security'])
+        ->name('account.section');
     Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
     Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
     Route::post('/account/request-price-access', [AccountController::class, 'requestPriceAccess'])->name('account.price-access.request');

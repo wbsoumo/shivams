@@ -963,15 +963,36 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($admin)->get(route('admin.customers.show', $customer))->assertStatus(200)->assertSee('Task Restrictions');
         $this->actingAs($admin)->get(route('admin.customers.edit', $customer))->assertStatus(200)->assertSee('Allowed Price Tier');
 
-        // Structured My Account sections load for active customer
+        // Section-wise My Account pages load independently instead of everything on one page
         $this->actingAs($customer)
             ->get(route('account.dashboard'))
             ->assertStatus(200)
-            ->assertSee('Account Permissions')
-            ->assertSee('Price Access &amp; Rate Tier', false)
+            ->assertSee('Registered Business Summary')
+            ->assertDontSee('Confirm New Password');
+
+        $this->actingAs($customer)
+            ->get(route('account.section', 'orders'))
+            ->assertStatus(200)
             ->assertSee('My Orders &amp; Invoices', false)
+            ->assertDontSee('Registered Business Summary');
+
+        $this->actingAs($customer)
+            ->get(route('account.section', 'price-access'))
+            ->assertStatus(200)
+            ->assertSee('Account Permissions &amp; Restrictions', false)
+            ->assertDontSee('Confirm New Password');
+
+        $this->actingAs($customer)
+            ->get(route('account.section', 'profile'))
+            ->assertStatus(200)
             ->assertSee('Business, GST &amp; Delivery Details', false)
-            ->assertSee('Security &amp; Password', false);
+            ->assertDontSee('Confirm New Password');
+
+        $this->actingAs($customer)
+            ->get(route('account.section', 'security'))
+            ->assertStatus(200)
+            ->assertSee('Confirm New Password')
+            ->assertDontSee('Registered Business Summary');
 
         // 1. Only Login Block
         $this->actingAs($admin)->patch(route('admin.customers.restrictions', $customer), [

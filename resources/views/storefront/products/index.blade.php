@@ -78,7 +78,7 @@
                         @endauth
                     </div>
                     @auth
-                        <a href="{{ route('account.dashboard') }}#price-access" class="shv-btn-purple py-1 px-3" style="font-size: 12px;">Request Price Access</a>
+                        <a href="{{ route('account.section', 'price-access') }}" class="shv-btn-purple py-1 px-3" style="font-size: 12px;">Request Price Access</a>
                     @else
                         <a href="{{ route('login') }}" class="shv-btn-purple py-1 px-3" style="font-size: 12px;">Login</a>
                     @endauth

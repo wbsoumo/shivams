@@ -18,12 +18,15 @@ class AccountController extends Controller
     public function __construct(public OrderPdfService $pdfService) {}
 
     /**
-     * Customer account overview & profile page.
+     * Customer account section-wise dashboard.
      */
-    public function dashboard(): View
+    public function dashboard(Request $request, string $section = 'overview'): View
     {
         $user = Auth::user();
-        $recentOrders = $user->orders()->withCount('items')->latest()->limit(15)->get();
+        $allowedSections = ['overview', 'orders', 'price-access', 'profile', 'security'];
+        $candidate = (string) ($request->query('section') ?: $section);
+        $activeSection = in_array($candidate, $allowedSections, true) ? $candidate : 'overview';
+
         $orderStats = [
             'total_orders' => $user->orders()->count(),
             'pending_orders' => $user->orders()->whereIn('status', ['Pending', 'Confirmed', 'Processing', 'Shipped'])->count(),
@@ -31,8 +34,15 @@ class AccountController extends Controller
             'authorized_total' => (float) $user->orders()->where('price_authorized', true)->sum('total_amount'),
         ];
 
+        $recentOrders = $activeSection === 'orders'
+            ? $user->orders()->withCount('items')->latest()->paginate(12)->withQueryString()
+            : ($activeSection === 'overview'
+                ? $user->orders()->withCount('items')->latest()->limit(3)->get()
+                : collect());
+
         return view('storefront.account.dashboard', [
             'user' => $user,
+            'activeSection' => $activeSection,
             'recentOrders' => $recentOrders,
             'orderStats' => $orderStats,
         ]);
