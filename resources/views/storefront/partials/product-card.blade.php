@@ -26,15 +26,14 @@
     </a>
 
     <div class="shv-product-body">
-        <div class="shv-product-category">{{ $product->category?->name ?? 'Accessory' }}</div>
+        @if(!empty($product->display_model_number))
+            <div class="shv-product-category" title="Model No: {{ $product->display_model_number }}">{{ $product->display_model_number }}</div>
+        @endif
 
         <div class="shv-product-title-row">
             <a href="{{ route('products.show', $product->slug) }}" class="shv-product-title">
                 {{ $product->name }}
             </a>
-            @if(!empty($product->display_model_number))
-                <span class="shv-product-sku" title="Model No: {{ $product->display_model_number }}">{{ $product->display_model_number }}</span>
-            @endif
         </div>
 
         <div class="shv-price-box" data-ajax-cart-box="1" data-product-id="{{ $product->id }}" data-moq="{{ $moq }}"

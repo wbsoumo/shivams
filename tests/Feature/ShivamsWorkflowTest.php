@@ -589,6 +589,7 @@ class ShivamsWorkflowTest extends TestCase
         $home->assertSee('Order Now');
         $home->assertDontSee('Order Bulk Now');
         $home->assertSee('SH-EB30');
+        $home->assertDontSee('shv-product-sku', false);
 
         $detail = $this->get(route('products.show', $product->slug))->assertStatus(200);
         $detail->assertSee('Model No: SH-EB30');

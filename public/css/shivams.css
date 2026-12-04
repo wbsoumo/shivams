@@ -583,10 +583,10 @@ a:visited {
     background: linear-gradient(135deg, #FFF3F4 0%, #FFFFFF 55%, #FFF4F5 100%);
     border: 1px solid #F5D6DA;
     border-radius: 20px;
-    padding: 16px 14px;
+    padding: 14px 12px;
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
-    gap: 14px;
+    grid-template-columns: 145px minmax(0, 1fr);
+    gap: 12px;
     align-items: center;
     box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
 }
@@ -599,14 +599,16 @@ a:visited {
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: visible;
 }
 
 .shv-retailer-media img {
     width: 100%;
-    max-width: 300px;
+    max-width: 420px;
     height: auto;
     display: block;
     margin: 0 auto;
+    transform: scale(1.1);
     mix-blend-mode: multiply;
     filter: drop-shadow(0 8px 14px rgba(17, 24, 39, 0.14));
 }
@@ -653,8 +655,8 @@ a:visited {
 
 @media (min-width: 480px) {
     .shv-retailer-card {
-        grid-template-columns: 145px minmax(0, 1fr);
-        padding: 18px 18px;
+        grid-template-columns: 205px minmax(0, 1fr);
+        padding: 16px 18px;
         gap: 18px;
     }
 
@@ -1769,9 +1771,9 @@ a:visited {
     }
 
     .shv-retailer-card {
-        grid-template-columns: 270px 1fr;
-        padding: 24px 36px;
-        gap: 32px;
+        grid-template-columns: 330px 1fr;
+        padding: 22px 32px;
+        gap: 28px;
     }
 
     .shv-retailer-sub {
@@ -1904,7 +1906,7 @@ a:visited {
     }
 
     .shv-retailer-card {
-        grid-template-columns: 280px 1fr;
+        grid-template-columns: 370px 1fr;
         padding: 24px 40px;
         gap: 36px;
     }
@@ -1957,7 +1959,7 @@ a:visited {
     }
 
     .shv-retailer-card {
-        grid-template-columns: 300px 1fr;
+        grid-template-columns: 410px 1fr;
         padding: 26px 48px;
         gap: 40px;
     }
