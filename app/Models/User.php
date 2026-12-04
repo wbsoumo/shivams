@@ -29,6 +29,12 @@ class User extends Authenticatable
         'state',
         'pincode',
         'is_active',
+        'block_login',
+        'block_orders',
+        'block_price_access',
+        'block_profile_edit',
+        'block_inquiry',
+        'block_reason',
         'price_access',
         'price_tier',
         'price_access_requested_at',
@@ -52,6 +58,11 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'block_login' => 'boolean',
+            'block_orders' => 'boolean',
+            'block_price_access' => 'boolean',
+            'block_profile_edit' => 'boolean',
+            'block_inquiry' => 'boolean',
             'price_access' => 'boolean',
             'price_access_requested_at' => 'datetime',
         ];
@@ -74,6 +85,10 @@ class User extends Authenticatable
             return true;
         }
 
+        if ($this->isPriceBlocked()) {
+            return false;
+        }
+
         $mode = $visibilityMode ?? SiteSetting::getValue('price_visibility_mode', 'category_toggle');
 
         return match ($mode) {
@@ -84,6 +99,94 @@ class User extends Authenticatable
                 || PriceGroup::query()->where('price_visible', true)->exists(),
             default => $this->is_active && $this->price_access,
         };
+    }
+
+    public function isFullyBlocked(): bool
+    {
+        return ! $this->is_active;
+    }
+
+    public function isLoginBlocked(): bool
+    {
+        return ! $this->is_active || (bool) $this->block_login;
+    }
+
+    public function isOrderBlocked(): bool
+    {
+        return ! $this->is_active || (bool) $this->block_orders;
+    }
+
+    public function isPriceBlocked(): bool
+    {
+        return ! $this->is_active || (bool) $this->block_price_access;
+    }
+
+    public function isProfileEditBlocked(): bool
+    {
+        return ! $this->is_active || (bool) $this->block_profile_edit;
+    }
+
+    public function isInquiryBlocked(): bool
+    {
+        return ! $this->is_active || (bool) $this->block_inquiry;
+    }
+
+    public function hasAnyRestriction(): bool
+    {
+        return ! $this->is_active
+            || (bool) $this->block_login
+            || (bool) $this->block_orders
+            || (bool) $this->block_price_access
+            || (bool) $this->block_profile_edit
+            || (bool) $this->block_inquiry;
+    }
+
+    /**
+     * List active restriction labels for Admin and Customer display.
+     *
+     * @return list<string>
+     */
+    public function activeRestrictionLabels(): array
+    {
+        if (! $this->is_active) {
+            return ['Full Account Block (Suspended)'];
+        }
+
+        $labels = [];
+        if ($this->block_login) {
+            $labels[] = 'Login Blocked';
+        }
+        if ($this->block_orders) {
+            $labels[] = 'New Order Place Blocked';
+        }
+        if ($this->block_price_access) {
+            $labels[] = 'Price Viewing Blocked';
+        }
+        if ($this->block_profile_edit) {
+            $labels[] = 'Profile & Password Edit Blocked';
+        }
+        if ($this->block_inquiry) {
+            $labels[] = 'Wholesale Inquiries Blocked';
+        }
+
+        return $labels;
+    }
+
+    /**
+     * Build a clear, customer-facing explanation when a task is blocked.
+     */
+    public function blockMessage(string $actionLabel = 'this action'): string
+    {
+        $prefix = ! $this->is_active
+            ? 'Your account has been suspended/blocked by Admin.'
+            : 'Your account is restricted from '.$actionLabel.'.';
+
+        $reason = trim((string) ($this->block_reason ?? ''));
+        if ($reason !== '') {
+            return $prefix.' Reason: '.$reason;
+        }
+
+        return $prefix." Please contact Shivam's support for assistance.";
     }
 
     /**

@@ -2,10 +2,10 @@
 
 @section('title', 'Edit Customer')
 @section('page_title', 'Edit Customer: '.$customer->name)
-@section('page_subtitle', 'Update business details, account status & wholesale price access permissions')
+@section('page_subtitle', 'Update business details, WP/RP price access tier & granular task restrictions')
 
 @section('page_actions')
-    <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-sm btn-light border"><i class="fas fa-arrow-left"></i> Back to Profile</a>
+    <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-sm btn-light border"><i class="fas fa-arrow-left"></i> Back to Control Center</a>
 @endsection
 
 @section('content')
@@ -18,9 +18,9 @@
         @method('PUT')
 
         <div class="row">
-            <div class="col-lg-8">
-                <div class="card">
-                    <div class="card-header"><h3 class="card-title"><i class="fas fa-user text-danger"></i> Customer &amp; Business Profile</h3></div>
+            <div class="col-lg-7">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white"><h3 class="card-title font-weight-bold"><i class="fas fa-user text-danger mr-1"></i> Customer &amp; Business Profile</h3></div>
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-6 form-group">
@@ -76,16 +76,10 @@
                 </div>
             </div>
 
-            <div class="col-lg-4">
-                <div class="card">
-                    <div class="card-header"><h3 class="card-title"><i class="fas fa-shield-alt text-danger"></i> Permissions &amp; Notes</h3></div>
+            <div class="col-lg-5">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-white"><h3 class="card-title font-weight-bold"><i class="fas fa-tags mr-1" style="color: #5B21B6;"></i> Price Access &amp; Tier</h3></div>
                     <div class="card-body">
-                        <div class="custom-control custom-switch mb-3">
-                            <input class="custom-control-input" type="checkbox" id="cust_active" name="is_active" value="1" {{ old('is_active', $customer->is_active) ? 'checked' : '' }}>
-                            <label class="custom-control-label font-weight-bold" for="cust_active">Account Active</label>
-                            <div class="small text-muted">Blocked users cannot sign in.</div>
-                        </div>
-
                         <div class="custom-control custom-switch mb-3">
                             <input class="custom-control-input" type="checkbox" id="cust_price" name="price_access" value="1" {{ old('price_access', $customer->price_access) ? 'checked' : '' }}>
                             <label class="custom-control-label font-weight-bold" style="color: #5B21B6;" for="cust_price">Enable Price Access</label>
@@ -93,7 +87,7 @@
                         </div>
 
                         <div class="form-group mb-3">
-                            <label class="font-weight-bold">Allowed Price Tier (WP / RP / Both)</label>
+                            <label class="font-weight-bold small">Allowed Price Tier (WP / RP / Both)</label>
                             @php $tierVal = old('price_tier', $customer->price_tier ?: 'default'); @endphp
                             <select name="price_tier" class="form-control">
                                 <option value="default" {{ $tierVal === 'default' ? 'selected' : '' }}>Follow System Default (Settings)</option>
@@ -101,12 +95,46 @@
                                 <option value="rp" {{ $tierVal === 'rp' ? 'selected' : '' }}>Retail Price (RP) Only</option>
                                 <option value="both" {{ $tierVal === 'both' ? 'selected' : '' }}>Both WP &amp; RP [WP (RP)]</option>
                             </select>
-                            <div class="small text-muted mt-1">Controls whether this customer sees WP, RP, or both WP + (RP).</div>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold">Admin / Price Request Note</label>
+                            <textarea name="price_access_note" rows="2" class="form-control">{{ old('price_access_note', $customer->price_access_note) }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white"><h3 class="card-title font-weight-bold"><i class="fas fa-shield-alt text-danger mr-1"></i> Account Status &amp; Task Restrictions</h3></div>
+                    <div class="card-body small">
+                        <div class="custom-control custom-switch mb-2">
+                            <input class="custom-control-input" type="checkbox" id="cust_active" name="is_active" value="1" {{ old('is_active', $customer->is_active) ? 'checked' : '' }}>
+                            <label class="custom-control-label font-weight-bold text-success" for="cust_active">Account Active (Turn OFF for Full Block)</label>
+                        </div>
+                        <div class="custom-control custom-switch mb-2">
+                            <input class="custom-control-input" type="checkbox" id="edit_blk_login" name="block_login" value="1" {{ old('block_login', $customer->block_login) ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="edit_blk_login">Block Login Only</label>
+                        </div>
+                        <div class="custom-control custom-switch mb-2">
+                            <input class="custom-control-input" type="checkbox" id="edit_blk_orders" name="block_orders" value="1" {{ old('block_orders', $customer->block_orders) ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="edit_blk_orders">Block Placing New Orders</label>
+                        </div>
+                        <div class="custom-control custom-switch mb-2">
+                            <input class="custom-control-input" type="checkbox" id="edit_blk_price" name="block_price_access" value="1" {{ old('block_price_access', $customer->block_price_access) ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="edit_blk_price">Block Viewing Prices</label>
+                        </div>
+                        <div class="custom-control custom-switch mb-2">
+                            <input class="custom-control-input" type="checkbox" id="edit_blk_profile" name="block_profile_edit" value="1" {{ old('block_profile_edit', $customer->block_profile_edit) ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="edit_blk_profile">Block Profile &amp; Password Edit</label>
+                        </div>
+                        <div class="custom-control custom-switch mb-3">
+                            <input class="custom-control-input" type="checkbox" id="edit_blk_inquiry" name="block_inquiry" value="1" {{ old('block_inquiry', $customer->block_inquiry) ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="edit_blk_inquiry">Block Wholesale Inquiries</label>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label>Admin / Price Access Note</label>
-                            <textarea name="price_access_note" rows="3" class="form-control">{{ old('price_access_note', $customer->price_access_note) }}</textarea>
+                            <label class="font-weight-bold">Block Reason (Visible to Customer)</label>
+                            <textarea name="block_reason" rows="2" class="form-control" placeholder="Optional explanation shown if blocked...">{{ old('block_reason', $customer->block_reason) }}</textarea>
                         </div>
 
                         <button type="submit" class="btn btn-shivam btn-block py-2 font-weight-bold" style="height: 42px;">

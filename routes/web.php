@@ -117,6 +117,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::patch('customers/{customer}/toggle-active', [AdminCustomerController::class, 'toggleActive'])->name('customers.toggle-active');
         Route::patch('customers/{customer}/toggle-price-access', [AdminCustomerController::class, 'togglePriceAccess'])->name('customers.toggle-price-access');
         Route::patch('customers/{customer}/price-tier', [AdminCustomerController::class, 'updatePriceTier'])->name('customers.price-tier');
+        Route::patch('customers/{customer}/restrictions', [AdminCustomerController::class, 'updateRestrictions'])->name('customers.restrictions');
 
         // Reels Section Management
         Route::resource('reels', AdminReelController::class)->except(['show']);

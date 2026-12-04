@@ -181,9 +181,15 @@
                         </div>
 
                         @auth
-                            <a href="{{ route('checkout.index') }}" class="shv-btn-red w-100 py-2">
-                                Proceed to Submit Order <i class="fas fa-arrow-right"></i>
-                            </a>
+                            @if(auth()->user()->isOrderBlocked())
+                                <div class="alert alert-danger small mb-0">
+                                    <i class="fas fa-ban mr-1"></i> {{ auth()->user()->blockMessage('placing new orders') }}
+                                </div>
+                            @else
+                                <a href="{{ route('checkout.index') }}" class="shv-btn-red w-100 py-2">
+                                    Proceed to Submit Order <i class="fas fa-arrow-right"></i>
+                                </a>
+                            @endif
                         @else
                             <a href="{{ route('login') }}" class="shv-btn-red w-100 py-2 mb-2">
                                 Login to Submit Order <i class="fas fa-arrow-right"></i>

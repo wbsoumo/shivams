@@ -49,6 +49,16 @@ class CartController extends Controller
      */
     public function add(Request $request): RedirectResponse|JsonResponse
     {
+        $authUser = Auth::user();
+        if ($authUser instanceof User && $authUser->isOrderBlocked()) {
+            $message = $authUser->blockMessage('placing new orders');
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => $message], 403);
+            }
+
+            return back()->with('error', $message);
+        }
+
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:10000'],

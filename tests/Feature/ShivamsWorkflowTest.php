@@ -945,4 +945,140 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertSee('499.00');
     }
+
+    public function test_granular_user_blocks_admin_control_center_and_my_account_sections(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $customer = User::factory()->create([
+            'name' => 'Suresh Mobile Center',
+            'mobile' => '9777888999',
+            'is_active' => true,
+            'price_access' => true,
+            'price_tier' => 'both',
+        ]);
+
+        // Recreated Admin Customer pages load cleanly
+        $this->actingAs($admin)->get(route('admin.customers.index'))->assertStatus(200)->assertSee('Blocked / Restricted');
+        $this->actingAs($admin)->get(route('admin.customers.show', $customer))->assertStatus(200)->assertSee('Task Restrictions');
+        $this->actingAs($admin)->get(route('admin.customers.edit', $customer))->assertStatus(200)->assertSee('Allowed Price Tier');
+
+        // Structured My Account sections load for active customer
+        $this->actingAs($customer)
+            ->get(route('account.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Account Permissions')
+            ->assertSee('Price Access &amp; Rate Tier', false)
+            ->assertSee('My Orders &amp; Invoices', false)
+            ->assertSee('Business, GST &amp; Delivery Details', false)
+            ->assertSee('Security &amp; Password', false);
+
+        // 1. Only Login Block
+        $this->actingAs($admin)->patch(route('admin.customers.restrictions', $customer), [
+            'preset' => 'login_only',
+            'block_reason' => 'Verify KYC documents',
+        ])->assertRedirect();
+
+        $customer->refresh();
+        $this->assertTrue($customer->is_active);
+        $this->assertTrue($customer->block_login);
+        auth()->logout();
+
+        $this->post(route('login.submit'), [
+            'login' => '9777888999',
+            'password' => 'password',
+        ])->assertSessionHasErrors('login');
+
+        // Middleware logs out active session if login is blocked
+        $this->actingAs($customer)
+            ->get(route('account.dashboard'))
+            ->assertRedirect(route('login'));
+
+        // 2. New Order Place Block (can still log in & view dashboard, cannot add/checkout)
+        $this->actingAs($admin)->patch(route('admin.customers.restrictions', $customer), [
+            'preset' => 'orders_only',
+            'block_reason' => 'Pending invoice dues',
+        ])->assertRedirect();
+
+        $customer->refresh();
+        $this->assertFalse($customer->block_login);
+        $this->assertTrue($customer->block_orders);
+
+        $this->actingAs($customer)
+            ->get(route('account.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('New Order Place Blocked')
+            ->assertSee('Pending invoice dues');
+
+        $this->actingAs($customer)
+            ->postJson(route('cart.add'), ['product_id' => $product->id, 'quantity' => 5])
+            ->assertStatus(403)
+            ->assertJsonFragment(['ok' => false]);
+
+        $this->actingAs($customer)
+            ->get(route('checkout.index'))
+            ->assertRedirect(route('account.dashboard'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($customer)
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Suresh Mobile Center',
+                'mobile' => '9777888999',
+                'address' => '10 Main Road',
+            ])
+            ->assertRedirect(route('account.dashboard'))
+            ->assertSessionHas('error');
+
+        // 3. Price Viewing Block hides prices even when public/approved
+        SiteSetting::setValue('price_visibility_mode', 'public', 'pricing');
+        $this->actingAs($admin)->patch(route('admin.customers.restrictions', $customer), [
+            'preset' => 'price_only',
+            'block_reason' => 'Rates temporarily locked',
+        ])->assertRedirect();
+
+        $this->actingAs($customer->fresh())
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertDontSee('499.00');
+
+        // 4. Custom Profile Edit & Inquiry Block
+        $this->actingAs($admin)->patch(route('admin.customers.restrictions', $customer), [
+            'preset' => 'custom',
+            'block_profile_edit' => '1',
+            'block_inquiry' => '1',
+            'block_reason' => 'Locked for audit',
+        ])->assertRedirect();
+
+        $this->actingAs($customer->fresh())
+            ->put(route('account.profile.update'), [
+                'name' => 'Changed Name',
+                'business_type' => 'retailer',
+                'mobile' => '9777888999',
+            ])
+            ->assertSessionHas('error');
+        $this->assertSame('Suresh Mobile Center', $customer->fresh()->name);
+
+        $this->actingAs($customer->fresh())
+            ->post(route('wholesale.inquiry'), [
+                'name' => 'Suresh',
+                'mobile' => '9777888999',
+                'business_type' => 'retailer',
+            ])
+            ->assertSessionHas('error');
+
+        // 5. Full Block suspends account; Unblock All restores access
+        $this->actingAs($admin)->patch(route('admin.customers.restrictions', $customer), [
+            'preset' => 'full_block',
+            'block_reason' => 'Account suspended',
+        ])->assertRedirect();
+        $this->assertFalse($customer->fresh()->is_active);
+
+        $this->actingAs($admin)->patch(route('admin.customers.restrictions', $customer), [
+            'preset' => 'unblock_all',
+        ])->assertRedirect();
+
+        $unblocked = $customer->fresh();
+        $this->assertTrue($unblocked->is_active);
+        $this->assertFalse($unblocked->hasAnyRestriction());
+    }
 }

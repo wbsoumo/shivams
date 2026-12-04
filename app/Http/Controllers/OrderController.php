@@ -36,6 +36,11 @@ class OrderController extends Controller
                 ->with('info', 'Please login or register a retailer/customer account to submit your order.');
         }
 
+        if ($user->isOrderBlocked()) {
+            return redirect()->route('account.dashboard')
+                ->with('error', $user->blockMessage('placing new orders'));
+        }
+
         if (! $this->pricingService->canPlaceOrders($user)) {
             return redirect()->route('cart.index')
                 ->with('error', 'Ordering is currently restricted to price-approved accounts. Please request price access.');
@@ -62,7 +67,14 @@ class OrderController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $user = Auth::user();
-        if (! $user instanceof User || ! $this->pricingService->canPlaceOrders($user)) {
+        if (! $user instanceof User) {
+            return redirect()->route('login')->with('error', 'Please login with an active account to place orders.');
+        }
+        if ($user->isOrderBlocked()) {
+            return redirect()->route('account.dashboard')
+                ->with('error', $user->blockMessage('placing new orders'));
+        }
+        if (! $this->pricingService->canPlaceOrders($user)) {
             return redirect()->route('login')->with('error', 'Please login with an active account to place orders.');
         }
 

@@ -122,23 +122,29 @@
                         </div>
                     </div>
 
-                    <form action="{{ route('cart.add') }}" method="POST" class="d-flex flex-wrap align-items-center mb-4" style="gap: 12px;">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        @php $pMoq = max(1, (int) $product->min_order_qty); @endphp
-                        <div class="input-group" style="width: 170px;">
-                            <div class="input-group-prepend">
-                                <button type="button" class="btn btn-outline-secondary" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>-</button>
-                            </div>
-                            <input type="number" id="prodQtyInput" name="quantity" class="form-control text-center font-weight-bold" min="{{ $pMoq }}" max="10000" value="{{ $pMoq }}" data-moq="{{ $pMoq }}">
-                            <div class="input-group-append">
-                                <button type="button" class="btn btn-outline-secondary" id="prodQtyInc">+</button>
-                            </div>
+                    @if(auth()->check() && auth()->user()->isOrderBlocked())
+                        <div class="alert alert-danger small mb-4">
+                            <i class="fas fa-ban mr-1"></i> {{ auth()->user()->blockMessage('placing new orders') }}
                         </div>
-                        <button type="submit" class="shv-btn-red">
-                            <i class="fas fa-cart-plus"></i> Add to Order Cart
-                        </button>
-                    </form>
+                    @else
+                        <form action="{{ route('cart.add') }}" method="POST" class="d-flex flex-wrap align-items-center mb-4" style="gap: 12px;">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                            @php $pMoq = max(1, (int) $product->min_order_qty); @endphp
+                            <div class="input-group" style="width: 170px;">
+                                <div class="input-group-prepend">
+                                    <button type="button" class="btn btn-outline-secondary" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>-</button>
+                                </div>
+                                <input type="number" id="prodQtyInput" name="quantity" class="form-control text-center font-weight-bold" min="{{ $pMoq }}" max="10000" value="{{ $pMoq }}" data-moq="{{ $pMoq }}">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary" id="prodQtyInc">+</button>
+                                </div>
+                            </div>
+                            <button type="submit" class="shv-btn-red">
+                                <i class="fas fa-cart-plus"></i> Add to Order Cart
+                            </button>
+                        </form>
+                    @endif
 
                     @if($product->description)
                         <div class="mb-3">

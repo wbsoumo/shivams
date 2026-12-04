@@ -51,10 +51,10 @@ class AuthController extends Controller
                 ->withErrors(['login' => 'Invalid email/mobile number or password.']);
         }
 
-        if (! $user->is_active) {
+        if ($user->isLoginBlocked()) {
             return back()
                 ->withInput($request->only('login'))
-                ->withErrors(['login' => 'Your account is currently blocked/deactivated. Please contact Shivam\'s support.']);
+                ->withErrors(['login' => $user->blockMessage('logging in')]);
         }
 
         Auth::login($user, $request->boolean('remember'));

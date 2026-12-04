@@ -8,6 +8,7 @@ use App\Models\HomepageSection;
 use App\Models\PriceGroup;
 use App\Models\Product;
 use App\Models\Reel;
+use App\Models\User;
 use App\Models\WholesaleInquiry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,11 @@ class HomeController extends Controller
      */
     public function submitInquiry(Request $request): RedirectResponse
     {
+        $authUser = Auth::user();
+        if ($authUser instanceof User && $authUser->isInquiryBlocked()) {
+            return back()->with('error', $authUser->blockMessage('submitting wholesale inquiries'));
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'shop_name' => ['nullable', 'string', 'max:160'],

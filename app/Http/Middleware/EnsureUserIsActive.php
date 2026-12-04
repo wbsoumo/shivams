@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,12 +17,13 @@ class EnsureUserIsActive
     {
         $user = Auth::user();
 
-        if ($user && ! $user->is_active) {
+        if ($user instanceof User && $user->isLoginBlocked()) {
+            $message = $user->blockMessage('logging in');
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('error', 'Your account has been deactivated by the administrator. Please contact support.');
+            return redirect()->route('login')->with('error', $message);
         }
 
         return $next($request);

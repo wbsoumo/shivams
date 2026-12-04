@@ -18,6 +18,10 @@ class PricingVisibilityService
             return true;
         }
 
+        if ($user && $user->isPriceBlocked()) {
+            return false;
+        }
+
         $mode = SiteSetting::getValue('price_visibility_mode', 'category_toggle');
 
         return match ($mode) {
@@ -37,6 +41,10 @@ class PricingVisibilityService
     {
         if ($user && $user->isAdmin()) {
             return 'both';
+        }
+
+        if ($user && $user->isPriceBlocked()) {
+            return 'none';
         }
 
         $mode = SiteSetting::getValue('price_visibility_mode', 'category_toggle');
@@ -144,7 +152,7 @@ class PricingVisibilityService
      */
     public function canPlaceOrders(?User $user): bool
     {
-        if ($user === null || ! $user->is_active) {
+        if ($user === null || $user->isOrderBlocked()) {
             return false;
         }
 

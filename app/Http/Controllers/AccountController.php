@@ -23,11 +23,18 @@ class AccountController extends Controller
     public function dashboard(): View
     {
         $user = Auth::user();
-        $recentOrders = $user->orders()->withCount('items')->latest()->limit(10)->get();
+        $recentOrders = $user->orders()->withCount('items')->latest()->limit(15)->get();
+        $orderStats = [
+            'total_orders' => $user->orders()->count(),
+            'pending_orders' => $user->orders()->whereIn('status', ['Pending', 'Confirmed', 'Processing', 'Shipped'])->count(),
+            'delivered_orders' => $user->orders()->where('status', 'Delivered')->count(),
+            'authorized_total' => (float) $user->orders()->where('price_authorized', true)->sum('total_amount'),
+        ];
 
         return view('storefront.account.dashboard', [
             'user' => $user,
             'recentOrders' => $recentOrders,
+            'orderStats' => $orderStats,
         ]);
     }
 
@@ -37,6 +44,9 @@ class AccountController extends Controller
     public function updateProfile(Request $request): RedirectResponse
     {
         $user = Auth::user();
+        if ($user->isProfileEditBlocked()) {
+            return back()->with('error', $user->blockMessage('editing your profile'));
+        }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
@@ -62,6 +72,9 @@ class AccountController extends Controller
     public function updatePassword(Request $request): RedirectResponse
     {
         $user = Auth::user();
+        if ($user->isProfileEditBlocked()) {
+            return back()->with('error', $user->blockMessage('changing your password'));
+        }
 
         $validated = $request->validate([
             'current_password' => ['required', 'string'],
@@ -83,6 +96,9 @@ class AccountController extends Controller
     public function requestPriceAccess(Request $request): RedirectResponse
     {
         $user = Auth::user();
+        if ($user->isPriceBlocked()) {
+            return back()->with('error', $user->blockMessage('viewing or requesting prices'));
+        }
 
         $validated = $request->validate([
             'price_access_note' => ['nullable', 'string', 'max:500'],
