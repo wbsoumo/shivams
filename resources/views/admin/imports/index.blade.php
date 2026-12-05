@@ -26,10 +26,21 @@
                     <form action="{{ route('admin.imports.preview') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="form-group">
+                            <label class="small font-weight-bold">Verify / Match Products By *</label>
+                            <select name="verify_by" class="form-control" required>
+                                <option value="sku" {{ old('verify_by') === 'model_number' ? '' : 'selected' }}>SKU (Product Code)</option>
+                                <option value="model_number" {{ old('verify_by') === 'model_number' ? 'selected' : '' }}>Model No. (Falls back to SKU when Model No. is empty)</option>
+                            </select>
+                            <div class="text-muted mt-1" style="font-size: 11.5px;">
+                                When verifying by <strong>Model No.</strong>, you only need the <code>model No.</code> column plus whichever columns you want to update (e.g. WP, RP, Stock, Warranty).
+                            </div>
+                        </div>
+
+                        <div class="form-group">
                             <label class="small font-weight-bold">Import Mode *</label>
                             <select name="import_mode" class="form-control" required>
-                                <option value="mixed">Bulk Import &amp; Update (Create new SKUs + Update existing SKUs)</option>
-                                <option value="price_update">Price List Update Only (Match existing SKUs &amp; reject unknown SKUs)</option>
+                                <option value="mixed">Bulk Import &amp; Update (Create new products + Update existing products)</option>
+                                <option value="price_update">Update Existing Catalog Only (Match existing rows &amp; reject unknown items)</option>
                             </select>
                         </div>
 
@@ -61,14 +72,14 @@
                 </div>
                 <div class="card-body small">
                     <ol class="pl-3 mb-3">
-                        <li class="mb-2"><strong>Validation &amp; Error Detection:</strong> Automatically checks for missing SKU, duplicate SKUs inside your file, and invalid or negative prices before staging.</li>
-                        <li class="mb-2"><strong>Preview Old vs New:</strong> Review every price or stock change side-by-side before sending to the Pending Review queue.</li>
-                        <li class="mb-2"><strong>Pending Review Approval:</strong> No live catalog prices change until Admin approves the staged items.</li>
+                        <li class="mb-2"><strong>Match by SKU or Model No.:</strong> Choose whether to verify uploaded rows against <code>SKU</code> or <code>Model No.</code> (auto-falls back to SKU when Model No. is blank).</li>
+                        <li class="mb-2"><strong>Choose Columns &amp; Rows in Preview:</strong> Highlighted affected rows show Old vs New diffs. Uncheck any columns or specific rows you want to skip before sending for review.</li>
+                        <li class="mb-2"><strong>Pending Review Approval:</strong> No live catalog prices or stock change until Admin approves the staged items.</li>
                         <li class="mb-0"><strong>Automatic Backup &amp; Rollback:</strong> Before applying approved updates, a snapshot backup is saved so any batch can be rolled back in one click.</li>
                     </ol>
                     <div class="p-2 bg-light border rounded">
                         <strong>Supported Columns:</strong>
-                        <code>sku</code> (required), <code>model No.</code>, <code>name</code>, <code>category</code>, <code>wp</code> (Wholesale Price), <code>rp</code> (Retail Price), <code>warranty</code>, <code>stock</code>, <code>min_order_qty</code>, <code>unit</code>, <code>short_description</code>, <code>is_new_launch</code>, <code>is_featured</code>, <code>is_active</code>.
+                        <code>sku</code> (required when matching by SKU), <code>model No.</code> (required when matching by Model No.), <code>name</code>, <code>category</code>, <code>wp</code> (Wholesale Price), <code>rp</code> (Retail Price), <code>warranty</code>, <code>stock</code>, <code>min_order_qty</code>, <code>unit</code>, <code>short_description</code>, <code>is_new_launch</code>, <code>is_featured</code>, <code>is_active</code>.
                     </div>
                 </div>
             </div>

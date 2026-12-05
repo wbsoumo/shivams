@@ -43,12 +43,16 @@ class ProductImportController extends Controller
         $validated = $request->validate([
             'file' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:10240'],
             'import_mode' => ['required', 'in:mixed,price_update'],
+            'verify_by' => ['nullable', 'in:sku,model_number'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
+        $verifyBy = $validated['verify_by'] ?? 'sku';
+
         $preview = $this->importService->parseAndValidate(
             $request->file('file'),
-            $validated['import_mode']
+            $validated['import_mode'],
+            $verifyBy
         );
 
         $token = Str::random(24);
@@ -65,12 +69,17 @@ class ProductImportController extends Controller
     }
 
     /**
-     * Confirm validated preview and stage items into Pending Review queue.
+     * Confirm validated preview and stage selected rows & columns into Pending Review queue.
      */
     public function confirmStage(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'token' => ['required', 'string'],
+            'selection_submitted' => ['nullable', 'boolean'],
+            'selected_rows' => ['nullable', 'array'],
+            'selected_rows.*' => ['integer', 'min:1'],
+            'selected_fields' => ['nullable', 'array'],
+            'selected_fields.*' => ['string'],
         ]);
 
         $cached = Cache::pull('import_preview_'.$validated['token']);
@@ -79,10 +88,30 @@ class ProductImportController extends Controller
                 ->with('error', 'Upload preview expired. Please upload the file again.');
         }
 
+        $preview = $cached['preview'];
+        $hasValidRows = ($preview['valid_count'] ?? 0) > 0;
+        $selectionSubmitted = $request->boolean('selection_submitted');
+
+        $selectedRows = ($selectionSubmitted && $hasValidRows)
+            ? array_values(array_map('intval', $validated['selected_rows'] ?? []))
+            : null;
+        $selectedFields = ($selectionSubmitted && $hasValidRows)
+            ? array_values($validated['selected_fields'] ?? [])
+            : null;
+
+        if ($selectionSubmitted && $hasValidRows && ($selectedRows === [] || $selectedFields === [])) {
+            Cache::put('import_preview_'.$validated['token'], $cached, now()->addMinutes(45));
+
+            return redirect()->route('admin.imports.index')
+                ->with('error', 'Please keep at least one row and one field column selected before sending for review.');
+        }
+
         $batch = $this->importService->stageToPendingReview(
-            $cached['preview'],
+            $preview,
             Auth::user(),
-            $cached['notes'] ?? null
+            $cached['notes'] ?? null,
+            $selectedRows,
+            $selectedFields
         );
 
         if ($batch->valid_rows === 0) {

@@ -1224,4 +1224,69 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertSee('data-scroll-speed="15"', false);
     }
+
+    public function test_bulk_import_verify_by_model_no_with_column_and_row_selection(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $charger->update(['model_number' => 'MOD-CHG-45']);
+        $originalChargerPrice = (float) $charger->price;
+
+        // Cable has empty model_number -> should match via SKU fallback in model_number mode
+        $cable = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
+        $cable->update(['model_number' => null]);
+        $originalCableStock = (int) $cable->stock;
+
+        $csvContent = implode("\n", [
+            'model No.,wp,stock,warranty',
+            'MOD-CHG-45,999,750,2 Years Warranty',
+            'SHV-CBL-065,125,999,6 Months Replace',
+            'UNKNOWN-MODEL,200,10,1 Year',
+        ]);
+
+        $file = UploadedFile::fake()->createWithContent('model_no_update.csv', $csvContent);
+
+        $previewRes = $this->actingAs($admin)->post(route('admin.imports.preview'), [
+            'file' => $file,
+            'import_mode' => 'price_update',
+            'verify_by' => 'model_number',
+            'notes' => 'Model No selective update',
+        ])->assertStatus(200);
+
+        $previewRes->assertSee('By Model No.')
+            ->assertSee('shv-row-affected', false)
+            ->assertSee('selected_fields[]', false)
+            ->assertSee('selected_rows[]', false)
+            ->assertSee('Model No. not found in catalog for update.');
+
+        preg_match('/name="token"\s+value="([^"]+)"/', $previewRes->getContent(), $matches);
+        $this->assertNotEmpty($matches[1] ?? null);
+
+        // Admin keeps ONLY row 2 (MOD-CHG-45), unchecks row 3 (SHV-CBL-065),
+        // and updates ONLY stock + warranty while leaving wp unchecked
+        $stageRes = $this->actingAs($admin)->post(route('admin.imports.confirm-stage'), [
+            'token' => $matches[1],
+            'selection_submitted' => '1',
+            'selected_rows' => [2],
+            'selected_fields' => ['stock', 'warranty'],
+        ]);
+
+        $batch = ImportBatch::query()->latest('id')->firstOrFail();
+        $stageRes->assertRedirect(route('admin.imports.pending', ['batch_id' => $batch->id]));
+        $this->assertSame(1, $batch->valid_rows);
+        $this->assertSame(1, $batch->error_rows);
+
+        $this->actingAs($admin)
+            ->post(route('admin.imports.batch.approve', $batch))
+            ->assertRedirect();
+
+        // Charger updated ONLY stock & warranty; price remained untouched
+        $chargerFresh = $charger->fresh();
+        $this->assertSame(750, (int) $chargerFresh->stock);
+        $this->assertSame('2 Years Warranty', $chargerFresh->warranty);
+        $this->assertEquals($originalChargerPrice, (float) $chargerFresh->price);
+
+        // Unchecked Cable row stayed completely untouched
+        $this->assertSame($originalCableStock, (int) $cable->fresh()->stock);
+    }
 }
