@@ -115,10 +115,12 @@
 
         @elseif($sectionKey === 'categories' && $categories->isNotEmpty())
             @php $c = $section->content ?? []; @endphp
-            <!-- Shop by Category with Rounded Yellow Hexagon Honeycomb -->
-            <section class="shv-container my-5">
-                <div class="shv-section-heading">
-                    <h2>{{ $section->title ?: 'Shop by Category' }}</h2>
+            <!-- Shop by Category with Full-Width Looping Rounded Yellow Hexagon Honeycomb -->
+            <section class="my-5">
+                <div class="shv-container">
+                    <div class="shv-section-heading">
+                        <h2>{{ $section->title ?: 'Shop by Category' }}</h2>
+                    </div>
                 </div>
 
                 <div class="shv-category-grid" id="shvCategoryLoopTrack" data-scroll-speed="{{ (int) ($siteSettings['category_scroll_speed'] ?? 22) }}">
@@ -139,7 +141,7 @@
                 </div>
 
                 @if(($c['show_all_card'] ?? true))
-                    <div class="text-center mt-4">
+                    <div class="shv-container text-center mt-4">
                         <a href="{{ route('order.categories') }}" class="shv-btn-outline py-2 px-4" style="font-size: 13.5px;">
                             {{ $c['all_card_label'] ?? 'All Products' }} <i class="fas fa-arrow-right"></i>
                         </a>

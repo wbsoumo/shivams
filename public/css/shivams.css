@@ -782,7 +782,7 @@ a:visited {
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: none;
     scrollbar-width: none;
-    padding: 4px 2px 10px;
+    padding: 4px 0 10px;
     margin: 0 auto;
     width: 100%;
 }
