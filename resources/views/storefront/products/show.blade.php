@@ -190,7 +190,7 @@
                                 class="{{ $cartEntry ? 'd-none' : '' }}" data-ajax-cart-form="1">
                                 @csrf
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                <div class="mb-3">
+                                <div class="mb-3 d-flex justify-content-center">
                                     <div class="shv-pd-qty-box">
                                         <button type="button" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>−</button>
                                         <input type="number" id="prodQtyInput" name="quantity" min="{{ $pMoq }}" max="10000" value="{{ $pMoq }}" data-moq="{{ $pMoq }}">
@@ -204,7 +204,7 @@
                                 </button>
                             </form>
 
-                            <div class="shv-card-stepper {{ $cartEntry ? '' : 'd-none' }}" data-card-stepper="1" style="max-width: 280px; height: 46px;">
+                            <div class="shv-card-stepper mx-auto {{ $cartEntry ? '' : 'd-none' }}" data-card-stepper="1" style="max-width: 280px; height: 46px;">
                                 <button type="button" class="shv-stepper-btn" data-step="dec"
                                     title="{{ $inCartQty <= $pMoq ? 'Remove from cart (Min '.$pMoq.')' : 'Decrease quantity' }}">
                                     <i class="fas {{ $inCartQty <= $pMoq ? 'fa-trash-alt' : 'fa-minus' }}"></i>
@@ -215,7 +215,7 @@
                                     <i class="fas fa-plus"></i>
                                 </button>
                             </div>
-                            <div class="mt-2 small {{ $cartEntry ? '' : 'd-none' }}" data-cart-status="1" style="max-width: 280px;">
+                            <div class="mt-2 mx-auto small {{ $cartEntry ? '' : 'd-none' }}" data-cart-status="1" style="max-width: 280px;">
                                 <div class="d-flex align-items-center justify-content-between">
                                     <span class="text-success font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Added to Order Cart</span>
                                     <a href="{{ route('cart.index') }}" class="text-danger font-weight-bold">View Cart <i class="fas fa-arrow-right ml-1"></i></a>
