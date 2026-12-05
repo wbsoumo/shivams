@@ -531,6 +531,10 @@ class ShivamsWorkflowTest extends TestCase
 
         $this->actingAs($cartCustomer)->get(route('cart.index'))
             ->assertStatus(200)
+            ->assertSee('shv-cart-hero', false)
+            ->assertSee('shv-cart-add-more-btn', false)
+            ->assertSee('shv-cart-card', false)
+            ->assertSee('shv-cart-summary-card', false)
             ->assertSee('data-remove-url="'.$removeUrl.'"', false)
             ->assertSee('Remove from cart (Min 10)')
             ->assertSee('fa-trash-alt');
