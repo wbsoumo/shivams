@@ -100,7 +100,7 @@
                 </div>
 
                 <div class="mt-4 d-flex justify-content-center">
-                    {{ $products->links() }}
+                    {{ $products->links('vendor.pagination.shivams') }}
                 </div>
             @endif
         </div>

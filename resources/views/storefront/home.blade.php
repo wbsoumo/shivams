@@ -82,7 +82,6 @@
                             {{ $c['middle_text'] ?? 'or' }}
                             <span class="red">{{ $c['highlight_two'] ?? 'Wholesaler?' }}</span>
                         </h2>
-                        <p class="shv-retailer-sub mb-3">Get Best Prices &amp; Dedicated Business Support.</p>
                         <div class="shv-retailer-btns">
                             @if(!empty($waNumber))
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener" class="shv-retailer-wa shv-retailer-btn">
@@ -144,7 +143,7 @@
 
         @elseif($sectionKey === 'featured_products' && $products->isNotEmpty())
             <!-- Unified Products Section (12 Products Per Page) -->
-            <section id="home-products" class="shv-container my-5">
+            <section id="home-products" class="shv-container shv-home-products-section">
                 <div class="d-flex flex-wrap align-items-center justify-content-between mb-3" style="gap: 10px;">
                     <div class="d-flex align-items-center" style="gap: 10px;">
                         <span class="shv-heading-accent"></span>
@@ -202,8 +201,8 @@
                 </div>
 
                 @if($products->hasPages())
-                    <div class="mt-4 d-flex justify-content-center">
-                        {{ $products->fragment('home-products')->links() }}
+                    <div class="mt-3 mb-0 d-flex justify-content-center">
+                        {{ $products->fragment('home-products')->links('vendor.pagination.shivams') }}
                     </div>
                 @endif
             </section>
@@ -214,7 +213,7 @@
                 $launchImg = !empty($c['image']) ? asset(ltrim($c['image'], '/')) : asset('uploads/seed/new-launch-cables.svg');
             @endphp
             <!-- Compact New Launches Card + Larger Photo -->
-            <section class="shv-container shv-section-block">
+            <section class="shv-container shv-section-block shv-new-launches-section">
                 <div class="shv-new-launches-banner">
                     <div class="shv-new-launches-copy">
                         <h2 class="shv-new-launches-title">

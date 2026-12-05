@@ -57,6 +57,19 @@ class PriceControlController extends Controller
     }
 
     /**
+     * Independently show or hide an Order Catalog option on /order-now without affecting others.
+     */
+    public function toggleActive(PriceGroup $priceGroup): RedirectResponse
+    {
+        $priceGroup->update(['is_active' => ! $priceGroup->is_active]);
+
+        return back()->with(
+            'success',
+            $priceGroup->name.' on Order Now page turned '.($priceGroup->is_active ? 'ON (Visible)' : 'OFF (Hidden)').'.'
+        );
+    }
+
+    /**
      * Save updated prices for products inside a category group.
      */
     public function updatePrices(Request $request, PriceGroup $priceGroup): RedirectResponse

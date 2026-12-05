@@ -472,7 +472,7 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Retailer')
             ->assertSee('Wholesaler?')
             ->assertDontSee('shv-retailer-contact', false)
-            ->assertSee('Get Best Prices & Dedicated Business Support.')
+            ->assertDontSee('Get Best Prices & Dedicated Business Support.')
             ->assertDontSee('Bulk Deals')
             ->assertSee('shvCategoryLoopTrack', false)
             ->assertSee('WhatsApp Enquiry')
@@ -1427,5 +1427,54 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertSee('shv-pd-dots', false)
             ->assertSee('shv-pd-slide', false);
+    }
+
+    public function test_homepage_updates_and_admin_can_toggle_order_now_collections(): void
+    {
+        // Homepage removes old subtitle and renders modern shv-pagination when paginated
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertDontSee('Get Best Prices & Dedicated Business Support.')
+            ->assertDontSee('Get Best Prices &amp; Dedicated Business Support.', false)
+            ->assertSee('shv-home-products-section', false)
+            ->assertSee('shv-new-launches-section', false);
+
+        // /order-now initially shows all 3 collections
+        $this->get(route('order.categories'))
+            ->assertStatus(200)
+            ->assertSee('ALL ACCESSORIES')
+            ->assertSee('Running Schemes')
+            ->assertSee('Battery');
+
+        $admin = User::factory()->admin()->create();
+        $batteryGroup = PriceGroup::query()->where('slug', 'shivams-battery')->firstOrFail();
+
+        // Admin toggles Battery OFF for /order-now
+        $this->actingAs($admin)
+            ->patch(route('admin.price-control.toggle-active', $batteryGroup))
+            ->assertRedirect();
+
+        $this->assertFalse($batteryGroup->fresh()->is_active);
+
+        // /order-now hides Battery while keeping Accessories and Schemes visible
+        $this->get(route('order.categories'))
+            ->assertStatus(200)
+            ->assertSee('ALL ACCESSORIES')
+            ->assertSee('Running Schemes')
+            ->assertDontSee('Battery');
+
+        $this->get(route('collections.show', $batteryGroup->slug))
+            ->assertStatus(404);
+
+        // Admin toggles Battery back ON
+        $this->actingAs($admin)
+            ->patch(route('admin.price-control.toggle-active', $batteryGroup))
+            ->assertRedirect();
+
+        $this->assertTrue($batteryGroup->fresh()->is_active);
+
+        $this->get(route('order.categories'))
+            ->assertStatus(200)
+            ->assertSee('Battery');
     }
 }

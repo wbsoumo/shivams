@@ -13,7 +13,7 @@
         </div>
 
         <div class="shv-order-banners-stack">
-            @foreach($priceGroups as $index => $group)
+            @forelse($priceGroups as $index => $group)
                 @php
                     $slugLower = strtolower($group->slug);
                     $theme = match (true) {
@@ -99,7 +99,11 @@
                         </div>
                     </div>
                 </a>
-            @endforeach
+            @empty
+                <div class="text-center py-4 px-3 bg-white rounded-lg border shadow-sm">
+                    <p class="mb-0 text-muted font-weight-bold">Catalog options are currently unavailable.</p>
+                </div>
+            @endforelse
         </div>
 
         <div class="shv-order-showcase">

@@ -14,7 +14,7 @@
 @endsection
 
 @section('content')
-    <!-- 3 Independent Category Price ON/OFF Cards -->
+    <!-- 3 Independent Category Price & Order Page ON/OFF Cards -->
     <div class="row mb-3">
         @foreach($groups as $group)
             <div class="col-md-4 mb-3">
@@ -25,24 +25,45 @@
                             <h5 class="font-weight-bold mb-1 mt-1" style="font-size: 16px;">{{ $group->name }}</h5>
                             <div class="shv-kpi-sub">{{ $group->products_count }} active product(s)</div>
                         </div>
-                        <span class="badge {{ $group->price_visible ? 'badge-soft-success' : 'badge-soft-danger' }}">
-                            {{ $group->price_visible ? 'PRICE ON' : 'PRICE OFF' }}
-                        </span>
+                        <div class="d-flex flex-column align-items-end" style="gap: 4px;">
+                            <span class="badge {{ $group->price_visible ? 'badge-soft-success' : 'badge-soft-danger' }}">
+                                {{ $group->price_visible ? 'PRICE ON' : 'PRICE OFF' }}
+                            </span>
+                            <span class="badge {{ $group->is_active ? 'badge-soft-success' : 'badge-soft-danger' }}">
+                                {{ $group->is_active ? 'ORDER PAGE ON' : 'ORDER PAGE OFF' }}
+                            </span>
+                        </div>
                     </div>
 
                     <div class="small text-muted mb-3">
-                        {{ $group->price_visible ? 'Prices are currently visible on the customer website for this category.' : 'Prices are hidden on the customer website (ordering remains active).' }}
+                        @if(!$group->is_active)
+                            Hidden from the <strong>/order-now</strong> Order Catalog page.
+                        @elseif($group->price_visible)
+                            Visible on <strong>/order-now</strong> with product prices shown.
+                        @else
+                            Visible on <strong>/order-now</strong> with prices hidden (ordering remains active).
+                        @endif
                     </div>
 
-                    <div class="shv-kpi-footer">
-                        <form action="{{ route('admin.price-control.toggle', $group) }}" method="POST">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" class="btn btn-sm {{ $group->price_visible ? 'btn-outline-danger' : 'btn-shivam' }}">
-                                <i class="fas {{ $group->price_visible ? 'fa-eye-slash' : 'fa-eye' }}"></i>
-                                <span>Turn Price {{ $group->price_visible ? 'OFF' : 'ON' }}</span>
-                            </button>
-                        </form>
+                    <div class="shv-kpi-footer flex-wrap" style="gap: 8px;">
+                        <div class="d-flex flex-wrap" style="gap: 6px;">
+                            <form action="{{ route('admin.price-control.toggle', $group) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-sm {{ $group->price_visible ? 'btn-outline-danger' : 'btn-shivam' }}">
+                                    <i class="fas {{ $group->price_visible ? 'fa-eye-slash' : 'fa-eye' }}"></i>
+                                    <span>Price {{ $group->price_visible ? 'OFF' : 'ON' }}</span>
+                                </button>
+                            </form>
+                            <form action="{{ route('admin.price-control.toggle-active', $group) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-sm {{ $group->is_active ? 'btn-outline-secondary' : 'btn-success' }}">
+                                    <i class="fas {{ $group->is_active ? 'fa-toggle-on' : 'fa-toggle-off' }}"></i>
+                                    <span>Order {{ $group->is_active ? 'OFF' : 'ON' }}</span>
+                                </button>
+                            </form>
+                        </div>
                         <a href="{{ route('admin.price-control.index', ['group_id' => $group->id]) }}" class="small font-weight-bold text-dark">
                             Edit Prices &rarr;
                         </a>

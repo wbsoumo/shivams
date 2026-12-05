@@ -643,7 +643,7 @@ a:visited {
     font-size: clamp(16px, 4.3vw, 31px);
     font-weight: 800;
     line-height: 1.2;
-    margin: 0 0 6px;
+    margin: 0 0 12px;
     color: #111827;
 }
 
@@ -670,21 +670,21 @@ a:visited {
 }
 
 .shv-retailer-btn {
-    padding: 9px 18px;
-    font-size: 13px;
+    padding: 13px 18px;
+    font-size: 13.5px;
     font-weight: 700;
     border-radius: 999px;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 8px;
     flex: 0 1 auto;
     min-width: 0;
 }
 
 .shv-retailer-btn i {
-    font-size: 1.25em;
+    font-size: 1.48em;
     line-height: 1;
 }
 
@@ -696,8 +696,8 @@ a:visited {
     }
 
     .shv-retailer-btn {
-        padding: 10px 20px;
-        font-size: 14px;
+        padding: 14px 22px;
+        font-size: 14.5px;
     }
 }
 
@@ -866,9 +866,19 @@ a:visited {
 }
 
 /* Compact New Launches Banner + Clean Left CTA */
+.shv-home-products-section {
+    margin-top: 32px;
+    margin-bottom: 10px;
+}
+
 .shv-section-block {
     margin-top: 28px;
     margin-bottom: 28px;
+}
+
+.shv-new-launches-section {
+    margin-top: 8px;
+    margin-bottom: 24px;
 }
 
 .shv-new-launches-banner {
@@ -2260,7 +2270,7 @@ a:visited {
     }
 
     .shv-retailer-btn {
-        padding: 11px 24px;
+        padding: 15px 26px;
         font-size: 15px;
     }
 
@@ -2685,4 +2695,70 @@ a:visited {
         width: 132px;
         padding-right: 16px;
     }
+}
+
+
+/* Modern Storefront Pagination */
+.shv-pagination-nav {
+    display: inline-flex;
+    justify-content: center;
+}
+
+.shv-pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 6px 10px;
+    background: #FFFFFF;
+    border: 1px solid #ECEEF2;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05);
+}
+
+.shv-page-link {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #374151;
+    background: transparent;
+    text-decoration: none !important;
+    transition: all 0.16s ease;
+}
+
+.shv-page-arrow {
+    background: #F3F4F6;
+    color: #111827;
+    font-size: 12px;
+}
+
+a.shv-page-link:hover {
+    background: #FEE2E2;
+    color: #DC2626;
+    transform: translateY(-1px);
+}
+
+.shv-page-item.active .shv-page-link {
+    background: linear-gradient(135deg, #D91E2A 0%, #991B1B 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(217, 30, 42, 0.28);
+}
+
+.shv-page-item.disabled .shv-page-link {
+    background: #F9FAFB;
+    color: #D1D5DB;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.shv-page-dots {
+    width: auto;
+    padding: 0 4px;
+    color: #9CA3AF;
 }

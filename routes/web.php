@@ -82,9 +82,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
         Route::patch('categories/{category}/toggle-status', [AdminCategoryController::class, 'toggleStatus'])->name('categories.toggle-status');
 
-        // Per-Category Price Visibility (ON/OFF) & Price Editor
+        // Per-Category Price Visibility (ON/OFF), Order Page Visibility (ON/OFF) & Price Editor
         Route::get('price-control', [PriceControlController::class, 'index'])->name('price-control.index');
         Route::patch('price-control/{priceGroup}/toggle', [PriceControlController::class, 'toggleGroup'])->name('price-control.toggle');
+        Route::patch('price-control/{priceGroup}/toggle-active', [PriceControlController::class, 'toggleActive'])->name('price-control.toggle-active');
         Route::put('price-control/{priceGroup}/prices', [PriceControlController::class, 'updatePrices'])->name('price-control.update-prices');
 
         // Bulk Excel/CSV Import, Pending Review, History & Rollback
