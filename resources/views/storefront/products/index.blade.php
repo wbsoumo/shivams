@@ -5,26 +5,45 @@
 @section('content')
 <div class="shv-container my-4">
     <div class="row">
-        <!-- Sidebar Categories -->
+        <!-- Sidebar Categories (Collapsible, collapsed by default) -->
         <div class="col-lg-3 mb-4">
             <div class="card border-0 shadow-sm" style="border-radius: 16px;">
-                <div class="card-body">
-                    <h5 class="font-weight-bold mb-3">Categories</h5>
-                    <div class="list-group list-group-flush">
-                        <a href="{{ route('products.index') }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ !$selectedCategory && !request()->boolean('new_launches') ? 'font-weight-bold text-danger' : '' }}">
-                            <span>All Products</span>
-                            <i class="fas fa-chevron-right small"></i>
-                        </a>
-                        <a href="{{ route('products.index', ['new_launches' => 1]) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ request()->boolean('new_launches') ? 'font-weight-bold text-danger' : '' }}">
-                            <span><i class="fas fa-sparkles text-warning mr-1"></i> New Launches</span>
-                            <i class="fas fa-chevron-right small"></i>
-                        </a>
-                        @foreach($categories as $cat)
-                            <a href="{{ route('categories.show', $cat->slug) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ $selectedCategory && $selectedCategory->id === $cat->id ? 'font-weight-bold text-danger' : '' }}">
-                                <span>{{ $cat->name }}</span>
-                                <span class="badge badge-light border">{{ $cat->products_count }}</span>
+                <div class="card-body py-3">
+                    <button
+                        type="button"
+                        class="shv-cat-collapse-toggle"
+                        data-toggle="collapse"
+                        data-target="#shvCatalogCategoriesCollapse"
+                        aria-expanded="false"
+                        aria-controls="shvCatalogCategoriesCollapse"
+                    >
+                        <span class="d-flex align-items-center" style="gap: 8px;">
+                            <i class="fas fa-th-large text-danger"></i>
+                            <span>Categories</span>
+                            <span class="badge badge-light border text-muted font-weight-semibold" style="font-size: 11px;">{{ $categories->count() }}</span>
+                        </span>
+                        <span class="shv-cat-toggle-icon" aria-hidden="true">
+                            <i class="fas fa-chevron-down"></i>
+                        </span>
+                    </button>
+
+                    <div id="shvCatalogCategoriesCollapse" class="collapse mt-2">
+                        <div class="list-group list-group-flush">
+                            <a href="{{ route('products.index') }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ !$selectedCategory && !request()->boolean('new_launches') ? 'font-weight-bold text-danger' : '' }}">
+                                <span>All Products</span>
+                                <i class="fas fa-chevron-right small"></i>
                             </a>
-                        @endforeach
+                            <a href="{{ route('products.index', ['new_launches' => 1]) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ request()->boolean('new_launches') ? 'font-weight-bold text-danger' : '' }}">
+                                <span><i class="fas fa-sparkles text-warning mr-1"></i> New Launches</span>
+                                <i class="fas fa-chevron-right small"></i>
+                            </a>
+                            @foreach($categories as $cat)
+                                <a href="{{ route('categories.show', $cat->slug) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ $selectedCategory && $selectedCategory->id === $cat->id ? 'font-weight-bold text-danger' : '' }}">
+                                    <span>{{ $cat->name }}</span>
+                                    <span class="badge badge-light border">{{ $cat->products_count }}</span>
+                                </a>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             </div>

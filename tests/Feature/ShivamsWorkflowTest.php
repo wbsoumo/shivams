@@ -380,6 +380,12 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('SHIVAMS RUNNING SCHEMES')
             ->assertSee('SHIVAMS BATTERY');
 
+        $this->get(route('collections.show', 'shivams-all-accessories'))
+            ->assertStatus(200)
+            ->assertSee('shvCatalogCategoriesCollapse', false)
+            ->assertSee('shv-cat-collapse-toggle', false)
+            ->assertSee('aria-expanded="false"', false);
+
         $this->get(route('collections.show', 'shivams-battery'))
             ->assertStatus(200)
             ->assertSee("Shivam's High-Capacity Mobile Replacement Battery")

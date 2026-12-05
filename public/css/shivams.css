@@ -309,8 +309,9 @@ a:visited {
 .shv-drawer-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 14px 16px;
+    justify-content: center;
+    padding: 14px 54px;
+    min-height: 66px;
     background: #FFFFFF;
     border-bottom: 1px solid #F1F5F9;
     position: sticky;
@@ -321,15 +322,20 @@ a:visited {
 .shv-drawer-logo-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
 }
 
 .shv-drawer-logo {
-    max-height: 34px;
+    max-height: 44px;
     width: auto;
     display: block;
 }
 
 .shv-drawer-close {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -3107,4 +3113,43 @@ a.shv-page-link:hover {
     width: auto;
     padding: 0 4px;
     color: #9CA3AF;
+}
+
+/* Collapsible Catalog Sidebar Categories */
+.shv-cat-collapse-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 800;
+    color: #111827;
+    cursor: pointer;
+    text-align: left;
+}
+
+.shv-cat-collapse-toggle:focus {
+    outline: none;
+}
+
+.shv-cat-toggle-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #F3F4F6;
+    color: #374151;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.shv-cat-collapse-toggle[aria-expanded="true"] .shv-cat-toggle-icon {
+    transform: rotate(180deg);
+    background: #FEE2E2;
+    color: #DC2626;
 }
