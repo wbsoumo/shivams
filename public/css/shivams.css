@@ -447,29 +447,55 @@ a:visited {
 }
 
 .shv-carousel-dots {
-    position: absolute;
-    left: 50%;
-    bottom: 12px;
-    transform: translateX(-50%);
-    z-index: 4;
+    width: 100%;
     display: flex;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
+    padding: 10px 12px 2px;
+    background: #FFFFFF;
 }
 
 .shv-carousel-dot {
-    width: 9px;
-    height: 9px;
+    position: relative;
+    width: 10px;
+    height: 8px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.5);
+    background: #D1D5DB;
     border: none;
     padding: 0;
+    overflow: hidden;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.shv-carousel-dot-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--shv-red);
 }
 
 .shv-carousel-dot.active {
-    width: 24px;
-    background: var(--shv-red);
+    width: 36px;
+    background: #F4C7CB;
+}
+
+.shv-carousel-dot.active.is-loading .shv-carousel-dot-fill {
+    animation: shvDotProgress 5s linear forwards;
+}
+
+@keyframes shvDotProgress {
+    from {
+        width: 0%;
+    }
+
+    to {
+        width: 100%;
+    }
 }
 
 .shv-hero-actions-bar {

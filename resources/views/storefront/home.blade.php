@@ -12,15 +12,6 @@
             <!-- Full-Width Edge-to-Edge Primary Hero Slider + Two Side-by-Side CTAs Below -->
             <section class="shv-hero-section">
                 <div class="shv-hero-slider-wrap">
-                    @if($heroBanners->count() > 1)
-                        <button type="button" class="shv-hero-arrow prev" id="shvHeroPrev" aria-label="Previous slide">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button type="button" class="shv-hero-arrow next" id="shvHeroNext" aria-label="Next slide">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    @endif
-
                     <div class="shv-hero-track" id="shvHeroTrack">
                         @foreach($heroBanners as $idx => $banner)
                             <div class="shv-hero-slide {{ $idx === 0 ? 'active' : '' }}">
@@ -30,16 +21,18 @@
                             </div>
                         @endforeach
                     </div>
-
-                    @if($heroBanners->count() > 1)
-                        <div class="shv-carousel-dots">
-                            @foreach($heroBanners as $idx => $banner)
-                                <button type="button" class="shv-carousel-dot {{ $idx === 0 ? 'active' : '' }}"
-                                    aria-label="Slide {{ $idx + 1 }}"></button>
-                            @endforeach
-                        </div>
-                    @endif
                 </div>
+
+                @if($heroBanners->count() > 1)
+                    <div class="shv-carousel-dots" id="shvHeroDots">
+                        @foreach($heroBanners as $idx => $banner)
+                            <button type="button" class="shv-carousel-dot {{ $idx === 0 ? 'active' : '' }}"
+                                aria-label="Slide {{ $idx + 1 }}">
+                                <span class="shv-carousel-dot-fill"></span>
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
 
                 <div class="shv-hero-actions-bar">
                     <div class="shv-container">

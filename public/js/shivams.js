@@ -86,25 +86,46 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Hero Carousel
+    // Hero Carousel with 5s synced dot progress bar
     const heroTrack = document.getElementById('shvHeroTrack');
     const slides = document.querySelectorAll('.shv-hero-slide');
     const dots = document.querySelectorAll('.shv-carousel-dot');
     const heroPrev = document.getElementById('shvHeroPrev');
     const heroNext = document.getElementById('shvHeroNext');
+    const HERO_INTERVAL_MS = 5000;
     let currentSlide = 0;
+    let heroTimer = null;
 
-    function showSlide(index) {
+    function restartDotProgress() {
+        dots.forEach((dot, i) => {
+            const active = i === currentSlide;
+            dot.classList.toggle('active', active);
+            dot.classList.remove('is-loading');
+            if (active) {
+                void dot.offsetWidth;
+                dot.classList.add('is-loading');
+            }
+        });
+    }
+
+    function scheduleNextSlide() {
+        clearTimeout(heroTimer);
+        if (slides.length <= 1) return;
+        heroTimer = setTimeout(() => showSlide(currentSlide + 1), HERO_INTERVAL_MS);
+    }
+
+    function showSlide(index, smooth = true) {
         if (slides.length === 0) return;
         currentSlide = (index + slides.length) % slides.length;
         if (heroTrack) {
             heroTrack.scrollTo({
                 left: currentSlide * heroTrack.clientWidth,
-                behavior: 'smooth',
+                behavior: smooth ? 'smooth' : 'auto',
             });
         }
         slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
-        dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+        restartDotProgress();
+        scheduleNextSlide();
     }
 
     dots.forEach((dot, idx) => {
@@ -113,8 +134,24 @@ document.addEventListener('DOMContentLoaded', function () {
     heroPrev?.addEventListener('click', () => showSlide(currentSlide - 1));
     heroNext?.addEventListener('click', () => showSlide(currentSlide + 1));
 
+    let heroScrollSync = null;
+    heroTrack?.addEventListener('scroll', () => {
+        if (heroTrack.clientWidth <= 0) return;
+        clearTimeout(heroScrollSync);
+        heroScrollSync = setTimeout(() => {
+            const snapped = Math.round(heroTrack.scrollLeft / heroTrack.clientWidth);
+            if (snapped !== currentSlide && snapped >= 0 && snapped < slides.length) {
+                currentSlide = snapped;
+                slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+                restartDotProgress();
+                scheduleNextSlide();
+            }
+        }, 120);
+    }, { passive: true });
+
     if (slides.length > 1) {
-        setInterval(() => showSlide(currentSlide + 1), 5000);
+        restartDotProgress();
+        scheduleNextSlide();
     }
 
     // AJAX Add-to-Cart + Inline MOQ Stepper (never reloads or scrolls page to top)
