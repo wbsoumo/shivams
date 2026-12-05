@@ -103,46 +103,122 @@
 <!-- Mobile Slide-Out Drawer -->
 <div id="shvDrawerBackdrop" class="shv-drawer-backdrop"></div>
 <aside id="shvMobileDrawer" class="shv-drawer" aria-label="Mobile Menu">
-    <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
-        @if(!empty($siteLogo))
-            <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" style="max-height: 34px; width: auto;">
-        @else
-            <span class="shv-brand" style="font-size: 24px;">{{ $siteName }}<sup>&reg;</sup></span>
-        @endif
-        <button type="button" id="shvCloseDrawer" class="shv-icon-btn"><i class="fas fa-times"></i></button>
+    <div class="shv-drawer-header">
+        <a href="{{ route('home') }}" class="shv-drawer-logo-link">
+            @if(!empty($siteLogo))
+                <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="shv-drawer-logo">
+            @else
+                <span class="shv-brand" style="font-size: 24px;">{{ $siteName }}<sup>&reg;</sup></span>
+            @endif
+        </a>
+        <button type="button" id="shvCloseDrawer" class="shv-drawer-close" aria-label="Close Menu">
+            <i class="fas fa-times"></i>
+        </button>
     </div>
-    <div class="p-3">
+
+    <div class="shv-drawer-body">
         @auth
-            <div class="p-3 mb-3 rounded" style="background: var(--shv-red-soft); border: 1px solid var(--shv-red-border);">
-                <div class="font-weight-bold">{{ auth()->user()->name }}</div>
-                <div class="small text-muted">{{ auth()->user()->shop_name ?? auth()->user()->mobile ?? auth()->user()->email }}</div>
-                <div class="mt-2 d-flex flex-wrap" style="gap: 6px;">
-                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}" class="btn btn-sm btn-danger">My Account</a>
-                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
+            <div class="shv-drawer-profile">
+                <i class="fas fa-crown shv-drawer-watermark" aria-hidden="true"></i>
+                <div class="shv-drawer-profile-top">
+                    <div class="shv-drawer-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="min-width-0">
+                        <div class="shv-drawer-user-name">{{ auth()->user()->name }}</div>
+                        <div class="shv-drawer-user-sub">{{ auth()->user()->shop_name ?? auth()->user()->mobile ?? auth()->user()->email }}</div>
+                    </div>
+                </div>
+                <div class="shv-drawer-profile-actions">
+                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}" class="shv-drawer-btn-primary">
+                        <i class="far fa-user"></i>
+                        <span>{{ auth()->user()->isAdmin() ? 'Admin Panel' : 'My Account' }}</span>
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST" class="d-flex m-0">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">Logout</button>
+                        <button type="submit" class="shv-drawer-btn-outline w-100">
+                            <i class="fas fa-sign-out-alt text-danger"></i>
+                            <span>Logout</span>
+                        </button>
                     </form>
                 </div>
             </div>
         @else
-            <div class="d-flex mb-3" style="gap: 8px;">
-                <a href="{{ route('login') }}" class="shv-btn-red flex-fill py-2">Login</a>
-                <a href="{{ route('register') }}" class="shv-btn-outline flex-fill py-2">Register</a>
+            <div class="shv-drawer-profile">
+                <i class="fas fa-crown shv-drawer-watermark" aria-hidden="true"></i>
+                <div class="shv-drawer-profile-top">
+                    <div class="shv-drawer-avatar">
+                        <i class="far fa-user"></i>
+                    </div>
+                    <div class="min-width-0">
+                        <div class="shv-drawer-user-name">{{ $siteName }}</div>
+                        <div class="shv-drawer-user-sub">Wholesale &amp; Retail Portal</div>
+                    </div>
+                </div>
+                <div class="shv-drawer-profile-actions">
+                    <a href="{{ route('login') }}" class="shv-drawer-btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Login</span>
+                    </a>
+                    <a href="{{ route('register') }}" class="shv-drawer-btn-outline">
+                        <i class="fas fa-user-plus text-danger"></i>
+                        <span>Register</span>
+                    </a>
+                </div>
             </div>
         @endauth
 
-        <ul class="list-unstyled mb-3">
-            <li class="mb-2"><a href="{{ route('home') }}" class="d-block py-2 font-weight-bold border-bottom">Home</a></li>
-            <li class="mb-2"><a href="{{ route('products.index') }}" class="d-block py-2 font-weight-bold border-bottom">All Products</a></li>
-            <li class="mb-2"><a href="{{ route('products.index', ['new_launches' => 1]) }}" class="d-block py-2 font-weight-bold border-bottom">New Launches</a></li>
-            <li class="mb-2"><a href="{{ route('cart.index') }}" class="d-block py-2 font-weight-bold border-bottom">Order Cart ({{ $cartItemCount ?? 0 }})</a></li>
+        <ul class="shv-drawer-nav">
+            <li>
+                <a href="{{ route('home') }}" class="shv-drawer-link {{ request()->routeIs('home') ? 'is-active' : '' }}">
+                    <span class="shv-drawer-nav-icon is-red"><i class="fas fa-home"></i></span>
+                    <span class="shv-drawer-link-text">Home</span>
+                    <i class="fas fa-chevron-right shv-drawer-chevron"></i>
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('products.index') }}" class="shv-drawer-link {{ request()->routeIs('products.*') && !request()->boolean('new_launches') ? 'is-active' : '' }}">
+                    <span class="shv-drawer-nav-icon is-pink"><i class="fas fa-layer-group"></i></span>
+                    <span class="shv-drawer-link-text">All Products</span>
+                    <i class="fas fa-chevron-right shv-drawer-chevron"></i>
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('products.index', ['new_launches' => 1]) }}" class="shv-drawer-link {{ request()->boolean('new_launches') ? 'is-active' : '' }}">
+                    <span class="shv-drawer-nav-icon is-crimson"><i class="fas fa-rocket"></i></span>
+                    <span class="shv-drawer-link-text">
+                        <span>New Launches</span>
+                        <span class="shv-drawer-new-badge">NEW</span>
+                    </span>
+                    <i class="fas fa-chevron-right shv-drawer-chevron"></i>
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('cart.index') }}" class="shv-drawer-link {{ request()->routeIs('cart.*') ? 'is-active' : '' }}">
+                    <span class="shv-drawer-nav-icon is-purple"><i class="fas fa-shopping-cart"></i></span>
+                    <span class="shv-drawer-link-text">
+                        <span>Order Cart</span>
+                        <span class="shv-drawer-cart-pill" data-drawer-cart-count>{{ $cartItemCount ?? 0 }}</span>
+                    </span>
+                    <i class="fas fa-chevron-right shv-drawer-chevron"></i>
+                </a>
+            </li>
         </ul>
 
-        <div class="small font-weight-bold text-uppercase text-muted mb-2">Categories</div>
-        <ul class="list-unstyled">
+        <div class="shv-drawer-cat-head">
+            <span class="shv-drawer-cat-ribbon">CATEGORIES</span>
+        </div>
+
+        <ul class="shv-drawer-cat-list">
             @foreach($navCategories ?? [] as $cat)
-                <li class="mb-1">
-                    <a href="{{ route('categories.show', $cat->slug) }}" class="d-block py-1 text-dark">{{ $cat->name }}</a>
+                <li>
+                    <a href="{{ route('categories.show', $cat->slug) }}" class="shv-drawer-cat-item">
+                        <span class="shv-drawer-cat-thumb-wrap">
+                            <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="shv-drawer-cat-thumb" loading="lazy">
+                        </span>
+                        <span class="shv-drawer-cat-name">{{ $cat->name }}</span>
+                        <i class="fas fa-chevron-right shv-drawer-chevron"></i>
+                    </a>
                 </li>
             @endforeach
         </ul>

@@ -1431,12 +1431,19 @@ class ShivamsWorkflowTest extends TestCase
 
     public function test_homepage_updates_and_admin_can_toggle_order_now_collections(): void
     {
-        // Homepage renders retailer subtitle, tightened New Launches spacing, and section classes
+        // Homepage renders retailer subtitle, tightened New Launches spacing, and redesigned mobile drawer
         $this->get(route('home'))
             ->assertStatus(200)
             ->assertSee('Get Best Prices &amp; Dedicated Business Support.', false)
             ->assertSee('shv-home-products-section', false)
-            ->assertSee('shv-new-launches-section', false);
+            ->assertSee('shv-new-launches-section', false)
+            ->assertSee('shv-drawer-header', false)
+            ->assertSee('shv-drawer-profile', false)
+            ->assertSee('shv-drawer-new-badge', false)
+            ->assertSee('shv-drawer-cart-pill', false)
+            ->assertSee('data-drawer-cart-count', false)
+            ->assertSee('shv-drawer-cat-ribbon', false)
+            ->assertSee('shv-drawer-cat-item', false);
 
         // /order-now initially shows all 3 collections
         $this->get(route('order.categories'))

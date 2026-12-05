@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // AJAX Add-to-Cart + Inline MOQ Stepper (never reloads or scrolls page to top)
     function updateCartBadges(count) {
         if (count === undefined || count === null) return;
-        document.querySelectorAll('.shv-cart-badge').forEach(b => {
+        document.querySelectorAll('.shv-cart-badge, [data-drawer-cart-count]').forEach(b => {
             b.textContent = count;
         });
     }
