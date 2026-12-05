@@ -40,6 +40,7 @@ class UserFactory extends Factory
             'is_active' => true,
             'price_access' => false,
             'price_tier' => 'default',
+            'stock_access' => false,
             'remember_token' => Str::random(10),
         ];
     }
@@ -53,6 +54,7 @@ class UserFactory extends Factory
             'role' => 'admin',
             'is_active' => true,
             'price_access' => true,
+            'stock_access' => true,
         ]);
     }
 

@@ -62,6 +62,7 @@
                         $pricingService = app(\App\Services\PricingVisibilityService::class);
                         $priceData = $pricingService->getPriceDisplayData(auth()->user(), $product);
                         $showProductPrice = $priceData['visible'];
+                        $showStockQty = $pricingService->canViewStockQuantity(auth()->user());
                     @endphp
                     <div class="p-3 rounded mb-4" style="background: #F9FAFB; border: 1px solid #E5E7EB;">
                         @if($showProductPrice)
@@ -107,7 +108,7 @@
                         <div class="col-6 col-sm-3 mb-2">
                             <div class="text-muted">Availability</div>
                             <div class="font-weight-bold {{ $product->stock > 0 ? 'text-success' : 'text-danger' }}">
-                                {{ $product->stock > 0 ? 'In Stock ('.$product->stock.' '.$product->unit.')' : 'Out of Stock' }}
+                                {{ $product->stock > 0 ? ($showStockQty ? 'In Stock ('.$product->stock.' '.$product->unit.')' : 'In Stock') : 'Out of Stock' }}
                             </div>
                         </div>
                         @if($moqRequired)

@@ -75,6 +75,15 @@
                                     <option value="rp" {{ $defTier === 'rp' ? 'selected' : '' }}>Retail Price (RP) Only</option>
                                 </select>
                             </div>
+                            <div class="col-md-12 form-group">
+                                <label>Stock Quantity Visibility (<code>In Stock (Qty)</code>)</label>
+                                @php $stockVisMode = old('stock_visibility_mode', $settings['stock_visibility_mode'] ?? 'approved_only'); @endphp
+                                <select name="stock_visibility_mode" class="form-control">
+                                    <option value="approved_only" {{ $stockVisMode === 'approved_only' ? 'selected' : '' }}>Only Approved Customers (Default — Admin enables Stock Access per customer)</option>
+                                    <option value="logged_in_only" {{ $stockVisMode === 'logged_in_only' ? 'selected' : '' }}>Any Logged-In Customer</option>
+                                    <option value="public" {{ $stockVisMode === 'public' ? 'selected' : '' }}>Publicly Visible to All Visitors</option>
+                                </select>
+                            </div>
                             <div class="col-12 mb-3">
                                 <div class="custom-control custom-switch mb-2">
                                     <input class="custom-control-input" type="checkbox" id="allow_orders" name="allow_orders_without_price_access" value="1" {{ ($settings['allow_orders_without_price_access'] ?? '1') === '1' ? 'checked' : '' }}>

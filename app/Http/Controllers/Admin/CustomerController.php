@@ -37,6 +37,7 @@ class CustomerController extends Controller
                 'price_approved' => $query->where('price_access', true),
                 'price_pending' => $query->where('price_access', false)->whereNotNull('price_access_requested_at'),
                 'price_hidden' => $query->where('price_access', false),
+                'stock_approved' => $query->where('stock_access', true),
                 'restricted' => $query->where(function ($q): void {
                     $q->where('is_active', false)
                         ->orWhere('block_login', true)
@@ -128,6 +129,7 @@ class CustomerController extends Controller
             'block_reason' => ['nullable', 'string', 'max:1000'],
             'price_access' => ['nullable', 'boolean'],
             'price_tier' => ['nullable', Rule::in(['default', 'wp', 'rp', 'both'])],
+            'stock_access' => ['nullable', 'boolean'],
             'price_access_note' => ['nullable', 'string', 'max:500'],
             'new_password' => ['nullable', 'string', 'min:6'],
         ]);
@@ -152,6 +154,7 @@ class CustomerController extends Controller
             'block_reason' => ! empty($validated['block_reason']) ? trim((string) $validated['block_reason']) : null,
             'price_access' => $request->boolean('price_access'),
             'price_tier' => $validated['price_tier'] ?? ($customer->price_tier ?: 'default'),
+            'stock_access' => $request->boolean('stock_access'),
             'price_access_note' => $validated['price_access_note'] ?? null,
         ];
 
@@ -193,6 +196,20 @@ class CustomerController extends Controller
         ]);
 
         return back()->with('success', 'Price access for '.$customer->name.' turned '.($nextAccess ? 'ON' : 'OFF').'.');
+    }
+
+    /**
+     * Toggle customer Stock Quantity Access ON or OFF.
+     */
+    public function toggleStockAccess(User $customer): RedirectResponse
+    {
+        abort_if($customer->isAdmin(), 404);
+        $nextStockAccess = ! $customer->stock_access;
+        $customer->update([
+            'stock_access' => $nextStockAccess,
+        ]);
+
+        return back()->with('success', 'Stock quantity access for '.$customer->name.' turned '.($nextStockAccess ? 'ON' : 'OFF').'.');
     }
 
     /**

@@ -4,6 +4,7 @@
     $moqRequired = $moqRequired ?? $cartService->isMoqRequired();
     $priceData = $pricingService->getPriceDisplayData(auth()->user(), $product);
     $showProductPrice = $priceData['visible'];
+    $showStockQty = $pricingService->canViewStockQuantity(auth()->user());
     $moq = $moqRequired ? max(1, (int) $product->min_order_qty) : 1;
     $cartEntry = ($cartProductMap ?? [])[$product->id] ?? null;
     $inCartQty = $cartEntry ? max($moq, (int) $cartEntry['quantity']) : $moq;
@@ -21,7 +22,7 @@
 
         <span class="shv-stock-badge {{ $product->stock > 0 ? 'in-stock' : 'out-of-stock' }}">
             <span class="shv-stock-dot"></span>
-            <span>{{ $product->stock > 0 ? 'In Stock' : 'Out of Stock' }}</span>
+            <span>{{ $product->stock > 0 ? ($showStockQty ? 'In Stock ('.$product->stock.')' : 'In Stock') : 'Out of Stock' }}</span>
         </span>
     </a>
 

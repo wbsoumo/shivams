@@ -231,6 +231,7 @@ class CmsController extends Controller
             'whatsapp_channel_url' => ['nullable', 'url', 'max:500'],
             'instagram_url' => ['nullable', 'url', 'max:500'],
             'price_visibility_mode' => ['required', 'in:category_toggle,approved_only,logged_in_only,hidden_all,public'],
+            'stock_visibility_mode' => ['nullable', 'in:approved_only,logged_in_only,public'],
             'system_price_tier_mode' => ['nullable', 'in:per_customer,wp,rp,both'],
             'default_price_tier' => ['nullable', 'in:wp,rp,both'],
             'currency_symbol' => ['required', 'string', 'max:10'],
@@ -279,6 +280,9 @@ class CmsController extends Controller
         }
         if (! empty($validated['system_price_tier_mode'])) {
             SiteSetting::setValue('system_price_tier_mode', $validated['system_price_tier_mode'], 'pricing');
+        }
+        if (! empty($validated['stock_visibility_mode'])) {
+            SiteSetting::setValue('stock_visibility_mode', $validated['stock_visibility_mode'], 'pricing');
         }
         if (! empty($validated['default_price_tier'])) {
             SiteSetting::setValue('default_price_tier', $validated['default_price_tier'], 'pricing');

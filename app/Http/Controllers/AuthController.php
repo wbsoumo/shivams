@@ -122,6 +122,7 @@ class AuthController extends Controller
             'role' => 'customer',
             'is_active' => true,
             'price_access' => false,
+            'stock_access' => false,
             'price_access_requested_at' => $request->boolean('request_price_access', true) ? now() : null,
         ]);
 

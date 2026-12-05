@@ -139,6 +139,14 @@
                                         <span class="badge badge-soft-warning align-self-start"><i class="fas fa-clock mr-1"></i> Requested {{ $customer->price_access_requested_at->diffForHumans() }}</span>
                                     @endif
                                 </form>
+                                <form action="{{ route('admin.customers.toggle-stock-access', $customer) }}" method="POST" class="mt-1">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-xs {{ $customer->stock_access ? 'badge-soft-success border' : 'btn-light border text-muted' }}" style="font-size: 11px;">
+                                        <i class="fas {{ $customer->stock_access ? 'fa-boxes text-success' : 'fa-eye-slash' }} mr-1"></i>
+                                        Stock Qty: {{ $customer->stock_access ? 'ON' : 'OFF' }}
+                                    </button>
+                                </form>
                             </td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-xs btn-shivam">

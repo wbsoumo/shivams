@@ -37,6 +37,7 @@ class User extends Authenticatable
         'block_reason',
         'price_access',
         'price_tier',
+        'stock_access',
         'price_access_requested_at',
         'price_access_note',
     ];
@@ -64,6 +65,7 @@ class User extends Authenticatable
             'block_profile_edit' => 'boolean',
             'block_inquiry' => 'boolean',
             'price_access' => 'boolean',
+            'stock_access' => 'boolean',
             'price_access_requested_at' => 'datetime',
         ];
     }
@@ -98,6 +100,28 @@ class User extends Authenticatable
             'category_toggle' => ($this->is_active && $this->price_access)
                 || PriceGroup::query()->where('price_visible', true)->exists(),
             default => $this->is_active && $this->price_access,
+        };
+    }
+
+    /**
+     * Determine whether the customer can view exact stock quantities.
+     */
+    public function canViewStockQuantity(?string $visibilityMode = null): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        if (! $this->is_active) {
+            return false;
+        }
+
+        $mode = $visibilityMode ?? SiteSetting::getValue('stock_visibility_mode', 'approved_only');
+
+        return match ($mode) {
+            'public' => true,
+            'logged_in_only' => true,
+            default => (bool) $this->stock_access,
         };
     }
 

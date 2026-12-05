@@ -160,6 +160,24 @@ class PricingVisibilityService
     }
 
     /**
+     * Determine whether exact product stock quantities should be shown to the given user.
+     */
+    public function canViewStockQuantity(?User $user): bool
+    {
+        if ($user && $user->isAdmin()) {
+            return true;
+        }
+
+        $mode = SiteSetting::getValue('stock_visibility_mode', 'approved_only');
+
+        return match ($mode) {
+            'public' => true,
+            'logged_in_only' => $user !== null && $user->is_active,
+            default => $user !== null && $user->is_active && (bool) $user->stock_access,
+        };
+    }
+
+    /**
      * Determine whether the given user can submit an order even when prices are hidden.
      */
     public function canPlaceOrders(?User $user): bool

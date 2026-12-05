@@ -41,6 +41,9 @@
                 <span class="badge {{ $customer->isPriceBlocked() ? 'badge-danger' : ($customer->price_access ? 'badge-primary' : 'badge-secondary') }} px-2 py-1">
                     Prices: {{ $customer->isPriceBlocked() ? 'BLOCKED' : $customer->price_tier_label }}
                 </span>
+                <span class="badge {{ $customer->stock_access ? 'badge-success' : 'badge-secondary' }} px-2 py-1">
+                    Stock Qty: {{ $customer->stock_access ? 'Visible' : 'Hidden' }}
+                </span>
                 <span class="badge {{ $customer->isProfileEditBlocked() ? 'badge-danger' : 'badge-success' }} px-2 py-1">
                     Profile Edit: {{ $customer->isProfileEditBlocked() ? 'BLOCKED' : 'Allowed' }}
                 </span>
@@ -112,6 +115,21 @@
                             <strong>Customer's Request Note:</strong><br>{{ $customer->price_access_note }}
                         </div>
                     @endif
+
+                    <hr class="my-3">
+                    <div class="d-flex align-items-center justify-content-between" style="gap: 10px;">
+                        <div class="small">
+                            <div class="font-weight-bold text-dark"><i class="fas fa-boxes text-success mr-1"></i> Stock Quantity Access</div>
+                            <div class="text-muted">Shows <code>In Stock (Qty)</code> on product cards &amp; product page.</div>
+                        </div>
+                        <form action="{{ route('admin.customers.toggle-stock-access', $customer) }}" method="POST" class="flex-shrink-0">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-sm {{ $customer->stock_access ? 'btn-success' : 'btn-outline-secondary' }} font-weight-bold">
+                                {{ $customer->stock_access ? 'ON (Click to Hide)' : 'OFF (Click to Enable)' }}
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
 

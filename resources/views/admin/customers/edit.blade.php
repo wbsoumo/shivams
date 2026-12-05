@@ -86,6 +86,12 @@
                             <div class="small text-muted">Allows viewing live product prices &amp; totals when approval mode is active.</div>
                         </div>
 
+                        <div class="custom-control custom-switch mb-3">
+                            <input class="custom-control-input" type="checkbox" id="cust_stock" name="stock_access" value="1" {{ old('stock_access', $customer->stock_access) ? 'checked' : '' }}>
+                            <label class="custom-control-label font-weight-bold text-success" for="cust_stock">Enable Stock Quantity Access</label>
+                            <div class="small text-muted">Shows live available stock quantity next to <code>In Stock (Qty)</code> on product cards and product pages.</div>
+                        </div>
+
                         <div class="form-group mb-3">
                             <label class="font-weight-bold small">Allowed Price Tier (WP / RP / Both)</label>
                             @php $tierVal = old('price_tier', $customer->price_tier ?: 'default'); @endphp

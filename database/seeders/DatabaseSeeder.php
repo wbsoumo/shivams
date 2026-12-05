@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
                 'pincode' => '823001',
                 'is_active' => true,
                 'price_access' => true,
+                'stock_access' => true,
             ]
         );
 
@@ -56,6 +57,7 @@ class DatabaseSeeder extends Seeder
                 'pincode' => '411001',
                 'is_active' => true,
                 'price_access' => true,
+                'stock_access' => true,
             ]
         );
 
@@ -95,6 +97,7 @@ class DatabaseSeeder extends Seeder
             ['instagram_url', 'https://www.instagram.com/shivams_mobile_india?hvrq=MXJhZGlzOHZsa2p5cA==', 'social'],
             ['show_floating_social', '1', 'social'],
             ['price_visibility_mode', 'category_toggle', 'pricing'],
+            ['stock_visibility_mode', 'approved_only', 'pricing'],
             ['system_price_tier_mode', 'per_customer', 'pricing'],
             ['default_price_tier', 'both', 'pricing'],
             ['moq_required', '1', 'pricing'],

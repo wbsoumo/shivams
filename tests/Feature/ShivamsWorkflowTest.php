@@ -1338,4 +1338,63 @@ class ShivamsWorkflowTest extends TestCase
         $adminHtml = $this->actingAs($admin)->get(route('admin.products.index'))->assertStatus(200)->getContent();
         $this->assertLessThan(strpos($adminHtml, $charger->sku), strpos($adminHtml, $cable->sku));
     }
+
+    public function test_stock_quantity_visibility_hidden_by_default_and_controlled_by_admin(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $charger->update(['stock' => 275]);
+
+        // Guest sees "In Stock" without quantity or "Hidden" label
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('In Stock')
+            ->assertDontSee('In Stock (275)')
+            ->assertDontSee('Stock Hidden');
+
+        $this->get(route('products.show', $charger->slug))
+            ->assertStatus(200)
+            ->assertSee('In Stock')
+            ->assertDontSee('In Stock (275')
+            ->assertDontSee('Stock Hidden');
+
+        // Default customer (even with price_access=true) has stock_access=false -> quantity hidden
+        $customer = User::factory()->priceApproved()->create(['stock_access' => false]);
+
+        $this->actingAs($customer)
+            ->get(route('products.index'))
+            ->assertStatus(200)
+            ->assertSee('In Stock')
+            ->assertDontSee('In Stock (275)');
+
+        $this->actingAs($customer)
+            ->get(route('products.show', $charger->slug))
+            ->assertStatus(200)
+            ->assertSee('In Stock')
+            ->assertDontSee('In Stock (275');
+
+        // Admin enables stock quantity access for customer
+        $this->actingAs($admin)
+            ->patch(route('admin.customers.toggle-stock-access', $customer))
+            ->assertRedirect();
+
+        $this->assertTrue($customer->fresh()->stock_access);
+
+        // Customer now sees In Stock (275) on cards and In Stock (275 Piece) on detail page
+        $this->actingAs($customer->fresh())
+            ->get(route('products.index'))
+            ->assertStatus(200)
+            ->assertSee('In Stock (275)');
+
+        $this->actingAs($customer->fresh())
+            ->get(route('products.show', $charger->slug))
+            ->assertStatus(200)
+            ->assertSee('In Stock (275 '.$charger->unit.')');
+
+        // Admin always sees stock quantity on storefront
+        $this->actingAs($admin)
+            ->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('In Stock (275)');
+    }
 }
