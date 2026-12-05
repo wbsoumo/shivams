@@ -126,7 +126,11 @@
                     <i class="fas fa-crown shv-drawer-watermark" aria-hidden="true"></i>
                     <div class="shv-drawer-profile-top">
                         <div class="shv-drawer-avatar">
-                            <i class="fas fa-user"></i>
+                            @if(auth()->user()->profile_photo_url)
+                                <img src="{{ auth()->user()->profile_photo_url }}" alt="{{ auth()->user()->name }}" class="shv-drawer-avatar-img">
+                            @else
+                                <i class="fas fa-user"></i>
+                            @endif
                         </div>
                         <div class="min-width-0">
                             <div class="shv-drawer-user-name">{{ auth()->user()->name }}</div>

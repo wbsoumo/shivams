@@ -20,7 +20,11 @@
     <div class="shv-acct-hero-card mb-3">
         <div class="shv-acct-hero-top">
             <div class="shv-acct-avatar">
-                <i class="fas fa-user"></i>
+                @if($user->profile_photo_url)
+                    <img src="{{ $user->profile_photo_url }}" alt="{{ $user->name }}" class="shv-acct-avatar-img">
+                @else
+                    <i class="fas fa-user"></i>
+                @endif
             </div>
             <div class="shv-acct-hero-info">
                 <div class="shv-acct-name-row">
@@ -324,10 +328,10 @@
                         <i class="fas fa-list text-danger"></i>
                         <h5 class="font-weight-bold mb-0">Orders List</h5>
                     </div>
-                    <form method="GET" action="{{ route('account.section', 'orders') }}" class="m-0">
+                    <form id="shvAcctOrderFilterForm" method="GET" action="{{ route('account.section', 'orders') }}" class="m-0">
                         <div class="shv-acct-filter-wrap">
                             <i class="fas fa-filter text-muted"></i>
-                            <select name="status" class="shv-acct-filter-select" aria-label="Filter orders by status" onchange="this.form.submit()">
+                            <select id="shvAcctOrderStatusSelect" name="status" class="shv-acct-filter-select" aria-label="Filter orders by status">
                                 <option value="all" {{ $statusFilter === 'all' ? 'selected' : '' }}>Filter</option>
                                 <option value="quote_pending" {{ $statusFilter === 'quote_pending' ? 'selected' : '' }}>Quote Pending</option>
                                 <option value="Pending" {{ $statusFilter === 'Pending' ? 'selected' : '' }}>Pending</option>
@@ -341,73 +345,13 @@
                     </form>
                 </div>
 
-                @if($recentOrders->isEmpty())
-                    <div class="shv-acct-card p-5 text-center text-muted small">
-                        <i class="fas fa-receipt fa-2x mb-2 d-block text-muted"></i>
-                        @if($statusFilter !== 'all')
-                            No matching orders found for this filter.
-                            <div class="mt-2"><a href="{{ route('account.section', 'orders') }}" class="text-danger font-weight-bold">Show All Orders</a></div>
-                        @else
-                            You haven't placed any orders yet.
-                        @endif
-                    </div>
-                @else
-                    <div class="shv-acct-orders-stack">
-                        @foreach($recentOrders as $idx => $order)
-                            @php
-                                $theme = $cardIconThemes[$idx % count($cardIconThemes)];
-                                $isDone = in_array(strtolower((string) $order->status), ['completed', 'delivered'], true);
-                            @endphp
-                            <a href="{{ route('account.orders.show', $order) }}" class="shv-acct-order-card">
-                                <span class="shv-acct-order-icon is-{{ $theme }}">
-                                    <i class="fas fa-cube"></i>
-                                </span>
-
-                                <div class="shv-acct-order-mid">
-                                    <div class="shv-acct-order-num">{{ $order->order_number }}</div>
-                                    <div class="shv-acct-order-meta">
-                                        <i class="far fa-calendar"></i>
-                                        <span>{{ $order->created_at->format('d M Y, h:i A') }}</span>
-                                    </div>
-                                    <div class="shv-acct-order-meta">
-                                        <i class="fas fa-cube"></i>
-                                        <span>{{ number_format((int) $order->total_quantity) }} pcs ({{ $order->items_count }} items)</span>
-                                    </div>
-                                </div>
-
-                                <div class="shv-acct-order-right">
-                                    @if(!$order->price_authorized)
-                                        <span class="shv-acct-order-badge is-pending">
-                                            <i class="far fa-clock"></i> Quote Pending
-                                        </span>
-                                    @elseif($isDone)
-                                        <span class="shv-acct-order-badge is-completed">
-                                            <i class="fas fa-check"></i> {{ $order->status }}
-                                        </span>
-                                    @else
-                                        <span class="shv-acct-order-badge is-status">
-                                            {{ $order->status }}
-                                        </span>
-                                    @endif
-
-                                    @if($order->price_authorized)
-                                        <div class="shv-acct-order-amt">
-                                            {{ $currencySymbol }}{{ number_format((float) $order->total_amount, 0) }}
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <i class="fas fa-chevron-right shv-acct-order-chevron"></i>
-                            </a>
-                        @endforeach
-                    </div>
-
-                    @if(method_exists($recentOrders, 'hasPages') && $recentOrders->hasPages())
-                        <div class="mt-3 d-flex justify-content-center">
-                            {{ $recentOrders->links('vendor.pagination.shivams') }}
-                        </div>
-                    @endif
-                @endif
+                <div id="shvAcctOrdersListWrap">
+                    @include('storefront.account.partials.orders-list', [
+                        'recentOrders' => $recentOrders,
+                        'statusFilter' => $statusFilter,
+                        'currencySymbol' => $currencySymbol,
+                    ])
+                </div>
 
             @elseif($activeSection === 'price-access')
                 <!-- Section: Price Access & Account Permissions -->
@@ -527,10 +471,41 @@
                             </div>
                         @endif
 
-                        <form action="{{ route('account.profile.update') }}" method="POST">
+                        <form action="{{ route('account.profile.update') }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
                             <fieldset {{ $user->isProfileEditBlocked() ? 'disabled' : '' }}>
+                                <!-- Profile Photo Upload Block -->
+                                <div class="shv-acct-photo-box mb-3">
+                                    <div class="shv-acct-photo-preview-wrap" id="shvProfilePhotoPreviewWrap">
+                                        @if($user->profile_photo_url)
+                                            <img src="{{ $user->profile_photo_url }}" alt="{{ $user->name }}" id="shvProfilePhotoPreviewImg" class="shv-acct-photo-preview-img">
+                                        @else
+                                            <i class="fas fa-user" id="shvProfilePhotoFallbackIcon"></i>
+                                        @endif
+                                    </div>
+                                    <div class="flex-fill min-w-0">
+                                        <div class="font-weight-bold text-dark" style="font-size: 13.5px;">Profile Photo</div>
+                                        <div class="small text-muted mb-2">JPG, PNG, or WEBP up to 2 MB. Shown on your account card &amp; menu.</div>
+                                        <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                                            <label for="shvProfilePhotoInput" class="shv-acct-pill-btn-sm mb-0" style="cursor: pointer;">
+                                                <i class="fas fa-camera text-danger"></i>
+                                                <span>{{ $user->profile_photo_url ? 'Change Photo' : 'Upload Photo' }}</span>
+                                            </label>
+                                            <input type="file" name="profile_photo" id="shvProfilePhotoInput" class="d-none" accept="image/jpeg,image/png,image/webp">
+                                            @if($user->profile_photo_url)
+                                                <label class="small text-danger font-weight-semibold mb-0 d-inline-flex align-items-center" style="gap: 5px; cursor: pointer;">
+                                                    <input type="checkbox" name="remove_profile_photo" value="1">
+                                                    <span>Remove Photo</span>
+                                                </label>
+                                            @endif
+                                        </div>
+                                        @error('profile_photo')
+                                            <div class="text-danger small mt-1">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
                                 <div class="row">
                                     <div class="col-md-6 form-group">
                                         <label class="small font-weight-bold text-muted">Full Name *</label>
@@ -633,3 +608,98 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Live AJAX Orders Status Filter + Pagination (never reloads full page)
+    const filterForm = document.getElementById('shvAcctOrderFilterForm');
+    const filterSelect = document.getElementById('shvAcctOrderStatusSelect');
+    const ordersWrap = document.getElementById('shvAcctOrdersListWrap');
+
+    async function loadFilteredOrders(urlString) {
+        if (!ordersWrap || !urlString) return;
+        ordersWrap.style.opacity = '0.55';
+        try {
+            const url = new URL(urlString, window.location.origin);
+            url.searchParams.set('ajax', '1');
+            const res = await fetch(url.pathname + url.search, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                },
+            });
+            if (!res.ok) {
+                window.location.href = urlString;
+                return;
+            }
+            const data = await res.json();
+            if (typeof data.html === 'string') {
+                ordersWrap.innerHTML = data.html;
+                const cleanUrl = new URL(urlString, window.location.origin);
+                cleanUrl.searchParams.delete('ajax');
+                window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search);
+            }
+        } catch (err) {
+            window.location.href = urlString;
+        } finally {
+            ordersWrap.style.opacity = '1';
+        }
+    }
+
+    if (filterSelect && filterForm) {
+        filterSelect.addEventListener('change', function () {
+            const targetUrl = new URL(filterForm.action, window.location.origin);
+            if (filterSelect.value && filterSelect.value !== 'all') {
+                targetUrl.searchParams.set('status', filterSelect.value);
+            } else {
+                targetUrl.searchParams.delete('status');
+            }
+            loadFilteredOrders(targetUrl.toString());
+        });
+
+        filterForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            filterSelect.dispatchEvent(new Event('change'));
+        });
+    }
+
+    if (ordersWrap) {
+        ordersWrap.addEventListener('click', function (e) {
+            const resetLink = e.target.closest('.js-shv-reset-order-filter');
+            if (resetLink) {
+                e.preventDefault();
+                if (filterSelect) filterSelect.value = 'all';
+                loadFilteredOrders(resetLink.getAttribute('href'));
+                return;
+            }
+            const pageLink = e.target.closest('.js-shv-orders-pagination a.shv-page-link');
+            if (pageLink) {
+                e.preventDefault();
+                loadFilteredOrders(pageLink.getAttribute('href'));
+            }
+        });
+    }
+
+    // 2. Instant Profile Photo Preview before Submit
+    const photoInput = document.getElementById('shvProfilePhotoInput');
+    const previewWrap = document.getElementById('shvProfilePhotoPreviewWrap');
+    if (photoInput && previewWrap) {
+        photoInput.addEventListener('change', function () {
+            const file = photoInput.files && photoInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                previewWrap.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = ev.target.result;
+                img.alt = 'Profile Photo Preview';
+                img.className = 'shv-acct-photo-preview-img';
+                previewWrap.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+});
+</script>
+@endpush

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\SiteSetting;
+use App\Services\MediaUploadService;
 use App\Services\OrderPdfService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +23,7 @@ class AccountController extends Controller
     /**
      * Customer account section-wise dashboard.
      */
-    public function dashboard(Request $request, string $section = 'overview'): View
+    public function dashboard(Request $request, string $section = 'overview'): View|JsonResponse
     {
         $user = Auth::user();
         $allowedSections = ['overview', 'orders', 'price-access', 'profile', 'security'];
@@ -54,6 +57,22 @@ class AccountController extends Controller
                 ? $user->orders()->withCount('items')->latest()->limit(3)->get()
                 : collect());
 
+        $currencySymbol = SiteSetting::getValue('currency_symbol', '₹') ?? '₹';
+
+        if (($request->ajax() || $request->boolean('ajax')) && $activeSection === 'orders') {
+            $html = view('storefront.account.partials.orders-list', [
+                'recentOrders' => $recentOrders,
+                'statusFilter' => $statusFilter !== '' ? $statusFilter : 'all',
+                'currencySymbol' => $currencySymbol,
+            ])->render();
+
+            return response()->json([
+                'ok' => true,
+                'html' => $html,
+                'count' => method_exists($recentOrders, 'total') ? $recentOrders->total() : $recentOrders->count(),
+            ]);
+        }
+
         return view('storefront.account.dashboard', [
             'user' => $user,
             'activeSection' => $activeSection,
@@ -64,9 +83,9 @@ class AccountController extends Controller
     }
 
     /**
-     * Update customer profile details.
+     * Update customer profile details and optional profile photo.
      */
-    public function updateProfile(Request $request): RedirectResponse
+    public function updateProfile(Request $request, MediaUploadService $uploadService): RedirectResponse
     {
         $user = Auth::user();
         if ($user->isProfileEditBlocked()) {
@@ -84,7 +103,22 @@ class AccountController extends Controller
             'city' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'pincode' => ['nullable', 'string', 'max:20'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_profile_photo' => ['nullable', 'boolean'],
         ]);
+
+        unset($validated['profile_photo'], $validated['remove_profile_photo']);
+
+        if ($request->boolean('remove_profile_photo')) {
+            $uploadService->deleteIfCustom($user->profile_photo);
+            $validated['profile_photo'] = null;
+        } elseif ($request->hasFile('profile_photo')) {
+            $validated['profile_photo'] = $uploadService->upload(
+                $request->file('profile_photo'),
+                'avatars',
+                $user->profile_photo
+            );
+        }
 
         $user->update($validated);
 

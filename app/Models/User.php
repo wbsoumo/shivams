@@ -28,6 +28,7 @@ class User extends Authenticatable
         'city',
         'state',
         'pincode',
+        'profile_photo',
         'is_active',
         'block_login',
         'block_orders',
@@ -236,6 +237,19 @@ class User extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        if (empty($this->profile_photo)) {
+            return null;
+        }
+
+        if (str_starts_with($this->profile_photo, 'http://') || str_starts_with($this->profile_photo, 'https://')) {
+            return $this->profile_photo;
+        }
+
+        return asset(ltrim($this->profile_photo, '/'));
     }
 
     /**

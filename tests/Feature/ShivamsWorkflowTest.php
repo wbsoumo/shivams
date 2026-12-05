@@ -1512,4 +1512,88 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Battery');
     }
+
+    public function test_account_ajax_orders_filter_order_detail_profile_photo_and_pdf_design(): void
+    {
+        $customer = User::factory()->priceApproved()->create([
+            'name' => 'Kunal Enterprise',
+            'mobile' => '8210614578',
+            'email' => 'kunal@example.com',
+        ]);
+
+        // Upload profile photo cleanly
+        $photo = UploadedFile::fake()->image('avatar.png', 200, 200);
+        $this->actingAs($customer)
+            ->put(route('account.profile.update'), [
+                'name' => 'Kunal Enterprise',
+                'mobile' => '8210614578',
+                'email' => 'kunal@example.com',
+                'business_type' => 'retailer',
+                'profile_photo' => $photo,
+            ])
+            ->assertRedirect();
+
+        $customer->refresh();
+        $this->assertNotNull($customer->profile_photo);
+        $this->assertFileExists(public_path($customer->profile_photo));
+
+        $this->actingAs($customer)
+            ->get(route('account.dashboard'))
+            ->assertStatus(200)
+            ->assertSee($customer->profile_photo_url, false);
+
+        // Place an order for this customer so /account/orders and /account/orders/{id} render items
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $this->actingAs($customer)->post(route('cart.add'), ['product_id' => $charger->id, 'quantity' => 5])->assertRedirect();
+        $this->actingAs($customer)->post(route('checkout.store'), [
+            'customer_name' => 'Kunal Enterprise',
+            'shop_name' => 'Kunal Mobile',
+            'mobile' => '8210614578',
+            'address' => '12 Main Market',
+            'city' => 'Patna',
+        ])->assertRedirect();
+
+        $order = Order::query()->where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        // Live AJAX order status filter returns JSON fragment without full layout
+        $ajaxRes = $this->actingAs($customer)
+            ->getJson(route('account.section', ['section' => 'orders', 'status' => 'Pending', 'ajax' => 1]))
+            ->assertStatus(200)
+            ->assertJson(['ok' => true, 'count' => 1]);
+        $this->assertStringContainsString($order->order_number, $ajaxRes->json('html'));
+
+        // Order detail page matches redesigned Account / Order UI
+        $this->actingAs($customer)
+            ->get(route('account.orders.show', $order))
+            ->assertStatus(200)
+            ->assertSee('shv-acct-hero-card', false)
+            ->assertSee('shv-acct-kpi-tile', false)
+            ->assertSee('Ordered Products')
+            ->assertSee('Order Total Summary');
+
+        // PDF renders Customer Details + Order Summary + Category Bar without errors
+        $order->load('items.product.category', 'user');
+        $pdfHtml = view('pdf.order', [
+            'order' => $order,
+            'settings' => SiteSetting::getAllCached(),
+        ])->render();
+        $this->assertStringContainsString('Customer Details', $pdfHtml);
+        $this->assertStringContainsString('Order Summary', $pdfHtml);
+        $this->assertStringContainsString('CATEGORY 01', $pdfHtml);
+
+        // Remove profile photo works cleanly
+        $oldPath = public_path($customer->profile_photo);
+        $this->actingAs($customer)
+            ->put(route('account.profile.update'), [
+                'name' => 'Kunal Enterprise',
+                'mobile' => '8210614578',
+                'email' => 'kunal@example.com',
+                'business_type' => 'retailer',
+                'remove_profile_photo' => '1',
+            ])
+            ->assertRedirect();
+
+        $this->assertNull($customer->fresh()->profile_photo);
+        $this->assertFileDoesNotExist($oldPath);
+    }
 }
