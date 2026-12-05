@@ -3,9 +3,9 @@
 @section('title', $product->name.' — '.($siteSettings['site_name'] ?? "Shivam's"))
 
 @section('content')
-<div class="shv-container my-4">
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb bg-transparent px-0 small">
+<div class="shv-container my-3 my-md-4 shv-pd-wrap">
+    <nav aria-label="breadcrumb" class="mb-2 mb-md-3 shv-pd-breadcrumb">
+        <ol class="breadcrumb bg-transparent px-0 py-1 mb-0 small">
             <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
             <li class="breadcrumb-item"><a href="{{ route('products.index') }}">Products</a></li>
             @if($product->category)
@@ -15,8 +15,8 @@
         </ol>
     </nav>
 
-    <div class="card border-0 shadow-sm mb-5" style="border-radius: 20px;">
-        <div class="card-body p-3 p-md-5">
+    <div class="card border-0 shadow-sm mb-4 mb-md-5 shv-pd-main-card">
+        <div class="card-body p-0 p-md-5 shv-pd-main-body">
             <div class="row align-items-start">
                 <div class="col-md-5 mb-3 mb-md-0">
                     @php
@@ -229,11 +229,13 @@
     </div>
 
     @if($relatedProducts->isNotEmpty())
-        <h3 class="h5 font-weight-bold mb-3">Related Products</h3>
-        <div class="shv-product-grid">
-            @foreach($relatedProducts as $rel)
-                @include('storefront.partials.product-card', ['product' => $rel])
-            @endforeach
+        <div class="shv-pd-related-wrap">
+            <h3 class="h5 font-weight-bold mb-3">Related Products</h3>
+            <div class="shv-product-grid">
+                @foreach($relatedProducts as $rel)
+                    @include('storefront.partials.product-card', ['product' => $rel])
+                @endforeach
+            </div>
         </div>
     @endif
 </div>

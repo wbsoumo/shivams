@@ -1318,6 +1318,36 @@ a:visited {
     margin: 0;
 }
 
+.shv-pd-main-card {
+    border-radius: 20px;
+}
+
+@media (max-width: 767.98px) {
+    .shv-pd-wrap {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-top: 4px !important;
+    }
+
+    .shv-pd-breadcrumb {
+        padding: 0 10px;
+    }
+
+    .shv-pd-main-card {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+
+    .shv-pd-main-body {
+        padding: 0 10px 8px !important;
+    }
+
+    .shv-pd-related-wrap {
+        padding: 0 10px;
+    }
+}
+
 .shv-product-detail-stage {
     position: relative;
     min-height: 270px;
