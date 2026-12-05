@@ -16,21 +16,42 @@
     </nav>
 
     <div class="card border-0 shadow-sm mb-5" style="border-radius: 20px;">
-        <div class="card-body p-4 p-md-5">
+        <div class="card-body p-3 p-md-5">
             <div class="row align-items-start">
-                <div class="col-md-5 mb-4 mb-md-0">
-                    @php $galleryUrls = $product->gallery_urls; @endphp
-                    <div class="shv-product-detail-stage p-3 rounded text-center mb-3 d-flex align-items-center justify-content-center" style="background: #F9FAFB; border: 1px solid #ECEEF2;">
-                        <img id="shvMainProductImg" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="img-fluid rounded" style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;">
+                <div class="col-md-5 mb-3 mb-md-0">
+                    @php
+                        $galleryUrls = $product->gallery_urls;
+                        $highlightBadge = $product->highlight_badge;
+                        $featureHighlights = $product->feature_highlights;
+                    @endphp
+                    <div class="shv-product-detail-stage text-center">
+                        @if($product->is_featured)
+                            <span class="shv-pd-hot-badge"><i class="fas fa-fire"></i> HOT</span>
+                        @elseif($product->is_new_launch)
+                            <span class="shv-pd-hot-badge"><i class="fas fa-bolt"></i> NEW</span>
+                        @endif
+
+                        <span class="shv-pd-highlight-pill">
+                            <i class="{{ $highlightBadge['icon'] }}"></i> {{ $highlightBadge['label'] }}
+                        </span>
+
+                        <img id="shvMainProductImg" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="img-fluid rounded" style="max-height: 240px; max-width: 100%; width: auto; height: auto; object-fit: contain;">
                     </div>
+
                     @if(count($galleryUrls) > 1)
-                        <div class="d-flex flex-wrap" style="gap: 8px;">
+                        <div class="shv-pd-dots">
+                            @foreach($galleryUrls as $gIdx => $gUrl)
+                                <button type="button" class="shv-pd-dot shv-gallery-dot {{ $gIdx === 0 ? 'active' : '' }}" data-img="{{ $gUrl }}" aria-label="Image {{ $gIdx + 1 }}"></button>
+                            @endforeach
+                        </div>
+                        <div class="d-none d-md-flex flex-wrap mt-2" style="gap: 8px;">
                             @foreach($galleryUrls as $gIdx => $gUrl)
                                 <button
                                     type="button"
                                     class="btn p-1 bg-white shv-gallery-thumb {{ $gIdx === 0 ? 'border-danger' : 'border' }}"
                                     data-img="{{ $gUrl }}"
-                                    style="width: 68px; height: 68px; border-width: 2px !important; border-radius: 10px; overflow: hidden;"
+                                    data-idx="{{ $gIdx }}"
+                                    style="width: 62px; height: 62px; border-width: 2px !important; border-radius: 10px; overflow: hidden;"
                                 >
                                     <img src="{{ $gUrl }}" alt="" style="width: 100%; height: 100%; object-fit: contain;">
                                 </button>
@@ -42,20 +63,14 @@
                 <div class="col-md-7">
                     <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px;">
                         @if($product->category)
-                            <span class="badge badge-light border px-2 py-1">{{ $product->category->name }}</span>
+                            <span class="shv-pd-cat-pill">{{ $product->category->name }}</span>
                         @endif
-                        <span class="badge badge-secondary px-2 py-1">Model No: {{ $product->display_model_number }}</span>
-                        @if($product->warranty)
-                            <span class="badge badge-light border text-success px-2 py-1"><i class="fas fa-shield-alt mr-1"></i>Warranty: {{ $product->warranty }}</span>
-                        @endif
-                        @if($product->is_new_launch)
-                            <span class="badge px-2 py-1 text-white" style="background: var(--shv-purple);">New Launch</span>
-                        @endif
+                        <span class="shv-pd-model-pill">Model No: {{ $product->display_model_number }}</span>
                     </div>
 
-                    <h1 class="h3 font-weight-bold mb-2">{{ $product->name }}</h1>
+                    <h1 class="shv-pd-title">{{ $product->name }}</h1>
                     @if($product->short_description)
-                        <p class="text-muted mb-3">{{ $product->short_description }}</p>
+                        <p class="shv-pd-short">{{ $product->short_description }}</p>
                     @endif
 
                     @php
@@ -64,7 +79,7 @@
                         $showProductPrice = $priceData['visible'];
                         $showStockQty = $pricingService->canViewStockQuantity(auth()->user());
                     @endphp
-                    <div class="p-3 rounded mb-4" style="background: #F9FAFB; border: 1px solid #E5E7EB;">
+                    <div class="shv-pd-price-card">
                         @if($showProductPrice)
                             @php
                                 $primaryText = $pricingService->formatCompactPrice((float) $priceData['primary']);
@@ -73,7 +88,7 @@
                                     : null;
                             @endphp
                             <div class="d-flex align-items-baseline flex-wrap" style="gap: 8px;">
-                                <span class="h2 font-weight-bold text-danger mb-0">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline">({{ $currencySymbol }}{{ $rpText }})</span>@endif</span>
+                                <span class="shv-pd-price-main mb-0">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline" style="font-size: 0.74em;">({{ $currencySymbol }}{{ $rpText }})</span>@endif</span>
                                 @if($priceData['tier'] === 'rp')
                                     <span class="badge badge-light border">Retail Price (RP)</span>
                                 @elseif($priceData['tier'] === 'wp')
@@ -100,32 +115,56 @@
                         @endif
                     </div>
 
+                    @if(!empty($featureHighlights))
+                        <div class="shv-pd-features">
+                            @foreach($featureHighlights as $point)
+                                <div class="shv-pd-feature-item">
+                                    <span class="shv-pd-feature-icon"><i class="{{ $point['icon'] }}"></i></span>
+                                    <span class="shv-pd-feature-label">{{ $point['label'] }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
                     @php
                         $moqRequired = $moqRequired ?? app(\App\Services\CartService::class)->isMoqRequired();
                         $pMoq = $moqRequired ? max(1, (int) $product->min_order_qty) : 1;
                     @endphp
-                    <div class="row small mb-4">
-                        <div class="col-6 col-sm-3 mb-2">
-                            <div class="text-muted">Availability</div>
-                            <div class="font-weight-bold {{ $product->stock > 0 ? 'text-success' : 'text-danger' }}">
-                                {{ $product->stock > 0 ? ($showStockQty ? 'In Stock ('.$product->stock.' '.$product->unit.')' : 'In Stock') : 'Out of Stock' }}
+                    <div class="shv-pd-meta-grid small">
+                        <div class="shv-pd-meta-item">
+                            <span class="shv-pd-meta-icon" style="background: #ECFDF5; color: #16A34A;"><i class="fas fa-box"></i></span>
+                            <div>
+                                <div class="text-muted">Availability:</div>
+                                <div class="font-weight-bold {{ $product->stock > 0 ? 'text-success' : 'text-danger' }}">
+                                    {{ $product->stock > 0 ? ($showStockQty ? 'In Stock ('.$product->stock.' '.$product->unit.')' : 'In Stock') : 'Out of Stock' }}
+                                </div>
                             </div>
                         </div>
+
+                        <div class="shv-pd-meta-item">
+                            <span class="shv-pd-meta-icon" style="background: #ECFDF5; color: #16A34A;"><i class="fas fa-shield-alt"></i></span>
+                            <div>
+                                <div class="text-muted">Warranty:</div>
+                                <div class="font-weight-bold text-dark">{{ $product->warranty ?: 'Standard Brand Warranty' }}</div>
+                            </div>
+                        </div>
+
                         @if($moqRequired)
-                            <div class="col-6 col-sm-3 mb-2">
-                                <div class="text-muted">Min Order Qty</div>
-                                <div class="font-weight-bold">{{ $product->min_order_qty }} {{ $product->unit }}</div>
+                            <div class="shv-pd-meta-item">
+                                <span class="shv-pd-meta-icon" style="background: #F3E8FF; color: var(--shv-purple);"><i class="fas fa-layer-group"></i></span>
+                                <div>
+                                    <div class="text-muted">Min Order Qty:</div>
+                                    <div class="font-weight-bold text-dark">{{ $product->min_order_qty }} {{ $product->unit }}</div>
+                                </div>
                             </div>
                         @endif
-                        <div class="col-6 col-sm-3 mb-2">
-                            <div class="text-muted">Warranty</div>
-                            <div class="font-weight-bold text-dark">
-                                <i class="fas fa-shield-alt text-success mr-1"></i>{{ $product->warranty ?: 'Standard Brand Warranty' }}
+
+                        <div class="shv-pd-meta-item">
+                            <span class="shv-pd-meta-icon" style="background: #FDF1F2; color: var(--shv-red);"><i class="fas fa-truck"></i></span>
+                            <div>
+                                <div class="text-muted">Dispatch:</div>
+                                <div class="font-weight-bold text-dark">Pan India</div>
                             </div>
-                        </div>
-                        <div class="col-6 col-sm-3 mb-2">
-                            <div class="text-muted">Dispatch</div>
-                            <div class="font-weight-bold">Pan India</div>
                         </div>
                     </div>
 
@@ -134,42 +173,54 @@
                             <i class="fas fa-ban mr-1"></i> {{ auth()->user()->blockMessage('placing new orders') }}
                         </div>
                     @else
-                        <form action="{{ route('cart.add', [], false) }}" method="POST" class="d-flex flex-wrap align-items-center mb-4" style="gap: 12px;">
+                        <form action="{{ route('cart.add', [], false) }}" method="POST" class="mb-3">
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
-                            <div class="input-group" style="width: 170px;">
-                                <div class="input-group-prepend">
-                                    <button type="button" class="btn btn-outline-secondary" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>-</button>
-                                </div>
-                                <input type="number" id="prodQtyInput" name="quantity" class="form-control text-center font-weight-bold" min="{{ $pMoq }}" max="10000" value="{{ $pMoq }}" data-moq="{{ $pMoq }}">
-                                <div class="input-group-append">
-                                    <button type="button" class="btn btn-outline-secondary" id="prodQtyInc">+</button>
+                            <div class="mb-3">
+                                <div class="shv-pd-qty-box">
+                                    <button type="button" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>−</button>
+                                    <input type="number" id="prodQtyInput" name="quantity" min="{{ $pMoq }}" max="10000" value="{{ $pMoq }}" data-moq="{{ $pMoq }}">
+                                    <button type="button" id="prodQtyInc">+</button>
                                 </div>
                             </div>
-                            <button type="submit" class="shv-btn-red">
-                                <i class="fas fa-cart-plus"></i> Add to Order Cart
+                            <button type="submit" class="shv-pd-cart-btn">
+                                <i class="fas fa-cart-plus"></i>
+                                <span>Add to Order Cart</span>
+                                <i class="fas fa-arrow-right"></i>
                             </button>
                         </form>
                     @endif
 
                     @if($product->description)
-                        <div class="mb-3">
-                            <h5 class="font-weight-bold h6 text-uppercase text-muted">Description</h5>
-                            <p class="mb-0" style="white-space: pre-line;">{{ $product->description }}</p>
+                        <div class="shv-pd-accordion mt-3" id="shvDescAccordion">
+                            <button type="button" class="shv-pd-acc-toggle" data-acc-target="shvDescAccordion">
+                                <span>Description</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="shv-pd-acc-body">
+                                <div class="px-3 pb-3 pt-1 small text-muted" style="white-space: pre-line;">{{ $product->description }}</div>
+                            </div>
                         </div>
                     @endif
 
                     @if(!empty($product->specifications) && is_array($product->specifications))
-                        <div class="mt-4">
-                            <h5 class="font-weight-bold h6 text-uppercase text-muted mb-2">Specifications</h5>
-                            <table class="table table-sm table-bordered mb-0">
-                                @foreach($product->specifications as $k => $v)
-                                    <tr>
-                                        <th class="bg-light" style="width: 35%;">{{ $k }}</th>
-                                        <td>{{ $v }}</td>
-                                    </tr>
-                                @endforeach
-                            </table>
+                        <div class="shv-pd-accordion mt-2" id="shvSpecAccordion">
+                            <button type="button" class="shv-pd-acc-toggle" data-acc-target="shvSpecAccordion">
+                                <span>Specifications</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="shv-pd-acc-body">
+                                <div class="p-3 pt-1">
+                                    <table class="table table-sm table-bordered mb-0 small">
+                                        @foreach($product->specifications as $k => $v)
+                                            <tr>
+                                                <th class="bg-light" style="width: 38%;">{{ $k }}</th>
+                                                <td>{{ $v }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     @endif
                 </div>
@@ -190,20 +241,36 @@
 
 @push('scripts')
 <script>
-document.querySelectorAll('.shv-gallery-thumb').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        const mainImg = document.getElementById('shvMainProductImg');
-        if (mainImg) mainImg.src = btn.dataset.img;
-        document.querySelectorAll('.shv-gallery-thumb').forEach(b => {
-            b.classList.remove('border-danger');
-            b.classList.add('border');
-        });
-        btn.classList.remove('border');
-        btn.classList.add('border-danger');
-    });
-});
-
 (function () {
+    function selectGalleryImage(imgUrl, activeIndex) {
+        const mainImg = document.getElementById('shvMainProductImg');
+        if (mainImg && imgUrl) mainImg.src = imgUrl;
+
+        document.querySelectorAll('.shv-gallery-dot').forEach((d, idx) => {
+            d.classList.toggle('active', idx === activeIndex);
+        });
+        document.querySelectorAll('.shv-gallery-thumb').forEach((b, idx) => {
+            const active = idx === activeIndex;
+            b.classList.toggle('border-danger', active);
+            b.classList.toggle('border', !active);
+        });
+    }
+
+    document.querySelectorAll('.shv-gallery-dot').forEach((dot, idx) => {
+        dot.addEventListener('click', () => selectGalleryImage(dot.dataset.img, idx));
+    });
+
+    document.querySelectorAll('.shv-gallery-thumb').forEach((btn, idx) => {
+        btn.addEventListener('click', () => selectGalleryImage(btn.dataset.img, idx));
+    });
+
+    document.querySelectorAll('[data-acc-target]').forEach((toggleBtn) => {
+        toggleBtn.addEventListener('click', () => {
+            const box = document.getElementById(toggleBtn.dataset.accTarget);
+            box?.classList.toggle('is-open');
+        });
+    });
+
     const qtyInput = document.getElementById('prodQtyInput');
     const dec = document.getElementById('prodQtyDec');
     const inc = document.getElementById('prodQtyInc');

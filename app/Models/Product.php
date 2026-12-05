@@ -194,4 +194,185 @@ class Product extends Model
 
         return $urls;
     }
+
+    /**
+     * Resolve top-right feature pill badge for product detail hero stage.
+     *
+     * @return array{icon: string, label: string}
+     */
+    public function getHighlightBadgeAttribute(): array
+    {
+        $text = strtolower(trim($this->name.' '.$this->short_description.' '.($this->category?->slug ?? '')));
+
+        return match (true) {
+            str_contains($text, 'memory') || str_contains($text, 'microsd') || str_contains($text, '100mb') || str_contains($text, 'uhs') => ['icon' => 'fas fa-bolt', 'label' => 'High Speed'],
+            str_contains($text, 'gan') || str_contains($text, 'charger') || str_contains($text, 'pd') || str_contains($text, 'qc') => ['icon' => 'fas fa-bolt', 'label' => 'Fast Charge'],
+            str_contains($text, 'cable') => ['icon' => 'fas fa-plug', 'label' => 'Heavy Duty'],
+            str_contains($text, 'earbud') || str_contains($text, 'tws') || str_contains($text, 'neckband') || str_contains($text, 'dolby') => ['icon' => 'fas fa-headphones', 'label' => 'HD Sound'],
+            str_contains($text, 'powerbank') => ['icon' => 'fas fa-battery-three-quarters', 'label' => 'Fast Backup'],
+            str_contains($text, 'battery') => ['icon' => 'fas fa-car-battery', 'label' => 'True Rated'],
+            str_contains($text, 'stand') => ['icon' => 'fas fa-sync-alt', 'label' => '360° Adjust'],
+            str_contains($text, 'car') => ['icon' => 'fas fa-car', 'label' => 'Travel Ready'],
+            default => ['icon' => 'fas fa-check-circle', 'label' => 'Top Quality'],
+        };
+    }
+
+    /**
+     * Extract 3 product-specific feature highlights (icon + label) from title, description, specs & category.
+     *
+     * @return list<array{icon: string, label: string}>
+     */
+    public function getFeatureHighlightsAttribute(): array
+    {
+        $text = trim($this->name.' '.$this->short_description.' '.$this->description);
+        $lower = strtolower($text);
+        $points = [];
+        $seenLabels = [];
+
+        $addPoint = function (string $icon, string $label) use (&$points, &$seenLabels): void {
+            $norm = strtolower(trim($label));
+            if ($norm === '' || isset($seenLabels[$norm]) || count($points) >= 3) {
+                return;
+            }
+            $seenLabels[$norm] = true;
+            $points[] = ['icon' => $icon, 'label' => $label];
+        };
+
+        // 1. Speed metrics (e.g. Up to 100MB/s, 480Mbps)
+        if (preg_match('/(up to\s+)?(\d+(?:\.\d+)?\s*(?:MB\/s|Mbps|Gbps))/i', $text, $m)) {
+            $unitFormatted = str_ireplace(['mb/s', 'mbps', 'gbps'], ['MB/s', 'Mbps', 'Gbps'], $m[2]);
+            $label = ! empty($m[1]) ? 'Up to '.$unitFormatted : $unitFormatted.' Sync';
+            $addPoint('fas fa-tachometer-alt', trim($label));
+        }
+
+        // 2. Class / UHS spec
+        if (preg_match('/Class\s*10(?:\s*UHS-[I1-3]+)?/i', $text, $m)) {
+            $addPoint('fas fa-layer-group', preg_replace('/\s+/', ' ', trim($m[0])));
+        }
+
+        // 3. Wattage / PD / GaN charging
+        if (preg_match('/(\d+(?:\.\d+)?\s*W)\s*(GaN|PD|QC\s*3\.0|Slim PD|Braided)?/i', $text, $m)) {
+            $suffix = ! empty($m[2]) ? ' '.trim($m[2]) : ' Fast Charge';
+            $addPoint('fas fa-bolt', strtoupper(str_replace(' ', '', $m[1])).$suffix);
+        } elseif (str_contains($lower, 'pps') || str_contains($lower, 'pd 3.0')) {
+            $addPoint('fas fa-bolt', 'PPS + PD 3.0');
+        }
+
+        // 4. Standby / Playback hours
+        if (preg_match('/(\d+)\s*Hours?\s*standby/i', $text, $m)) {
+            $addPoint('fas fa-clock', $m[1].'Hr Standby');
+        }
+        if (preg_match('/(\d+)\s*Hours?\s*playback/i', $text, $m)) {
+            $addPoint('fas fa-headphones', $m[1].'Hr Playback');
+        }
+
+        // 5. Bluetooth version
+        if (preg_match('/Bluetooth\s*([\d.]+)/i', $text, $m)) {
+            $addPoint('fab fa-bluetooth-b', 'Bluetooth '.$m[1]);
+        }
+
+        // 6. Key hardware & protection traits
+        $keywordTraits = [
+            ['waterproof & shockproof', 'fas fa-shield-alt', 'Waterproof & Shockproof'],
+            ['waterproof', 'fas fa-tint', 'Waterproof Design'],
+            ['dolby', 'fas fa-volume-up', 'Dolby Audio'],
+            ['voice changer', 'fas fa-microphone-alt', 'Voice Changer'],
+            ['vibration alert', 'fas fa-bell', 'Vibration Alert'],
+            ['fingerprint', 'fas fa-fingerprint', 'Touch Control'],
+            ['magnetic', 'fas fa-magnet', 'Magnetic Earbuds'],
+            ['clear voice', 'fas fa-microphone', 'Clear Voice Calls'],
+            ['bend tested', 'fas fa-sync-alt', '10K+ Bend Tested'],
+            ['3-in-1', 'fas fa-plug', '3-in-1 Connectors'],
+            ['dual output', 'fas fa-plug', 'Dual USB + Type-C'],
+            ['dual-port', 'fas fa-plug', 'Dual Fast Ports'],
+            ['type-c', 'fas fa-plug', 'Type-C Support'],
+            ['bis certified', 'fas fa-certificate', 'BIS Certified'],
+            ['surge protection', 'fas fa-shield-alt', 'IC Surge Shield'],
+            ['overcharge', 'fas fa-shield-alt', 'Dual IC Safety'],
+            ['led display', 'fas fa-tv', 'Digital LED'],
+            ['3-device', 'fas fa-layer-group', '3-Device Charge'],
+            ['360', 'fas fa-sync-alt', '360° Rotation'],
+            ['suction cup', 'fas fa-grip-horizontal', 'Strong Suction'],
+            ['anti-slip', 'fas fa-grip-horizontal', 'Anti-Slip Base'],
+            ['carbon-steel', 'fas fa-gem', 'Metal Build'],
+            ['aluminum alloy', 'fas fa-gem', 'Alloy Body'],
+            ['li-polymer', 'fas fa-battery-three-quarters', 'A+ Li-Polymer'],
+            ['lightweight', 'fas fa-feather-alt', 'Ultra Lightweight'],
+            ['pocket case', 'fas fa-box-open', 'Compact Case'],
+        ];
+
+        foreach ($keywordTraits as [$needle, $icon, $label]) {
+            if (str_contains($lower, $needle)) {
+                $addPoint($icon, $label);
+            }
+        }
+
+        // 7. Capacity (GB / TB / mAh)
+        if (preg_match('/(\d+(?:\.\d+)?\s*(?:GB|TB))/i', $text, $m)) {
+            $addPoint('fas fa-microchip', strtoupper(str_replace(' ', '', $m[1])).' Storage');
+        } elseif (preg_match('/(\d+\s*mAh)/i', $text, $m)) {
+            $addPoint('fas fa-battery-full', str_ireplace('mah', 'mAh', str_replace(' ', '', $m[1])).' Capacity');
+        }
+
+        // 8. Fill remaining slots with category-matched dataset defaults
+        $catSlug = strtolower((string) ($this->category?->slug ?? ''));
+        $categoryDefaults = match ($catSlug) {
+            'memory-cards' => [
+                ['fas fa-tachometer-alt', 'High Read Speed'],
+                ['fas fa-layer-group', 'Class 10 UHS-I'],
+                ['fas fa-shield-alt', 'Water & Shock Proof'],
+            ],
+            'earbuds-tws' => [
+                ['fas fa-headphones', 'Deep Bass Sound'],
+                ['fas fa-microphone', 'Clear Voice Calls'],
+                ['fas fa-clock', 'Long Battery Case'],
+            ],
+            'neckbands' => [
+                ['fas fa-volume-up', 'HD Stereo Sound'],
+                ['fas fa-magnet', 'Magnetic Buds'],
+                ['fas fa-clock', 'All-Day Backup'],
+            ],
+            'chargers' => [
+                ['fas fa-bolt', 'Rapid Fast Charge'],
+                ['fas fa-shield-alt', 'Smart IC Shield'],
+                ['fas fa-certificate', 'BIS Approved'],
+            ],
+            'cables' => [
+                ['fas fa-bolt', 'High-Speed Charge'],
+                ['fas fa-sync-alt', 'Bend Resistant'],
+                ['fas fa-plug', 'Tangle-Free Cord'],
+            ],
+            'powerbanks' => [
+                ['fas fa-battery-full', 'True Rated Cell'],
+                ['fas fa-bolt', 'Dual Fast Output'],
+                ['fas fa-shield-alt', 'Multi-Layer Safe'],
+            ],
+            'batteries' => [
+                ['fas fa-battery-three-quarters', 'A+ Grade Cell'],
+                ['fas fa-shield-alt', 'Overcharge Safe'],
+                ['fas fa-clock', 'Long Backup Life'],
+            ],
+            'mobile-stands' => [
+                ['fas fa-sync-alt', 'Adjustable Angle'],
+                ['fas fa-grip-horizontal', 'Anti-Slip Base'],
+                ['fas fa-gem', 'Sturdy Metal Build'],
+            ],
+            'car-accessories' => [
+                ['fas fa-car', 'Dashboard / Vent Fit'],
+                ['fas fa-shield-alt', 'Shock Resistant'],
+                ['fas fa-bolt', 'Fast Drive Ready'],
+            ],
+            default => [
+                ['fas fa-check-circle', 'Tested Quality'],
+                ['fas fa-box-open', 'Retail Box Pack'],
+                ['fas fa-shipping-fast', 'Pan India Supply'],
+            ],
+        };
+
+        foreach ($categoryDefaults as [$icon, $label]) {
+            $addPoint($icon, $label);
+        }
+
+        return array_slice($points, 0, 3);
+    }
 }

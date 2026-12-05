@@ -1397,4 +1397,25 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertSee('In Stock (275)');
     }
+
+    public function test_product_detail_page_layout_hot_tag_highlights_and_pricing_format(): void
+    {
+        $sdCard = Product::query()->where('sku', 'SHV-SD-128')->firstOrFail();
+        $approvedUser = User::factory()->priceApproved()->create(['price_tier' => 'both']);
+
+        $res = $this->actingAs($approvedUser)
+            ->get(route('products.show', $sdCard->slug))
+            ->assertStatus(200);
+
+        $res->assertSee('shv-pd-hot-badge', false)
+            ->assertSee('HOT')
+            ->assertSee('High Speed')
+            ->assertSee('Up to 100MB/s')
+            ->assertSee('Class 10 UHS-I')
+            ->assertSee('Waterproof & Shockproof')
+            ->assertSeeText('₹480(₹1199)')
+            ->assertDontSee('% OFF')
+            ->assertSee('shvDescAccordion', false)
+            ->assertSee($sdCard->description);
+    }
 }
