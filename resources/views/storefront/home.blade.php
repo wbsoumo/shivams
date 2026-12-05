@@ -82,7 +82,7 @@
                             {{ $c['middle_text'] ?? 'or' }}
                             <span class="red">{{ $c['highlight_two'] ?? 'Wholesaler?' }}</span>
                         </h2>
-                        <p class="shv-retailer-sub mb-3">Get Best Prices &amp; Dedicated Business Support.</p>
+                        <p class="shv-retailer-sub mb-2">Get Best Prices &amp; Dedicated Business Support.</p>
                         <div class="shv-retailer-btns">
                             @if(!empty($waNumber))
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener" class="shv-retailer-wa shv-retailer-btn">
