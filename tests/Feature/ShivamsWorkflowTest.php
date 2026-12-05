@@ -1289,4 +1289,53 @@ class ShivamsWorkflowTest extends TestCase
         // Unchecked Cable row stayed completely untouched
         $this->assertSame($originalCableStock, (int) $cable->fresh()->stock);
     }
+
+    public function test_admin_can_rearrange_products_and_order_applies_everywhere(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.products.arrange'))
+            ->assertStatus(200)
+            ->assertSee('Arrange Product Display Order')
+            ->assertSee('ordered_ids[]', false);
+
+        $cable = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
+        $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+
+        $allIds = Product::query()->ordered()->pluck('id')->all();
+        $remaining = array_values(array_diff($allIds, [$cable->id, $charger->id]));
+        $customOrder = array_merge([$cable->id, $charger->id], $remaining);
+
+        $this->actingAs($admin)
+            ->post(route('admin.products.arrange.save'), [
+                'ordered_ids' => $customOrder,
+            ])
+            ->assertRedirect(route('admin.products.arrange'));
+
+        $this->assertSame(1, $cable->fresh()->sort_order);
+        $this->assertSame(2, $charger->fresh()->sort_order);
+
+        // Verify exact custom sequence appears first on Homepage, Catalog, Search Suggestions & Admin
+        $homeHtml = $this->get(route('home'))->assertStatus(200)->getContent();
+        $gridOffset = strpos($homeHtml, 'id="shvHomeProductsGrid"');
+        $this->assertNotFalse($gridOffset);
+        $homeCablePos = strpos($homeHtml, $cable->sku, $gridOffset);
+        $homeChargerPos = strpos($homeHtml, $charger->sku, $gridOffset);
+        $this->assertNotFalse($homeCablePos);
+        $this->assertNotFalse($homeChargerPos);
+        $this->assertLessThan($homeChargerPos, $homeCablePos);
+
+        $catalogHtml = $this->get(route('products.index'))->assertStatus(200)->getContent();
+        $this->assertLessThan(strpos($catalogHtml, $charger->sku), strpos($catalogHtml, $cable->sku));
+
+        $suggestions = $this->getJson(route('products.suggestions', ['q' => 'SHV-']))
+            ->assertStatus(200)
+            ->json();
+        $this->assertSame($cable->id, $suggestions[0]['id']);
+        $this->assertSame($charger->id, $suggestions[1]['id']);
+
+        $adminHtml = $this->actingAs($admin)->get(route('admin.products.index'))->assertStatus(200)->getContent();
+        $this->assertLessThan(strpos($adminHtml, $charger->sku), strpos($adminHtml, $cable->sku));
+    }
 }

@@ -36,6 +36,7 @@ class Product extends Model
         'is_new_launch',
         'is_featured',
         'is_active',
+        'sort_order',
     ];
 
     /**
@@ -53,6 +54,7 @@ class Product extends Model
             'is_new_launch' => 'boolean',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'sort_order' => 'integer',
         ];
     }
 
@@ -104,6 +106,17 @@ class Product extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Order products using custom saved arrangement first, then featured/new/id fallback.
+     */
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderByRaw('CASE WHEN sort_order = 0 THEN 2147483647 ELSE sort_order END ASC')
+            ->orderByDesc('is_featured')
+            ->orderByDesc('is_new_launch')
+            ->orderBy('id');
     }
 
     /**

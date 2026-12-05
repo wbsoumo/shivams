@@ -8,9 +8,11 @@ use App\Models\PriceGroup;
 use App\Models\Product;
 use App\Models\ProductUpdateLog;
 use App\Services\MediaUploadService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -43,7 +45,7 @@ class ProductController extends Controller
             $query->where('is_active', $request->input('status') === 'active');
         }
 
-        $products = $query->orderByDesc('id')->paginate(20)->withQueryString();
+        $products = $query->ordered()->paginate(20)->withQueryString();
         $categories = Category::query()->orderBy('sort_order')->get();
 
         return view('admin.products.index', [
@@ -126,6 +128,7 @@ class ProductController extends Controller
             'is_new_launch' => $request->boolean('is_new_launch'),
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active'),
+            'sort_order' => (int) Product::query()->max('sort_order') + 1,
         ]);
 
         ProductUpdateLog::query()->create([
@@ -214,6 +217,7 @@ class ProductController extends Controller
             'is_new_launch' => $request->boolean('is_new_launch'),
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active'),
+            'sort_order' => (int) Product::query()->max('sort_order') + 1,
         ]);
 
         $action = ((float) $oldValues['price'] !== (float) $product->price) ? 'price_updated' : 'updated';
@@ -276,6 +280,68 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Product "'.$name.'" deleted.');
+    }
+
+    /**
+     * Show drag-and-drop Product Arrangement manager.
+     */
+    public function arrange(): View
+    {
+        $products = Product::query()
+            ->with('category')
+            ->ordered()
+            ->get();
+
+        $categories = Category::query()->orderBy('sort_order')->get();
+
+        return view('admin.products.arrange', [
+            'products' => $products,
+            'categories' => $categories,
+        ]);
+    }
+
+    /**
+     * Persist drag-and-drop product display order globally.
+     */
+    public function saveArrangement(Request $request): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'ordered_ids' => ['required', 'array', 'min:1'],
+            'ordered_ids.*' => ['required', 'integer', 'distinct', 'exists:products,id'],
+        ]);
+
+        $orderedIds = array_values(array_map('intval', $validated['ordered_ids']));
+
+        DB::transaction(function () use ($orderedIds): void {
+            $position = 1;
+            foreach ($orderedIds as $productId) {
+                Product::query()
+                    ->where('id', $productId)
+                    ->update(['sort_order' => $position++]);
+            }
+
+            // Preserve any unsubmitted/newly created products cleanly at the end
+            $remainingIds = Product::query()
+                ->whereNotIn('id', $orderedIds)
+                ->ordered()
+                ->pluck('id');
+
+            foreach ($remainingIds as $remainingId) {
+                Product::query()
+                    ->where('id', $remainingId)
+                    ->update(['sort_order' => $position++]);
+            }
+        });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => 'Product display arrangement saved and applied across the storefront.',
+            ]);
+        }
+
+        return redirect()->route('admin.products.arrange')
+            ->with('success', 'Product display arrangement saved! This order now applies everywhere on the site.');
     }
 
     /**

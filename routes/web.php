@@ -72,7 +72,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware(['admin'])->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-        // Products CRUD
+        // Products CRUD & Arrangement
+        Route::get('products/arrange', [AdminProductController::class, 'arrange'])->name('products.arrange');
+        Route::post('products/arrange', [AdminProductController::class, 'saveArrangement'])->name('products.arrange.save');
         Route::resource('products', AdminProductController::class)->except(['show']);
         Route::patch('products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus'])->name('products.toggle-status');
 

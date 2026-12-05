@@ -53,7 +53,7 @@ class CatalogController extends Controller
         $sort = (string) $request->input('sort', 'latest');
         match ($sort) {
             'name_asc' => $query->orderBy('name'),
-            default => $query->orderByDesc('is_featured')->orderByDesc('id'),
+            default => $query->ordered(),
         };
 
         $products = $query->paginate(12)->withQueryString();
@@ -106,7 +106,7 @@ class CatalogController extends Controller
             'price_asc' => $query->orderBy('price'),
             'price_desc' => $query->orderByDesc('price'),
             'name_asc' => $query->orderBy('name'),
-            default => $query->orderByDesc('is_featured')->orderByDesc('id'),
+            default => $query->ordered(),
         };
 
         $products = $query->paginate(12)->withQueryString();
@@ -147,7 +147,7 @@ class CatalogController extends Controller
             'price_asc' => $query->orderBy('price'),
             'price_desc' => $query->orderByDesc('price'),
             'name_asc' => $query->orderBy('name'),
-            default => $query->orderByDesc('is_featured')->orderByDesc('id'),
+            default => $query->ordered(),
         };
 
         $products = $query->paginate(12)->withQueryString();
@@ -178,6 +178,7 @@ class CatalogController extends Controller
             ->where('id', '!=', $product->id)
             ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
             ->with(['category.priceGroup', 'priceGroup'])
+            ->ordered()
             ->limit(4)
             ->get();
 
@@ -187,7 +188,7 @@ class CatalogController extends Controller
                 ->active()
                 ->whereNotIn('id', $excludeIds)
                 ->with(['category.priceGroup', 'priceGroup'])
-                ->orderByDesc('is_featured')
+                ->ordered()
                 ->limit(4 - $relatedProducts->count())
                 ->get();
             $relatedProducts = $relatedProducts->concat($fallback);
@@ -216,6 +217,7 @@ class CatalogController extends Controller
                     ->orWhere('sku', 'like', "%{$term}%")
                     ->orWhere('model_number', 'like', "%{$term}%");
             })
+            ->ordered()
             ->limit(6)
             ->get(['id', 'name', 'slug', 'sku', 'model_number', 'image']);
 

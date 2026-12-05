@@ -94,9 +94,15 @@
 
                     <li class="nav-header">CATALOG &amp; BULK IMPORTS</li>
                     <li class="nav-item">
-                        <a href="{{ route('admin.products.index') }}" class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.products.index') }}" class="nav-link {{ request()->routeIs('admin.products.*') && ! request()->routeIs('admin.products.arrange') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-box"></i>
                             <p>Products</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.products.arrange') }}" class="nav-link {{ request()->routeIs('admin.products.arrange*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-grip-vertical"></i>
+                            <p>Arrange Products</p>
                         </a>
                     </li>
                     <li class="nav-item">

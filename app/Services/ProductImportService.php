@@ -670,6 +670,7 @@ class ProductImportService
                         'is_new_launch' => (bool) ($newData['is_new_launch'] ?? false),
                         'is_featured' => (bool) ($newData['is_featured'] ?? false),
                         'is_active' => (bool) ($newData['is_active'] ?? true),
+                        'sort_order' => (int) Product::query()->max('sort_order') + 1,
                     ]);
 
                     $item->update([

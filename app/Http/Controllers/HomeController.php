@@ -35,9 +35,7 @@ class HomeController extends Controller
         $products = Product::query()
             ->active()
             ->with(['category.priceGroup', 'priceGroup'])
-            ->orderByDesc('is_featured')
-            ->orderByDesc('is_new_launch')
-            ->orderBy('id')
+            ->ordered()
             ->paginate(12)
             ->withQueryString();
 

@@ -5,6 +5,10 @@
 @section('page_subtitle', 'Manage SKUs, pricing, stock levels, gallery images & storefront visibility')
 
 @section('page_actions')
+    <a href="{{ route('admin.products.arrange') }}" class="btn btn-sm btn-outline-dark">
+        <i class="fas fa-grip-vertical text-danger"></i>
+        <span>Arrange Products</span>
+    </a>
     <a href="{{ route('admin.imports.index') }}" class="btn btn-sm btn-light border">
         <i class="fas fa-file-excel text-danger"></i>
         <span>Bulk Import / Price Update</span>
