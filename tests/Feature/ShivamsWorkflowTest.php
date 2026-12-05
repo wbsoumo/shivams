@@ -1416,6 +1416,16 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSeeText('₹480(₹1199)')
             ->assertDontSee('% OFF')
             ->assertSee('shvDescAccordion', false)
+            ->assertSee('shvPdTrack', false)
+            ->assertSee('data-ajax-cart-box="1"', false)
+            ->assertDontSee('shv-pd-dots', false)
             ->assertSee($sdCard->description);
+
+        $sdCard->update(['gallery' => ['uploads/products/prod-charger-45w.svg']]);
+        $this->actingAs($approvedUser)
+            ->get(route('products.show', $sdCard->slug))
+            ->assertStatus(200)
+            ->assertSee('shv-pd-dots', false)
+            ->assertSee('shv-pd-slide', false);
     }
 }

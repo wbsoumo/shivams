@@ -35,13 +35,19 @@
                             <i class="{{ $highlightBadge['icon'] }}"></i> {{ $highlightBadge['label'] }}
                         </span>
 
-                        <img id="shvMainProductImg" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="img-fluid rounded" style="max-height: 240px; max-width: 100%; width: auto; height: auto; object-fit: contain;">
+                        <div class="shv-pd-track {{ count($galleryUrls) <= 1 ? 'shv-pd-track--single' : '' }}" id="shvPdTrack">
+                            @foreach($galleryUrls as $gUrl)
+                                <div class="shv-pd-slide">
+                                    <img src="{{ $gUrl }}" alt="{{ $product->name }}" class="img-fluid rounded">
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
 
                     @if(count($galleryUrls) > 1)
                         <div class="shv-pd-dots">
                             @foreach($galleryUrls as $gIdx => $gUrl)
-                                <button type="button" class="shv-pd-dot shv-gallery-dot {{ $gIdx === 0 ? 'active' : '' }}" data-img="{{ $gUrl }}" aria-label="Image {{ $gIdx + 1 }}"></button>
+                                <button type="button" class="shv-pd-dot shv-gallery-dot {{ $gIdx === 0 ? 'active' : '' }}" data-idx="{{ $gIdx }}" aria-label="Image {{ $gIdx + 1 }}"></button>
                             @endforeach
                         </div>
                         <div class="d-none d-md-flex flex-wrap mt-2" style="gap: 8px;">
@@ -49,7 +55,6 @@
                                 <button
                                     type="button"
                                     class="btn p-1 bg-white shv-gallery-thumb {{ $gIdx === 0 ? 'border-danger' : 'border' }}"
-                                    data-img="{{ $gUrl }}"
                                     data-idx="{{ $gIdx }}"
                                     style="width: 62px; height: 62px; border-width: 2px !important; border-radius: 10px; overflow: hidden;"
                                 >
@@ -173,22 +178,50 @@
                             <i class="fas fa-ban mr-1"></i> {{ auth()->user()->blockMessage('placing new orders') }}
                         </div>
                     @else
-                        <form action="{{ route('cart.add', [], false) }}" method="POST" class="mb-3">
-                            @csrf
-                            <input type="hidden" name="product_id" value="{{ $product->id }}">
-                            <div class="mb-3">
-                                <div class="shv-pd-qty-box">
-                                    <button type="button" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>−</button>
-                                    <input type="number" id="prodQtyInput" name="quantity" min="{{ $pMoq }}" max="10000" value="{{ $pMoq }}" data-moq="{{ $pMoq }}">
-                                    <button type="button" id="prodQtyInc">+</button>
+                        @php
+                            $cartEntry = ($cartProductMap ?? [])[$product->id] ?? null;
+                            $inCartQty = $cartEntry ? max($pMoq, (int) $cartEntry['quantity']) : $pMoq;
+                            $updateUrl = $cartEntry ? route('cart.update', $cartEntry['item_id']) : '';
+                            $removeUrl = $cartEntry ? route('cart.remove', $cartEntry['item_id']) : '';
+                        @endphp
+                        <div class="mb-3" data-ajax-cart-box="1" data-product-id="{{ $product->id }}" data-moq="{{ $pMoq }}"
+                            data-update-url="{{ $updateUrl }}" data-remove-url="{{ $removeUrl }}">
+                            <form action="{{ route('cart.add', [], false) }}" method="POST"
+                                class="{{ $cartEntry ? 'd-none' : '' }}" data-ajax-cart-form="1">
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                <div class="mb-3">
+                                    <div class="shv-pd-qty-box">
+                                        <button type="button" id="prodQtyDec" {{ $pMoq >= 1 ? 'disabled' : '' }}>−</button>
+                                        <input type="number" id="prodQtyInput" name="quantity" min="{{ $pMoq }}" max="10000" value="{{ $pMoq }}" data-moq="{{ $pMoq }}">
+                                        <button type="button" id="prodQtyInc">+</button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="shv-pd-cart-btn">
+                                    <i class="fas fa-cart-plus"></i>
+                                    <span>Add to Order Cart</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </form>
+
+                            <div class="shv-card-stepper {{ $cartEntry ? '' : 'd-none' }}" data-card-stepper="1" style="max-width: 280px; height: 46px;">
+                                <button type="button" class="shv-stepper-btn" data-step="dec"
+                                    title="{{ $inCartQty <= $pMoq ? 'Remove from cart (Min '.$pMoq.')' : 'Decrease quantity' }}">
+                                    <i class="fas {{ $inCartQty <= $pMoq ? 'fa-trash-alt' : 'fa-minus' }}"></i>
+                                </button>
+                                <input type="number" class="shv-stepper-input" data-step-qty="1" value="{{ $inCartQty }}"
+                                    min="{{ $pMoq }}" max="10000" inputmode="numeric" aria-label="Cart quantity">
+                                <button type="button" class="shv-stepper-btn" data-step="inc" title="Increase quantity">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="mt-2 small {{ $cartEntry ? '' : 'd-none' }}" data-cart-status="1" style="max-width: 280px;">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="text-success font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Added to Order Cart</span>
+                                    <a href="{{ route('cart.index') }}" class="text-danger font-weight-bold">View Cart <i class="fas fa-arrow-right ml-1"></i></a>
                                 </div>
                             </div>
-                            <button type="submit" class="shv-pd-cart-btn">
-                                <i class="fas fa-cart-plus"></i>
-                                <span>Add to Order Cart</span>
-                                <i class="fas fa-arrow-right"></i>
-                            </button>
-                        </form>
+                        </div>
                     @endif
 
                     @if($product->description)
@@ -244,27 +277,45 @@
 @push('scripts')
 <script>
 (function () {
-    function selectGalleryImage(imgUrl, activeIndex) {
-        const mainImg = document.getElementById('shvMainProductImg');
-        if (mainImg && imgUrl) mainImg.src = imgUrl;
+    const pdTrack = document.getElementById('shvPdTrack');
+    const pdDots = Array.from(document.querySelectorAll('.shv-gallery-dot'));
+    const pdThumbs = Array.from(document.querySelectorAll('.shv-gallery-thumb'));
 
-        document.querySelectorAll('.shv-gallery-dot').forEach((d, idx) => {
-            d.classList.toggle('active', idx === activeIndex);
-        });
-        document.querySelectorAll('.shv-gallery-thumb').forEach((b, idx) => {
+    function syncGalleryIndicators(activeIndex) {
+        pdDots.forEach((d, idx) => d.classList.toggle('active', idx === activeIndex));
+        pdThumbs.forEach((b, idx) => {
             const active = idx === activeIndex;
             b.classList.toggle('border-danger', active);
             b.classList.toggle('border', !active);
         });
     }
 
-    document.querySelectorAll('.shv-gallery-dot').forEach((dot, idx) => {
-        dot.addEventListener('click', () => selectGalleryImage(dot.dataset.img, idx));
+    function goToGallerySlide(index) {
+        if (!pdTrack || pdTrack.clientWidth <= 0) return;
+        pdTrack.scrollTo({
+            left: index * pdTrack.clientWidth,
+            behavior: 'smooth',
+        });
+        syncGalleryIndicators(index);
+    }
+
+    pdDots.forEach((dot, idx) => {
+        dot.addEventListener('click', () => goToGallerySlide(idx));
     });
 
-    document.querySelectorAll('.shv-gallery-thumb').forEach((btn, idx) => {
-        btn.addEventListener('click', () => selectGalleryImage(btn.dataset.img, idx));
+    pdThumbs.forEach((btn, idx) => {
+        btn.addEventListener('click', () => goToGallerySlide(idx));
     });
+
+    let pdScrollTimer = null;
+    pdTrack?.addEventListener('scroll', () => {
+        if (pdTrack.clientWidth <= 0) return;
+        clearTimeout(pdScrollTimer);
+        pdScrollTimer = setTimeout(() => {
+            const snapped = Math.round(pdTrack.scrollLeft / pdTrack.clientWidth);
+            syncGalleryIndicators(snapped);
+        }, 80);
+    }, { passive: true });
 
     document.querySelectorAll('[data-acc-target]').forEach((toggleBtn) => {
         toggleBtn.addEventListener('click', () => {

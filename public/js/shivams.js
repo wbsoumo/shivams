@@ -166,6 +166,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const form = box.querySelector('[data-ajax-cart-form]');
         const formQtyInput = form?.querySelector('input[name="quantity"]');
         const stepper = box.querySelector('[data-card-stepper]');
+        const cartStatus = box.querySelector('[data-cart-status]');
         const qtyEl = box.querySelector('[data-step-qty]');
         const decBtn = box.querySelector('[data-step="dec"]');
         const incBtn = box.querySelector('[data-step="inc"]');
@@ -226,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     box.dataset.removeUrl = '';
                     if (formQtyInput) formQtyInput.value = moq;
                     if (stepper) stepper.classList.add('d-none');
+                    if (cartStatus) cartStatus.classList.add('d-none');
                     form?.classList.remove('d-none');
                     updateCartBadges(data.cart_count ?? 0);
                 }
@@ -277,6 +279,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     syncStepper(data.quantity || moq);
                     form.classList.add('d-none');
                     if (stepper) stepper.classList.remove('d-none');
+                    if (cartStatus) cartStatus.classList.remove('d-none');
                     updateCartBadges(data.cart_count);
                 } catch (err) {
                     form.submit();
