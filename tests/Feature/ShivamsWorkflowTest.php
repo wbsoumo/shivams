@@ -1452,6 +1452,7 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('shv-drawer-header', false)
             ->assertSee('shv-drawer-profile', false)
             ->assertSee('Orders')
+            ->assertSee(route('account.section', 'orders'), false)
             ->assertSee('shv-drawer-new-badge', false)
             ->assertDontSee('shv-drawer-cart-pill', false)
             ->assertSee('shv-drawer-cat-ribbon', false)
@@ -1459,14 +1460,18 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('shvDrawerCategoriesCollapse', false)
             ->assertSee('shv-drawer-cat-item', false);
 
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)
+            ->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee(route('admin.orders.index'), false);
+
         // /order-now initially shows all 3 collections
         $this->get(route('order.categories'))
             ->assertStatus(200)
             ->assertSee('ALL ACCESSORIES')
             ->assertSee('Running Schemes')
             ->assertSee('Battery');
-
-        $admin = User::factory()->admin()->create();
         $batteryGroup = PriceGroup::query()->where('slug', 'shivams-battery')->firstOrFail();
 
         // Admin toggles Battery OFF for /order-now

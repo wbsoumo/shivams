@@ -183,8 +183,15 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('order.categories') }}" class="shv-drawer-link {{ request()->routeIs('order.categories', 'collections.show') ? 'is-active' : '' }}">
-                    <span class="shv-drawer-nav-icon is-purple"><i class="fas fa-shopping-bag"></i></span>
+                @php
+                    $ordersUrl = auth()->check() && auth()->user()->isAdmin()
+                        ? route('admin.orders.index')
+                        : route('account.section', 'orders');
+                    $ordersActive = request()->routeIs('account.orders.*', 'admin.orders.*')
+                        || (request()->routeIs('account.section') && request()->route('section') === 'orders');
+                @endphp
+                <a href="{{ $ordersUrl }}" class="shv-drawer-link {{ $ordersActive ? 'is-active' : '' }}">
+                    <span class="shv-drawer-nav-icon is-purple"><i class="fas fa-receipt"></i></span>
                     <span class="shv-drawer-link-text">Orders</span>
                     <i class="fas fa-chevron-right shv-drawer-chevron"></i>
                 </a>
