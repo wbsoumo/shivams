@@ -29,13 +29,27 @@ class AccountController extends Controller
 
         $orderStats = [
             'total_orders' => $user->orders()->count(),
+            'total_quantity' => (int) $user->orders()->sum('total_quantity'),
             'pending_orders' => $user->orders()->whereIn('status', ['Pending', 'Confirmed', 'Processing', 'Shipped'])->count(),
-            'delivered_orders' => $user->orders()->where('status', 'Delivered')->count(),
+            'delivered_orders' => $user->orders()->whereIn('status', ['Delivered', 'Completed'])->count(),
             'authorized_total' => (float) $user->orders()->where('price_authorized', true)->sum('total_amount'),
         ];
 
+        $statusFilter = trim((string) $request->query('status', ''));
+
         $recentOrders = $activeSection === 'orders'
-            ? $user->orders()->withCount('items')->latest()->paginate(12)->withQueryString()
+            ? $user->orders()
+                ->withCount('items')
+                ->when($statusFilter !== '' && $statusFilter !== 'all', function ($query) use ($statusFilter): void {
+                    if ($statusFilter === 'quote_pending') {
+                        $query->where('price_authorized', false);
+                    } else {
+                        $query->where('status', $statusFilter);
+                    }
+                })
+                ->latest()
+                ->paginate(12)
+                ->withQueryString()
             : ($activeSection === 'overview'
                 ? $user->orders()->withCount('items')->latest()->limit(3)->get()
                 : collect());
@@ -45,6 +59,7 @@ class AccountController extends Controller
             'activeSection' => $activeSection,
             'recentOrders' => $recentOrders,
             'orderStats' => $orderStats,
+            'statusFilter' => $statusFilter !== '' ? $statusFilter : 'all',
         ]);
     }
 

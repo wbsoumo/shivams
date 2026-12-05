@@ -3696,3 +3696,600 @@ a.shv-page-link:hover {
         margin: -18px auto 18px;
     }
 }
+
+/* Account Dashboard, Orders & Profile Redesign (/account, /account/orders, etc.) */
+.shv-acct-hero-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(125deg, #B91C1C 0%, #DC2626 52%, #7F1D1D 100%);
+    border-radius: 20px;
+    padding: 18px 16px;
+    color: #FFFFFF;
+    box-shadow: 0 12px 28px rgba(185, 28, 28, 0.24);
+}
+
+.shv-acct-hero-card::after {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -35px;
+    width: 210px;
+    height: 170px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 68%);
+    pointer-events: none;
+}
+
+.shv-acct-hero-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.shv-acct-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #FFFFFF;
+    flex-shrink: 0;
+}
+
+.shv-acct-hero-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.shv-acct-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.shv-acct-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.15;
+}
+
+.shv-acct-type-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.shv-acct-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+}
+
+.shv-acct-status-badge.is-active {
+    background: #16A34A;
+    color: #FFFFFF;
+}
+
+.shv-acct-status-badge.is-restricted {
+    background: #FEF2F2;
+    color: #DC2626;
+}
+
+.shv-acct-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.45;
+}
+
+.shv-acct-meta-line.is-strong {
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.shv-acct-hero-actions {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.shv-acct-hero-btn {
+    height: 40px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: none;
+    color: #991B1B !important;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(17, 24, 39, 0.14);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.shv-acct-hero-btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Pill Section Tabs */
+.shv-acct-tabs-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.shv-acct-tabs-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.shv-acct-tabs-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    padding-bottom: 2px;
+}
+
+.shv-acct-tab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    color: #111827 !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+    box-shadow: 0 2px 6px rgba(17, 24, 39, 0.04);
+    white-space: nowrap;
+}
+
+.shv-acct-tab-pill.is-active {
+    background: linear-gradient(135deg, #E11D2D 0%, #B91C1C 100%);
+    border-color: transparent;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
+}
+
+.shv-acct-card {
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(17, 24, 39, 0.05);
+    overflow: hidden;
+}
+
+.shv-acct-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #F1F5F9;
+    background: #FFFFFF;
+}
+
+.shv-acct-side-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151 !important;
+    text-decoration: none !important;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.shv-acct-side-link:hover {
+    background: #F9FAFB;
+}
+
+.shv-acct-side-link.is-active {
+    background: #FFF1F2;
+    color: #DC2626 !important;
+}
+
+.shv-acct-section-head {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.shv-acct-section-head>div {
+    flex: 1;
+    min-width: 0;
+}
+
+.shv-acct-head-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.shv-acct-head-badge.is-red {
+    background: linear-gradient(135deg, #EF233C 0%, #B91C1C 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(185, 28, 28, 0.22);
+}
+
+.shv-acct-head-badge.is-purple {
+    background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(109, 40, 217, 0.22);
+}
+
+.shv-acct-section-title {
+    font-size: 17.5px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.shv-acct-new-order-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #EF233C 0%, #B91C1C 100%);
+    color: #FFFFFF !important;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.24);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.shv-acct-pill-btn-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #E5E7EB;
+    background: #F9FAFB;
+    color: #111827 !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Pastel KPI Cards */
+.shv-acct-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.shv-acct-kpi-grid.is-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+    .shv-acct-kpi-grid.is-four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.shv-acct-kpi-tile {
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+    text-decoration: none !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(17, 24, 39, 0.04);
+}
+
+.shv-acct-kpi-tile.is-pink {
+    background: #FFF1F2;
+    border: 1px solid #FFE4E6;
+}
+
+.shv-acct-kpi-tile.is-blue {
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+}
+
+.shv-acct-kpi-tile.is-green {
+    background: #ECFDF5;
+    border: 1px solid #D1FAE5;
+}
+
+.shv-acct-kpi-tile.is-purple {
+    background: #F5F3FF;
+    border: 1px solid #EDE9FE;
+}
+
+.shv-acct-kpi-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.is-pink .shv-acct-kpi-icon {
+    background: #FFE4E6;
+    color: #DC2626;
+}
+
+.is-blue .shv-acct-kpi-icon {
+    background: #DBEAFE;
+    color: #2563EB;
+}
+
+.is-green .shv-acct-kpi-icon {
+    background: #D1FAE5;
+    color: #16A34A;
+}
+
+.is-purple .shv-acct-kpi-icon {
+    background: #EDE9FE;
+    color: #7C3AED;
+}
+
+.shv-acct-kpi-val {
+    font-size: 17px;
+    font-weight: 900;
+    color: #111827;
+    line-height: 1.2;
+}
+
+.shv-acct-kpi-val.is-amount,
+.shv-acct-kpi-val.is-text {
+    font-size: clamp(13px, 3.6vw, 17px);
+    word-break: break-word;
+}
+
+.shv-acct-kpi-lbl {
+    font-size: 11px;
+    color: #6B7280;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+/* Filter Pill Dropdown */
+.shv-acct-filter-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    box-shadow: 0 2px 6px rgba(17, 24, 39, 0.04);
+}
+
+.shv-acct-filter-select {
+    border: none;
+    background: transparent;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #111827;
+    padding-right: 4px;
+    cursor: pointer;
+}
+
+.shv-acct-filter-select:focus {
+    outline: none;
+}
+
+/* Order Card Rows */
+.shv-acct-orders-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.shv-acct-order-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 13px;
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
+    text-decoration: none !important;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.shv-acct-order-card:hover {
+    transform: translateY(-1px);
+    border-color: #FECDD3;
+}
+
+.shv-acct-order-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.shv-acct-order-icon.is-rose {
+    background: #FFF1F2;
+    color: #E11D48;
+}
+
+.shv-acct-order-icon.is-purple {
+    background: #F5F3FF;
+    color: #7C3AED;
+}
+
+.shv-acct-order-icon.is-blue {
+    background: #EFF6FF;
+    color: #2563EB;
+}
+
+.shv-acct-order-icon.is-green {
+    background: #ECFDF5;
+    color: #16A34A;
+}
+
+.shv-acct-order-icon.is-amber {
+    background: #FFFBEB;
+    color: #D97706;
+}
+
+.shv-acct-order-mid {
+    flex: 1;
+    min-width: 0;
+}
+
+.shv-acct-order-num {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #DC2626;
+    line-height: 1.25;
+    margin-bottom: 3px;
+}
+
+.shv-acct-order-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #6B7280;
+    line-height: 1.35;
+}
+
+.shv-acct-order-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.shv-acct-order-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.shv-acct-order-badge.is-completed {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+.shv-acct-order-badge.is-pending {
+    background: #FEF3C7;
+    color: #B45309;
+}
+
+.shv-acct-order-badge.is-status {
+    background: #EFF6FF;
+    color: #1D4ED8;
+}
+
+.shv-acct-order-amt {
+    font-size: 14px;
+    font-weight: 900;
+    color: #DC2626;
+}
+
+.shv-acct-order-chevron {
+    font-size: 11px;
+    color: #9CA3AF;
+    flex-shrink: 0;
+}
+
+/* Info Tiles & Form Inputs */
+.shv-acct-info-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 10px;
+}
+
+@media (min-width: 768px) {
+    .shv-acct-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shv-acct-info-tile.is-wide {
+        grid-column: 1 / -1;
+    }
+}
+
+.shv-acct-info-tile {
+    background: #F8FAFC;
+    border: 1px solid #F1F5F9;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+}
+
+.shv-acct-info-tile.is-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+}
+
+.shv-acct-input {
+    border-radius: 10px !important;
+    background: #F9FAFB !important;
+    border-color: #E5E7EB !important;
+    height: 36px;
+}

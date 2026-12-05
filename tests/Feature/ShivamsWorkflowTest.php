@@ -1021,13 +1021,19 @@ class ShivamsWorkflowTest extends TestCase
         $this->actingAs($customer)
             ->get(route('account.dashboard'))
             ->assertStatus(200)
+            ->assertSee('shv-acct-hero-card', false)
+            ->assertSee('shv-acct-kpi-tile', false)
             ->assertSee('Registered Business Summary')
             ->assertDontSee('Confirm New Password');
 
         $this->actingAs($customer)
             ->get(route('account.section', 'orders'))
             ->assertStatus(200)
+            ->assertSee('shv-acct-hero-card', false)
             ->assertSee('My Orders &amp; Invoices', false)
+            ->assertSee('Orders List')
+            ->assertSee('shv-acct-filter-select', false)
+            ->assertSee('Total Quantity')
             ->assertDontSee('Registered Business Summary');
 
         $this->actingAs($customer)
