@@ -237,6 +237,7 @@ class CmsController extends Controller
             'default_gst_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'site_logo' => ['nullable', 'image', 'max:5120'],
             'selected_logo' => ['nullable', 'string', 'max:255'],
+            'category_scroll_speed' => ['nullable', 'integer', 'min:0', 'max:120'],
         ]);
 
         if ($request->hasFile('site_logo')) {
@@ -281,6 +282,9 @@ class CmsController extends Controller
         }
         if (! empty($validated['default_price_tier'])) {
             SiteSetting::setValue('default_price_tier', $validated['default_price_tier'], 'pricing');
+        }
+        if ($request->has('category_scroll_speed')) {
+            SiteSetting::setValue('category_scroll_speed', (string) ($validated['category_scroll_speed'] ?? '22'), 'branding');
         }
 
         return back()->with('success', 'Website settings updated successfully.');

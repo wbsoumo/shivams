@@ -102,6 +102,7 @@ class DatabaseSeeder extends Seeder
             ['gst_enabled', '1', 'pricing'],
             ['default_gst_percent', '0', 'pricing'],
             ['currency_symbol', '₹', 'pricing'],
+            ['category_scroll_speed', '22', 'branding'],
             ['footer_about', "Shivam's is a trusted Indian mobile accessories brand delivering high-performance chargers, braided cables, TWS earbuds, powerbanks, and retail bulk solutions nationwide.", 'branding'],
         ];
 

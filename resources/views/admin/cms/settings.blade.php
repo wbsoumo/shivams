@@ -23,9 +23,14 @@
                                 <label>Brand Tagline</label>
                                 <input type="text" name="site_tagline" class="form-control" value="{{ old('site_tagline', $settings['site_tagline'] ?? '') }}">
                             </div>
-                            <div class="col-12 form-group mb-0">
+                            <div class="col-md-8 form-group mb-0">
                                 <label>Footer About Summary</label>
                                 <textarea name="footer_about" rows="2" class="form-control">{{ old('footer_about', $settings['footer_about'] ?? '') }}</textarea>
+                            </div>
+                            <div class="col-md-4 form-group mb-0">
+                                <label>Category Loop Speed (px/sec)</label>
+                                <input type="number" name="category_scroll_speed" min="0" max="120" step="1" class="form-control tabular-nums" value="{{ old('category_scroll_speed', $settings['category_scroll_speed'] ?? '22') }}">
+                                <div class="small text-muted mt-1">0 = Manual, 10–25 = Slow Loop, 40+ = Fast</div>
                             </div>
                         </div>
                     </div>

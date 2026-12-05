@@ -423,6 +423,91 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Category Hexagon Continuous Infinite Loop
+    const categoryTrack = document.getElementById('shvCategoryLoopTrack');
+    if (categoryTrack && categoryTrack.children.length > 1) {
+        const scrollSpeed = Math.max(0, parseFloat(categoryTrack.dataset.scrollSpeed ?? '22') || 0);
+        if (scrollSpeed > 0) {
+            const originals = Array.from(categoryTrack.children);
+            const firstOriginal = originals[0];
+
+            originals.forEach((card) => {
+                const clone = card.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                clone.tabIndex = -1;
+                categoryTrack.appendChild(clone);
+            });
+
+            const firstClone = categoryTrack.children[originals.length];
+            const measureCycleWidth = () => {
+                if (!firstClone || !firstOriginal) return 0;
+                return Math.max(0, firstClone.offsetLeft - firstOriginal.offsetLeft);
+            };
+
+            let cycleWidth = measureCycleWidth();
+            let guard = 0;
+            while (cycleWidth > 0 && categoryTrack.scrollWidth < categoryTrack.clientWidth + cycleWidth + 40 && guard < 4) {
+                originals.forEach((card) => {
+                    const extra = card.cloneNode(true);
+                    extra.setAttribute('aria-hidden', 'true');
+                    extra.tabIndex = -1;
+                    categoryTrack.appendChild(extra);
+                });
+                guard++;
+            }
+
+            let virtualX = categoryTrack.scrollLeft;
+            let paused = false;
+            let resumeTimer = null;
+            let lastTs = null;
+
+            const pauseLoop = () => {
+                paused = true;
+                clearTimeout(resumeTimer);
+            };
+
+            const scheduleResume = (delayMs = 800) => {
+                clearTimeout(resumeTimer);
+                resumeTimer = setTimeout(() => {
+                    virtualX = categoryTrack.scrollLeft;
+                    lastTs = null;
+                    paused = false;
+                }, delayMs);
+            };
+
+            categoryTrack.addEventListener('mouseenter', pauseLoop);
+            categoryTrack.addEventListener('mouseleave', () => scheduleResume(200));
+            categoryTrack.addEventListener('touchstart', pauseLoop, { passive: true });
+            categoryTrack.addEventListener('touchend', () => scheduleResume(900), { passive: true });
+            categoryTrack.addEventListener('touchcancel', () => scheduleResume(900), { passive: true });
+            categoryTrack.addEventListener('wheel', () => {
+                pauseLoop();
+                scheduleResume(1000);
+            }, { passive: true });
+
+            window.addEventListener('resize', () => {
+                cycleWidth = measureCycleWidth();
+            });
+
+            const tick = (ts) => {
+                if (lastTs === null) lastTs = ts;
+                const dt = Math.min(64, ts - lastTs);
+                lastTs = ts;
+
+                if (!paused && cycleWidth > 0) {
+                    virtualX += (scrollSpeed * dt) / 1000;
+                    if (virtualX >= cycleWidth) {
+                        virtualX -= cycleWidth;
+                    }
+                    categoryTrack.scrollLeft = virtualX;
+                }
+                requestAnimationFrame(tick);
+            };
+
+            requestAnimationFrame(tick);
+        }
+    }
+
     function escapeHtml(str) {
         return String(str)
             .replace(/&/g, '&amp;')

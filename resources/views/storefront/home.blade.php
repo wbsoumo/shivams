@@ -89,7 +89,7 @@
                             {{ $c['middle_text'] ?? 'or' }}
                             <span class="red">{{ $c['highlight_two'] ?? 'Wholesaler?' }}</span>
                         </h2>
-                        <p class="shv-retailer-sub mb-3">Get Best Prices, Bulk Deals &amp; Dedicated Business Support.</p>
+                        <p class="shv-retailer-sub mb-3">Get Best Prices &amp; Dedicated Business Support.</p>
                         <div class="shv-retailer-btns">
                             @if(!empty($waNumber))
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener" class="shv-retailer-wa shv-retailer-btn">
@@ -121,7 +121,7 @@
                     <h2>{{ $section->title ?: 'Shop by Category' }}</h2>
                 </div>
 
-                <div class="shv-category-grid">
+                <div class="shv-category-grid" id="shvCategoryLoopTrack" data-scroll-speed="{{ (int) ($siteSettings['category_scroll_speed'] ?? 22) }}">
                     @foreach($categories as $category)
                         <a href="{{ route('categories.show', $category->slug) }}" class="shv-category-card"
                             title="{{ $category->name }}" aria-label="{{ $category->name }}">
@@ -311,17 +311,18 @@
         <div class="shv-partner-card {{ $hasInquiryErrors ? 'is-open' : '' }}">
             <button type="button" class="shv-partner-toggle" id="shvPartnerToggle"
                 aria-expanded="{{ $hasInquiryErrors ? 'true' : 'false' }}" aria-controls="shvPartnerBody">
-                <div class="d-flex align-items-center" style="gap: 10px; min-width: 0;">
-                    <span class="badge px-2 py-1"
-                        style="background: var(--shv-purple-soft); color: var(--shv-purple); font-weight: 700; font-size: 11px;">
-                        B2B
+                <div class="d-flex align-items-center" style="gap: 12px; min-width: 0;">
+                    <span class="shv-partner-badge">
+                        <i class="fas fa-handshake mr-1"></i> B2B
                     </span>
-                    <span class="font-weight-bold text-dark text-truncate" style="font-size: 15px;">Partner With
+                    <span class="shv-partner-heading text-truncate">Partner With
                         Shivam's</span>
-                    <span class="small text-muted d-none d-md-inline">— Get wholesale catalogs &amp; dealer margin
+                    <span class="shv-partner-sub d-none d-md-inline">— Get wholesale catalogs &amp; dealer margin
                         sheets</span>
                 </div>
-                <i class="fas fa-chevron-down shv-partner-arrow"></i>
+                <span class="shv-partner-arrow-wrap">
+                    <i class="fas fa-chevron-down shv-partner-arrow"></i>
+                </span>
             </button>
 
             <div class="shv-partner-body" id="shvPartnerBody">

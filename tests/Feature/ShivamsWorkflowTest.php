@@ -472,6 +472,9 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Retailer')
             ->assertSee('Wholesaler?')
             ->assertDontSee('shv-retailer-contact', false)
+            ->assertSee('Get Best Prices & Dedicated Business Support.')
+            ->assertDontSee('Bulk Deals')
+            ->assertSee('shvCategoryLoopTrack', false)
             ->assertSee('WhatsApp Enquiry')
             ->assertSee('Trusted Brand')
             ->assertSee('Pan India Supply')
@@ -486,6 +489,7 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Pan India Delivery')
             ->assertSee('After-Sales Support')
             ->assertSee('shvPartnerToggle', false)
+            ->assertSee('shv-partner-badge', false)
             ->assertDontSee('MOQ:');
 
         // AJAX Add-to-Cart returns MOQ quantity & inline stepper endpoints (no page reload/scroll jump)
@@ -1201,5 +1205,23 @@ class ShivamsWorkflowTest extends TestCase
 
         $this->assertSame('1', SiteSetting::getValue('moq_required'));
         CartItem::query()->where('id', $addRes->json('item_id'))->delete();
+    }
+
+    public function test_admin_can_configure_category_scroll_speed(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('admin.cms.settings.update'), [
+            'site_name' => "Shivam's",
+            'price_visibility_mode' => 'category_toggle',
+            'currency_symbol' => '₹',
+            'category_scroll_speed' => '15',
+        ])->assertRedirect();
+
+        $this->assertSame('15', SiteSetting::getValue('category_scroll_speed'));
+
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('data-scroll-speed="15"', false);
     }
 }
