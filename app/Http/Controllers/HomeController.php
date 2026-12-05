@@ -28,7 +28,7 @@ class HomeController extends Controller
             ->get()
             ->keyBy('section_key');
 
-        $banners = Banner::query()->active()->get();
+        $banners = Banner::query()->forHomepage()->active()->get();
         $categories = Category::query()->active()->get();
         $priceGroups = PriceGroup::query()->active()->get();
 

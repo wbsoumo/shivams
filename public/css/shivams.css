@@ -4342,3 +4342,292 @@ a.shv-page-link:hover {
     object-fit: cover;
     display: block;
 }
+
+/* All Mobile Accessories Category-Wise Horizontal Layout */
+.shv-all-acc-top {
+    position: relative;
+    overflow: hidden;
+    padding: 18px 0 14px;
+    background: #FFFFFF;
+}
+
+.shv-all-acc-top::before,
+.shv-all-acc-top::after {
+    content: '';
+    position: absolute;
+    top: -26px;
+    width: 120px;
+    height: 54px;
+    background: linear-gradient(135deg, #EF233C 0%, #B91C1C 100%);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.shv-all-acc-top::before {
+    left: -34px;
+    border-radius: 0 0 60px 0;
+    transform: rotate(-12deg);
+}
+
+.shv-all-acc-top::after {
+    right: -34px;
+    border-radius: 0 0 0 60px;
+    transform: rotate(12deg);
+}
+
+.shv-all-acc-heading {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    font-size: clamp(23px, 6vw, 34px);
+    font-weight: 900;
+    font-style: italic;
+    color: #111827;
+    line-height: 1.15;
+}
+
+.shv-all-acc-accent {
+    position: relative;
+    color: #DC2626;
+    display: inline-block;
+    padding-bottom: 6px;
+}
+
+.shv-all-acc-crown {
+    position: absolute;
+    top: -12px;
+    right: 6px;
+    font-size: 13px;
+    color: #DC2626;
+    transform: rotate(10deg);
+}
+
+.shv-all-acc-swoosh {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 9px;
+}
+
+.shv-pill-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFF7F8;
+    border: 1px solid #FDE2E4;
+    border-radius: 999px;
+    padding: 7px 16px;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.08);
+}
+
+.shv-pill-select {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    padding-right: 4px;
+    cursor: pointer;
+}
+
+.shv-pill-select:focus {
+    outline: none;
+}
+
+.shv-all-acc-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.shv-cat-ribbon-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.shv-cat-ribbon-wrap {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.shv-cat-ribbon-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #EF233C 0%, #B91C1C 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 4px 10px rgba(185, 28, 28, 0.25);
+    position: relative;
+    z-index: 2;
+    transform: rotate(-6deg);
+    flex-shrink: 0;
+}
+
+.shv-cat-ribbon-bar {
+    background: linear-gradient(90deg, #DC2626 0%, #991B1B 75%, #7F1D1D 100%);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    font-style: italic;
+    padding: 5px 24px 5px 18px;
+    margin-left: -8px;
+    border-radius: 0 0 0 0;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.18);
+    white-space: nowrap;
+}
+
+.shv-cat-ribbon-slashes {
+    display: inline-block;
+    width: 14px;
+    height: 24px;
+    margin-left: -4px;
+    background: repeating-linear-gradient(
+        118deg,
+        #DC2626 0 3px,
+        transparent 3px 6px
+    );
+    opacity: 0.75;
+    flex-shrink: 0;
+}
+
+.shv-cat-all-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid #E5E7EB;
+    background: #FFFFFF;
+    color: #111827 !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    box-shadow: 0 2px 6px rgba(17, 24, 39, 0.04);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.shv-cat-all-btn:hover {
+    border-color: #DC2626;
+    color: #DC2626 !important;
+}
+
+.shv-all-acc-track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 8px;
+}
+
+.shv-all-acc-track::-webkit-scrollbar {
+    display: none;
+}
+
+.shv-all-acc-slide {
+    flex: 0 0 calc((100% - 12px) / 2);
+    scroll-snap-align: start;
+    display: flex;
+}
+
+.shv-all-acc-slide .shv-product-card {
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .shv-all-acc-slide {
+        flex: 0 0 calc((100% - 24px) / 3.15);
+    }
+}
+
+@media (min-width: 992px) {
+    .shv-all-acc-slide {
+        flex: 0 0 calc((100% - 36px) / 4.15);
+    }
+}
+
+/* Collection Banner Slider & Crimson Ribbon Heading (Running Schemes / Battery) */
+.shv-col-slider-card {
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(17, 24, 39, 0.12);
+    background: #7F1D1D;
+}
+
+.shv-col-slide-img {
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+    object-fit: cover;
+    display: block;
+}
+
+.shv-col-ribbon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 12px 0 8px;
+}
+
+.shv-col-ribbon-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    color: #DC2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(185, 28, 28, 0.12);
+}
+
+.shv-col-ribbon-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(90deg, #DC2626 0%, #991B1B 58%, #450A0A 100%);
+    color: #FFFFFF;
+    font-size: clamp(13.5px, 3.8vw, 20px);
+    font-weight: 800;
+    font-style: italic;
+    padding: 7px 15px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(185, 28, 28, 0.22);
+    white-space: nowrap;
+}
+
+.shv-col-ribbon-pill .gold {
+    color: #FDE047;
+}
+
+.shv-col-ribbon-rays {
+    display: inline-block;
+    width: 10px;
+    height: 22px;
+    background: repeating-linear-gradient(
+        130deg,
+        #DC2626 0 2.5px,
+        transparent 2.5px 7px
+    );
+    opacity: 0.78;
+    flex-shrink: 0;
+}

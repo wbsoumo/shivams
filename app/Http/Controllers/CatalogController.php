@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\PriceGroup;
 use App\Models\Product;
@@ -32,8 +33,9 @@ class CatalogController extends Controller
     public function collection(Request $request, string $slug): View
     {
         $priceGroup = PriceGroup::query()->active()->where('slug', $slug)->firstOrFail();
+        $collectionBanners = Banner::query()->forPriceGroup($priceGroup->id)->active()->get();
 
-        $query = Product::query()
+        $baseQuery = Product::query()
             ->active()
             ->where(function ($sub) use ($priceGroup): void {
                 $sub->where('price_group_id', $priceGroup->id)
@@ -43,27 +45,69 @@ class CatalogController extends Controller
 
         if ($request->filled('q')) {
             $term = trim((string) $request->input('q'));
-            $query->where(function ($sub) use ($term): void {
+            $baseQuery->where(function ($sub) use ($term): void {
                 $sub->where('name', 'like', "%{$term}%")
                     ->orWhere('sku', 'like', "%{$term}%")
                     ->orWhere('model_number', 'like', "%{$term}%");
             });
         }
 
+        $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
+
+        if ($priceGroup->slug === 'shivams-all-accessories') {
+            $allProducts = (clone $baseQuery)->ordered()->get();
+            $groupedByCategory = $allProducts->groupBy('category_id');
+
+            $categoryGroups = collect();
+            foreach ($categories as $cat) {
+                $catProducts = $groupedByCategory->get($cat->id);
+                if ($catProducts && $catProducts->isNotEmpty()) {
+                    $categoryGroups->push([
+                        'category' => $cat,
+                        'products' => $catProducts->values(),
+                    ]);
+                }
+            }
+
+            $selectedCatSlug = trim((string) $request->query('category', 'all'));
+            if ($selectedCatSlug === '') {
+                $selectedCatSlug = 'all';
+            }
+
+            return view('storefront.products.index', [
+                'products' => collect(),
+                'categories' => $categories,
+                'selectedCategory' => null,
+                'selectedPriceGroup' => $priceGroup,
+                'collectionBanners' => $collectionBanners,
+                'isAllAccessories' => true,
+                'categoryGroups' => $categoryGroups,
+                'totalAccessoriesCount' => $allProducts->count(),
+                'selectedCatSlug' => $selectedCatSlug,
+                'sort' => 'latest',
+            ]);
+        }
+
         $sort = (string) $request->input('sort', 'latest');
         match ($sort) {
-            'name_asc' => $query->orderBy('name'),
-            default => $query->ordered(),
+            'price_asc' => $baseQuery->orderBy('price'),
+            'price_desc' => $baseQuery->orderByDesc('price'),
+            'name_asc' => $baseQuery->orderBy('name'),
+            default => $baseQuery->ordered(),
         };
 
-        $products = $query->paginate(12)->withQueryString();
-        $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
+        $products = $baseQuery->paginate(12)->withQueryString();
 
         return view('storefront.products.index', [
             'products' => $products,
             'categories' => $categories,
             'selectedCategory' => null,
             'selectedPriceGroup' => $priceGroup,
+            'collectionBanners' => $collectionBanners,
+            'isAllAccessories' => false,
+            'categoryGroups' => collect(),
+            'totalAccessoriesCount' => 0,
+            'selectedCatSlug' => 'all',
             'sort' => $sort,
         ]);
     }

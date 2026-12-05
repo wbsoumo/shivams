@@ -37,6 +37,11 @@ class PriceGroup extends Model
         return $this->hasMany(Category::class);
     }
 
+    public function banners(): HasMany
+    {
+        return $this->hasMany(Banner::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

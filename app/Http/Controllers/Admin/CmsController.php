@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\HomepageSection;
+use App\Models\PriceGroup;
 use App\Models\SiteSetting;
 use App\Models\WholesaleInquiry;
 use App\Services\MediaUploadService;
@@ -17,11 +18,17 @@ class CmsController extends Controller
     public function __construct(public MediaUploadService $mediaService) {}
 
     /**
-     * Manage Hero Banners.
+     * Manage Hero & Collection Banners.
      */
     public function banners(): View
     {
-        $banners = Banner::query()->orderBy('sort_order')->orderBy('id')->get();
+        $banners = Banner::query()
+            ->with('priceGroup')
+            ->orderByRaw('price_group_id IS NOT NULL')
+            ->orderBy('price_group_id')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
 
         return view('admin.cms.banners', ['banners' => $banners]);
     }
@@ -39,12 +46,14 @@ class CmsController extends Controller
                     ['icon' => 'fa-truck', 'label' => 'Pan India Supply'],
                 ],
             ]),
+            'priceGroups' => PriceGroup::query()->orderBy('sort_order')->get(),
         ]);
     }
 
     public function storeBanner(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'price_group_id' => ['nullable', 'integer', 'exists:price_groups,id'],
             'eyebrow' => ['nullable', 'string', 'max:120'],
             'title' => ['required', 'string', 'max:200'],
             'subtitle' => ['nullable', 'string', 'max:255'],
@@ -63,6 +72,7 @@ class CmsController extends Controller
             : (! empty($validated['selected_image']) ? ltrim($validated['selected_image'], '/') : null);
 
         Banner::query()->create([
+            'price_group_id' => ! empty($validated['price_group_id']) ? (int) $validated['price_group_id'] : null,
             'eyebrow' => $validated['eyebrow'] ?? null,
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? null,
@@ -74,17 +84,21 @@ class CmsController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return redirect()->route('admin.cms.banners')->with('success', 'Hero banner added.');
+        return redirect()->route('admin.cms.banners')->with('success', 'Banner added.');
     }
 
     public function editBanner(Banner $banner): View
     {
-        return view('admin.cms.banner-form', ['banner' => $banner]);
+        return view('admin.cms.banner-form', [
+            'banner' => $banner,
+            'priceGroups' => PriceGroup::query()->orderBy('sort_order')->get(),
+        ]);
     }
 
     public function updateBanner(Request $request, Banner $banner): RedirectResponse
     {
         $validated = $request->validate([
+            'price_group_id' => ['nullable', 'integer', 'exists:price_groups,id'],
             'eyebrow' => ['nullable', 'string', 'max:120'],
             'title' => ['required', 'string', 'max:200'],
             'subtitle' => ['nullable', 'string', 'max:255'],
@@ -104,6 +118,7 @@ class CmsController extends Controller
         }
 
         $banner->update([
+            'price_group_id' => ! empty($validated['price_group_id']) ? (int) $validated['price_group_id'] : null,
             'eyebrow' => $validated['eyebrow'] ?? null,
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? null,
@@ -115,7 +130,7 @@ class CmsController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return redirect()->route('admin.cms.banners')->with('success', 'Hero banner updated.');
+        return redirect()->route('admin.cms.banners')->with('success', 'Banner updated.');
     }
 
     public function destroyBanner(Banner $banner): RedirectResponse

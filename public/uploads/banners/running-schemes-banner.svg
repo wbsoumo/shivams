@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320">
+  <defs>
+    <linearGradient id="bgRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D91E2A"/>
+      <stop offset="52%" stop-color="#B91C1C"/>
+      <stop offset="100%" stop-color="#580A0F"/>
+    </linearGradient>
+    <linearGradient id="ribbonGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#FACC15"/>
+    </linearGradient>
+    <radialGradient id="glowCenter" cx="72%" cy="55%" r="42%">
+      <stop offset="0%" stop-color="#FCA5A5" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#7F1D1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="900" height="320" rx="22" fill="url(#bgRed)"/>
+  <rect width="900" height="320" rx="22" fill="url(#glowCenter)"/>
+
+  <!-- Decorative subtle arcs -->
+  <path d="M-40 240 Q 240 160, 560 280 T 940 210" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="18"/>
+  <path d="M-20 40 Q 280 110, 520 10" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="12"/>
+
+  <!-- Gold Crown -->
+  <g transform="translate(172, 34)">
+    <path d="M4 34 L12 8 L28 22 L42 4 L56 22 L72 8 L80 34 Z" fill="#FACC15" stroke="#FEF08A" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="4" y="37" width="76" height="6" rx="3" fill="#F59E0B"/>
+  </g>
+
+  <!-- Title Copy -->
+  <text x="64" y="114" fill="#FFFFFF" font-family="DejaVu Sans, Arial, sans-serif" font-size="44" font-weight="900" font-style="italic">Shivam's</text>
+  <text x="64" y="176" fill="#FDE047" font-family="DejaVu Sans, Arial, sans-serif" font-size="58" font-weight="900" font-style="italic">Running</text>
+  <text x="64" y="236" fill="#FDE047" font-family="DejaVu Sans, Arial, sans-serif" font-size="58" font-weight="900" font-style="italic">Schemes</text>
+  <path d="M68 258 Q 220 240, 390 250" fill="none" stroke="url(#ribbonGold)" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Discount % Hang Tag -->
+  <g transform="translate(720, 44) rotate(14)">
+    <line x1="-18" y1="-20" x2="8" y2="12" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M8 10 L56 10 L76 34 L56 84 L8 84 Z" fill="#F59E0B" stroke="#FEF08A" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="22" cy="24" r="5" fill="#7F1D1D"/>
+    <text x="42" y="62" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="38" font-weight="900">%</text>
+  </g>
+
+  <!-- Large White Gift Box with Red Ribbon -->
+  <g transform="translate(555, 112)">
+    <ellipse cx="105" cy="158" rx="115" ry="12" fill="#111827" fill-opacity="0.28"/>
+    <rect x="28" y="34" width="154" height="122" rx="10" fill="#FFFFFF"/>
+    <rect x="18" y="20" width="174" height="28" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+    <!-- Vertical & Horizontal Red Ribbons -->
+    <rect x="92" y="20" width="26" height="136" fill="#E11D2D"/>
+    <rect x="28" y="84" width="154" height="20" fill="#DC2626"/>
+    <!-- Bow -->
+    <path d="M105 22 C 74 -8, 44 10, 82 24 Z" fill="#EF233C"/>
+    <path d="M105 22 C 136 -8, 166 10, 128 24 Z" fill="#E11D2D"/>
+    <circle cx="105" cy="22" r="9" fill="#B91C1C"/>
+  </g>
+
+  <!-- Smaller Front Gift Box -->
+  <g transform="translate(495, 198)">
+    <rect x="6" y="14" width="76" height="62" rx="7" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="0" y="6" width="88" height="16" rx="5" fill="#F9FAFB" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="37" y="6" width="14" height="70" fill="#E11D2D"/>
+    <rect x="6" y="39" width="76" height="10" fill="#DC2626"/>
+    <path d="M44 7 C 28 -10, 14 2, 34 9 Z" fill="#EF233C"/>
+    <path d="M44 7 C 60 -10, 74 2, 54 9 Z" fill="#E11D2D"/>
+  </g>
+</svg>

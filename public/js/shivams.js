@@ -86,72 +86,117 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Hero Carousel with 5s synced dot progress bar
-    const heroTrack = document.getElementById('shvHeroTrack');
-    const slides = document.querySelectorAll('.shv-hero-slide');
-    const dots = document.querySelectorAll('.shv-carousel-dot');
-    const heroPrev = document.getElementById('shvHeroPrev');
-    const heroNext = document.getElementById('shvHeroNext');
-    const HERO_INTERVAL_MS = 5000;
-    let currentSlide = 0;
-    let heroTimer = null;
+    // Reusable Carousel with 5s synced dot progress bar (Homepage Hero & Collection Banner Sliders)
+    function initShvSlider(sliderRoot, trackEl, slidesList, dotsList, prevBtn, nextBtn) {
+        if (!trackEl || !slidesList.length) return;
+        const INTERVAL_MS = 5000;
+        let currentSlide = 0;
+        let slideTimer = null;
 
-    function restartDotProgress() {
-        dots.forEach((dot, i) => {
-            const active = i === currentSlide;
-            dot.classList.toggle('active', active);
-            dot.classList.remove('is-loading');
-            if (active) {
-                void dot.offsetWidth;
-                dot.classList.add('is-loading');
-            }
-        });
-    }
-
-    function scheduleNextSlide() {
-        clearTimeout(heroTimer);
-        if (slides.length <= 1) return;
-        heroTimer = setTimeout(() => showSlide(currentSlide + 1), HERO_INTERVAL_MS);
-    }
-
-    function showSlide(index, smooth = true) {
-        if (slides.length === 0) return;
-        currentSlide = (index + slides.length) % slides.length;
-        if (heroTrack) {
-            heroTrack.scrollTo({
-                left: currentSlide * heroTrack.clientWidth,
-                behavior: smooth ? 'smooth' : 'auto',
+        function restartDotProgress() {
+            dotsList.forEach((dot, i) => {
+                const active = i === currentSlide;
+                dot.classList.toggle('active', active);
+                dot.classList.remove('is-loading');
+                if (active) {
+                    void dot.offsetWidth;
+                    dot.classList.add('is-loading');
+                }
             });
         }
-        slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
-        restartDotProgress();
-        scheduleNextSlide();
+
+        function scheduleNextSlide() {
+            clearTimeout(slideTimer);
+            if (slidesList.length <= 1) return;
+            slideTimer = setTimeout(() => showSlide(currentSlide + 1), INTERVAL_MS);
+        }
+
+        function showSlide(index, smooth = true) {
+            currentSlide = (index + slidesList.length) % slidesList.length;
+            trackEl.scrollTo({
+                left: currentSlide * trackEl.clientWidth,
+                behavior: smooth ? 'smooth' : 'auto',
+            });
+            slidesList.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+            restartDotProgress();
+            scheduleNextSlide();
+        }
+
+        dotsList.forEach((dot, idx) => dot.addEventListener('click', () => showSlide(idx)));
+        prevBtn?.addEventListener('click', () => showSlide(currentSlide - 1));
+        nextBtn?.addEventListener('click', () => showSlide(currentSlide + 1));
+
+        let scrollSyncTimer = null;
+        trackEl.addEventListener('scroll', () => {
+            if (trackEl.clientWidth <= 0) return;
+            clearTimeout(scrollSyncTimer);
+            scrollSyncTimer = setTimeout(() => {
+                const snapped = Math.round(trackEl.scrollLeft / trackEl.clientWidth);
+                if (snapped !== currentSlide && snapped >= 0 && snapped < slidesList.length) {
+                    currentSlide = snapped;
+                    slidesList.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+                    restartDotProgress();
+                    scheduleNextSlide();
+                }
+            }, 120);
+        }, { passive: true });
+
+        if (slidesList.length > 1) {
+            restartDotProgress();
+            scheduleNextSlide();
+        }
     }
 
-    dots.forEach((dot, idx) => {
-        dot.addEventListener('click', () => showSlide(idx));
+    initShvSlider(
+        document,
+        document.getElementById('shvHeroTrack'),
+        document.querySelectorAll('#shvHeroTrack .shv-hero-slide'),
+        document.querySelectorAll('#shvHeroDots .shv-carousel-dot'),
+        document.getElementById('shvHeroPrev'),
+        document.getElementById('shvHeroNext')
+    );
+
+    document.querySelectorAll('[data-shv-slider]').forEach((wrap) => {
+        initShvSlider(
+            wrap,
+            wrap.querySelector('[data-shv-slider-track]'),
+            wrap.querySelectorAll('[data-shv-slider-slide]'),
+            wrap.querySelectorAll('[data-shv-slider-dots] .shv-carousel-dot'),
+            wrap.querySelector('[data-shv-slider-prev]'),
+            wrap.querySelector('[data-shv-slider-next]')
+        );
     });
-    heroPrev?.addEventListener('click', () => showSlide(currentSlide - 1));
-    heroNext?.addEventListener('click', () => showSlide(currentSlide + 1));
 
-    let heroScrollSync = null;
-    heroTrack?.addEventListener('scroll', () => {
-        if (heroTrack.clientWidth <= 0) return;
-        clearTimeout(heroScrollSync);
-        heroScrollSync = setTimeout(() => {
-            const snapped = Math.round(heroTrack.scrollLeft / heroTrack.clientWidth);
-            if (snapped !== currentSlide && snapped >= 0 && snapped < slides.length) {
-                currentSlide = snapped;
-                slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
-                restartDotProgress();
-                scheduleNextSlide();
+    // SHIVAMS ALL ACCESSORIES: Instant Zero-Reload Category Filter Dropdown
+    const allAccCatSelect = document.getElementById('shvAllAccCategorySelect');
+    const allAccBands = document.querySelectorAll('.shv-all-acc-band');
+    const allAccCountEl = document.getElementById('shvAllAccVisibleCount');
+
+    if (allAccCatSelect && allAccBands.length) {
+        allAccCatSelect.addEventListener('change', function () {
+            const chosen = allAccCatSelect.value || 'all';
+            let visibleCount = 0;
+
+            allAccBands.forEach((band) => {
+                const match = chosen === 'all' || band.dataset.catSlug === chosen;
+                band.classList.toggle('d-none', !match);
+                if (match) {
+                    visibleCount += parseInt(band.dataset.catCount || '0', 10);
+                }
+            });
+
+            if (allAccCountEl) {
+                allAccCountEl.textContent = visibleCount;
             }
-        }, 120);
-    }, { passive: true });
 
-    if (slides.length > 1) {
-        restartDotProgress();
-        scheduleNextSlide();
+            const url = new URL(window.location.href);
+            if (chosen === 'all') {
+                url.searchParams.delete('category');
+            } else {
+                url.searchParams.set('category', chosen);
+            }
+            window.history.replaceState({}, '', url.pathname + url.search);
+        });
     }
 
     // AJAX Add-to-Cart + Inline MOQ Stepper (never reloads or scrolls page to top)

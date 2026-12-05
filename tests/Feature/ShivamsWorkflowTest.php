@@ -383,8 +383,39 @@ class ShivamsWorkflowTest extends TestCase
         $this->get(route('collections.show', 'shivams-all-accessories'))
             ->assertStatus(200)
             ->assertSee('SHIVAMS ALL ACCESSORIES')
+            ->assertSee('All Mobile')
+            ->assertSee('shvAllAccCategorySelect', false)
+            ->assertSee('shv-all-acc-band', false)
+            ->assertSee('shv-all-acc-track', false)
+            ->assertDontSee('Price: Low to High')
             ->assertDontSee('01 —')
             ->assertDontSee('shvCatalogCategoriesCollapse', false);
+
+        $this->get(route('collections.show', 'shivams-running-schemes'))
+            ->assertStatus(200)
+            ->assertSee('shv-col-slider-wrap', false)
+            ->assertSee('shv-col-ribbon-pill', false)
+            ->assertSee('Sort: Featured &amp; Latest', false);
+
+        // Admin can add a 2nd scrollable banner slide to Running Schemes without affecting Homepage
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $schemesGroup = PriceGroup::query()->where('slug', 'shivams-running-schemes')->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.cms.banners.store'), [
+            'price_group_id' => $schemesGroup->id,
+            'title' => 'Monsoon Festive Bonus Scheme',
+            'sort_order' => 2,
+            'selected_image' => 'uploads/banners/running-schemes-banner.svg',
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.cms.banners'));
+
+        $this->get(route('collections.show', 'shivams-running-schemes'))
+            ->assertStatus(200)
+            ->assertSee('data-shv-slider-dots', false)
+            ->assertSee('Monsoon Festive Bonus Scheme');
+
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertDontSee('Monsoon Festive Bonus Scheme');
 
         $this->get(route('products.index'))
             ->assertStatus(200)

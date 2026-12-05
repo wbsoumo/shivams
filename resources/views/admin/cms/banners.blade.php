@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Hero Banners')
-@section('page_title', 'Homepage Hero Banners')
+@section('title', 'Hero & Collection Banners')
+@section('page_title', 'Hero & Collection Banners')
 
 @section('page_actions')
-    <a href="{{ route('admin.cms.banners.create') }}" class="btn btn-sm btn-shivam"><i class="fas fa-plus mr-1"></i> Add Hero Slide</a>
+    <a href="{{ route('admin.cms.banners.create') }}" class="btn btn-sm btn-shivam"><i class="fas fa-plus mr-1"></i> Add Banner Slide</a>
 @endsection
 
 @section('content')
@@ -14,6 +14,7 @@
                 <thead class="bg-light">
                     <tr>
                         <th>Order</th>
+                        <th>Placement</th>
                         <th>Preview</th>
                         <th>Title &amp; Subtitle</th>
                         <th>CTA</th>
@@ -25,6 +26,13 @@
                     @forelse($banners as $banner)
                         <tr>
                             <td>{{ $banner->sort_order }}</td>
+                            <td>
+                                @if($banner->priceGroup)
+                                    <span class="badge badge-info px-2 py-1">{{ $banner->priceGroup->name }}</span>
+                                @else
+                                    <span class="badge badge-dark px-2 py-1">Homepage Hero</span>
+                                @endif
+                            </td>
                             <td><img src="{{ $banner->image_url }}" alt="" style="height: 52px; border-radius: 6px;"></td>
                             <td>
                                 <div class="text-muted small">{{ $banner->eyebrow }}</div>
@@ -42,7 +50,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center py-4 text-muted">No banners added.</td></tr>
+                        <tr><td colspan="7" class="text-center py-4 text-muted">No banners added.</td></tr>
                     @endforelse
                 </tbody>
             </table>
