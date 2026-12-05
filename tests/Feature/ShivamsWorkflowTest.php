@@ -382,6 +382,12 @@ class ShivamsWorkflowTest extends TestCase
 
         $this->get(route('collections.show', 'shivams-all-accessories'))
             ->assertStatus(200)
+            ->assertSee('SHIVAMS ALL ACCESSORIES')
+            ->assertDontSee('01 —')
+            ->assertDontSee('shvCatalogCategoriesCollapse', false);
+
+        $this->get(route('products.index'))
+            ->assertStatus(200)
             ->assertSee('shvCatalogCategoriesCollapse', false)
             ->assertSee('shv-cat-collapse-toggle', false)
             ->assertSee('aria-expanded="false"', false);
@@ -1437,7 +1443,7 @@ class ShivamsWorkflowTest extends TestCase
 
     public function test_homepage_updates_and_admin_can_toggle_order_now_collections(): void
     {
-        // Homepage renders retailer subtitle, tightened New Launches spacing, and redesigned mobile drawer
+        // Homepage renders retailer subtitle, tightened New Launches spacing, and updated mobile drawer
         $this->get(route('home'))
             ->assertStatus(200)
             ->assertSee('Get Best Prices &amp; Dedicated Business Support.', false)
@@ -1445,10 +1451,12 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('shv-new-launches-section', false)
             ->assertSee('shv-drawer-header', false)
             ->assertSee('shv-drawer-profile', false)
+            ->assertSee('Orders')
             ->assertSee('shv-drawer-new-badge', false)
-            ->assertSee('shv-drawer-cart-pill', false)
-            ->assertSee('data-drawer-cart-count', false)
+            ->assertDontSee('shv-drawer-cart-pill', false)
             ->assertSee('shv-drawer-cat-ribbon', false)
+            ->assertSee('shv-drawer-cat-toggle', false)
+            ->assertSee('shvDrawerCategoriesCollapse', false)
             ->assertSee('shv-drawer-cat-item', false);
 
         // /order-now initially shows all 3 collections

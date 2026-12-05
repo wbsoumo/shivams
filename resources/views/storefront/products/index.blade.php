@@ -5,6 +5,7 @@
 @section('content')
 <div class="shv-container my-4">
     <div class="row">
+        @if(empty($selectedPriceGroup))
         <!-- Sidebar Categories (Collapsible, collapsed by default) -->
         <div class="col-lg-3 mb-4">
             <div class="card border-0 shadow-sm" style="border-radius: 16px;">
@@ -48,14 +49,15 @@
                 </div>
             </div>
         </div>
+        @endif
 
         <!-- Product Grid -->
-        <div class="col-lg-9">
+        <div class="{{ !empty($selectedPriceGroup) ? 'col-12' : 'col-lg-9' }}">
             <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 12px;">
                 <div>
                     <h1 class="h4 font-weight-bold mb-1">
                         @if(!empty($selectedPriceGroup))
-                            {{ $selectedPriceGroup->code }} &mdash; {{ $selectedPriceGroup->name }}
+                            {{ $selectedPriceGroup->name }}
                         @elseif($selectedCategory)
                             {{ $selectedCategory->name }}
                         @elseif(request()->boolean('new_launches'))
@@ -112,7 +114,7 @@
                     <a href="{{ route('products.index') }}" class="shv-btn-red">View All Products</a>
                 </div>
             @else
-                <div class="shv-catalog-grid">
+                <div class="{{ !empty($selectedPriceGroup) ? 'shv-product-grid' : 'shv-catalog-grid' }}">
                     @foreach($products as $product)
                         @include('storefront.partials.product-card', ['product' => $product])
                     @endforeach

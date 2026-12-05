@@ -1,178 +1,191 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', ($siteSettings['site_name'] ?? "Shivam's").' — Mobile Accessories & Wholesale Ordering')</title>
+    <title>@yield('title', ($siteSettings['site_name'] ?? "Shivam's") . ' — Mobile Accessories & Wholesale Ordering')
+    </title>
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/shivams.css') }}?v={{ file_exists(public_path('css/shivams.css')) ? filemtime(public_path('css/shivams.css')) : '20261201' }}">
+    <link rel="stylesheet"
+        href="{{ asset('css/shivams.css') }}?v={{ file_exists(public_path('css/shivams.css')) ? filemtime(public_path('css/shivams.css')) : '20261201' }}">
     @stack('styles')
 </head>
+
 <body>
-@php
-    $siteName = $siteSettings['site_name'] ?? "Shivam's";
-    $siteLogo = $siteSettings['site_logo'] ?? '';
-    $whatsappNumber = preg_replace('/[^0-9]/', '', (string) ($siteSettings['whatsapp_number'] ?? '918987017699'));
-    $whatsappPrefill = urlencode((string) ($siteSettings['whatsapp_prefill'] ?? "Hello Shivam's Team!"));
-    $whatsappHref = 'https://wa.me/'.$whatsappNumber.'?text='.$whatsappPrefill;
-    $whatsappChannelHref = $siteSettings['whatsapp_channel_url'] ?? '';
-    $instagramHref = $siteSettings['instagram_url'] ?? 'https://www.instagram.com/';
-    $showFloating = ($siteSettings['show_floating_social'] ?? '1') === '1';
-@endphp
+    @php
+        $siteName = $siteSettings['site_name'] ?? "Shivam's";
+        $siteLogo = $siteSettings['site_logo'] ?? '';
+        $whatsappNumber = preg_replace('/[^0-9]/', '', (string) ($siteSettings['whatsapp_number'] ?? '918987017699'));
+        $whatsappPrefill = urlencode((string) ($siteSettings['whatsapp_prefill'] ?? "Hello Shivam's Team!"));
+        $whatsappHref = 'https://wa.me/' . $whatsappNumber . '?text=' . $whatsappPrefill;
+        $whatsappChannelHref = $siteSettings['whatsapp_channel_url'] ?? '';
+        $instagramHref = $siteSettings['instagram_url'] ?? 'https://www.instagram.com/';
+        $showFloating = ($siteSettings['show_floating_social'] ?? '1') === '1';
+    @endphp
 
-<!-- Sticky Header -->
-<header class="shv-header">
-    <div class="shv-container">
-        <div class="shv-nav-row">
-            <!-- Left: Mobile Hamburger & Desktop Navigation -->
-            <div class="shv-nav-left">
-                <button type="button" id="shvOpenDrawer" class="shv-icon-btn shv-mobile-toggle" aria-label="Menu">
-                    <i class="fas fa-bars"></i>
-                </button>
+    <!-- Sticky Header -->
+    <header class="shv-header">
+        <div class="shv-container">
+            <div class="shv-nav-row">
+                <!-- Left: Mobile Hamburger & Desktop Navigation -->
+                <div class="shv-nav-left">
+                    <button type="button" id="shvOpenDrawer" class="shv-icon-btn shv-mobile-toggle" aria-label="Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
 
-                <nav class="shv-nav-links">
-                    <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
-                    <a href="{{ route('order.categories') }}" class="{{ request()->routeIs('order.categories', 'collections.show') ? 'active' : '' }}">Order Now</a>
-                    <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">Products</a>
-                    <a href="{{ route('home') }}#retailer-wholesale">Wholesale</a>
-                    <a href="{{ route('home') }}#contact-footer">Contact</a>
-                </nav>
-            </div>
+                    <nav class="shv-nav-links">
+                        <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
+                        <a href="{{ route('order.categories') }}"
+                            class="{{ request()->routeIs('order.categories', 'collections.show') ? 'active' : '' }}">Order
+                            Now</a>
+                        <a href="{{ route('products.index') }}"
+                            class="{{ request()->routeIs('products.*') ? 'active' : '' }}">Products</a>
+                        <a href="{{ route('home') }}#retailer-wholesale">Wholesale</a>
+                        <a href="{{ route('home') }}#contact-footer">Contact</a>
+                    </nav>
+                </div>
 
-            <!-- Center: Horizontally Centered Brand Logo -->
-            <a href="{{ route('home') }}" class="shv-brand">
-                @if(!empty($siteLogo))
-                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="shv-logo-img">
-                @else
-                    <span>{{ $siteName }}<sup>&reg;</sup></span>
-                @endif
-            </a>
-
-            <!-- Right: Search, Account & Cart -->
-            <div class="shv-actions">
-                <form action="{{ route('products.index') }}" method="GET" class="shv-search-wrap">
-                    <input
-                        type="text"
-                        name="q"
-                        id="shvDesktopSearchInput"
-                        value="{{ request('q') }}"
-                        class="shv-search-input"
-                        placeholder="Search products or Model number"
-                        autocomplete="off"
-                        data-suggestions-url="{{ route('products.suggestions') }}"
-                    >
-                    <button type="submit" class="shv-search-btn" aria-label="Search"><i class="fas fa-search"></i></button>
-                    <div id="shvSearchDropdown" class="shv-search-dropdown"></div>
-                </form>
-
-                <button type="button" id="shvMobileSearchToggle" class="shv-icon-btn shv-mobile-search-trigger" aria-label="Search">
-                    <i class="fas fa-search"></i>
-                </button>
-
-                @auth
-                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}" class="shv-account-pill">
-                        <i class="fas fa-user-circle text-danger"></i>
-                        <span>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 12) }}</span>
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="shv-account-pill">
-                        <i class="far fa-user text-danger"></i>
-                        <span>Login</span>
-                    </a>
-                @endauth
-
-                <a href="{{ route('cart.index') }}" class="shv-icon-btn" aria-label="Order Cart">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span class="shv-cart-badge">{{ $cartItemCount ?? 0 }}</span>
+                <!-- Center: Horizontally Centered Brand Logo -->
+                <a href="{{ route('home') }}" class="shv-brand">
+                    @if(!empty($siteLogo))
+                        <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="shv-logo-img">
+                    @else
+                        <span>{{ $siteName }}<sup>&reg;</sup></span>
+                    @endif
                 </a>
+
+                <!-- Right: Search, Account & Cart -->
+                <div class="shv-actions">
+                    <form action="{{ route('products.index') }}" method="GET" class="shv-search-wrap">
+                        <input type="text" name="q" id="shvDesktopSearchInput" value="{{ request('q') }}"
+                            class="shv-search-input" placeholder="Search products or Model number" autocomplete="off"
+                            data-suggestions-url="{{ route('products.suggestions') }}">
+                        <button type="submit" class="shv-search-btn" aria-label="Search"><i
+                                class="fas fa-search"></i></button>
+                        <div id="shvSearchDropdown" class="shv-search-dropdown"></div>
+                    </form>
+
+                    <button type="button" id="shvMobileSearchToggle" class="shv-icon-btn shv-mobile-search-trigger"
+                        aria-label="Search">
+                        <i class="fas fa-search"></i>
+                    </button>
+
+                    @auth
+                        <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}"
+                            class="shv-account-pill">
+                            <i class="fas fa-user-circle text-danger"></i>
+                            <span>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 12) }}</span>
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="shv-account-pill">
+                            <i class="far fa-user text-danger"></i>
+                            <span>Login</span>
+                        </a>
+                    @endauth
+
+                    <a href="{{ route('cart.index') }}" class="shv-icon-btn" aria-label="Order Cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="shv-cart-badge">{{ $cartItemCount ?? 0 }}</span>
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Mobile Expandable Search Bar -->
-    <div id="shvMobileSearchBar" class="shv-mobile-search-bar">
-        <form action="{{ route('products.index') }}" method="GET" class="d-flex" style="gap: 8px;">
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control rounded-pill" placeholder="Search products or Model number">
-            <button type="submit" class="shv-btn-red px-3 py-2"><i class="fas fa-search"></i></button>
-        </form>
-    </div>
-</header>
+        <!-- Mobile Expandable Search Bar -->
+        <div id="shvMobileSearchBar" class="shv-mobile-search-bar">
+            <form action="{{ route('products.index') }}" method="GET" class="d-flex" style="gap: 8px;">
+                <input type="text" name="q" value="{{ request('q') }}" class="form-control rounded-pill"
+                    placeholder="Search products or Model number">
+                <button type="submit" class="shv-btn-red px-3 py-2"><i class="fas fa-search"></i></button>
+            </form>
+        </div>
+    </header>
 
-<!-- Mobile Slide-Out Drawer -->
-<div id="shvDrawerBackdrop" class="shv-drawer-backdrop"></div>
-<aside id="shvMobileDrawer" class="shv-drawer" aria-label="Mobile Menu">
-    <div class="shv-drawer-header">
-        <a href="{{ route('home') }}" class="shv-drawer-logo-link">
-            @if(!empty($siteLogo))
-                <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="shv-drawer-logo">
+    <!-- Mobile Slide-Out Drawer -->
+    <div id="shvDrawerBackdrop" class="shv-drawer-backdrop"></div>
+    <aside id="shvMobileDrawer" class="shv-drawer" aria-label="Mobile Menu">
+        <div class="shv-drawer-header">
+            <a href="{{ route('home') }}" class="shv-drawer-logo-link">
+                @if(!empty($siteLogo))
+                    <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" class="shv-drawer-logo">
+                @else
+                    <span class="shv-brand" style="font-size: 24px;">{{ $siteName }}<sup>&reg;</sup></span>
+                @endif
+            </a>
+            <button type="button" id="shvCloseDrawer" class="shv-drawer-close" aria-label="Close Menu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="shv-drawer-body">
+            @auth
+                <div class="shv-drawer-profile">
+                    <i class="fas fa-crown shv-drawer-watermark" aria-hidden="true"></i>
+                    <div class="shv-drawer-profile-top">
+                        <div class="shv-drawer-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="min-width-0">
+                            <div class="shv-drawer-user-name">{{ auth()->user()->name }}</div>
+                            <div class="shv-drawer-user-sub">
+                                {{ auth()->user()->shop_name ?? auth()->user()->mobile ?? auth()->user()->email }}</div>
+                        </div>
+                    </div>
+                    <div class="shv-drawer-profile-actions">
+                        <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}"
+                            class="shv-drawer-btn-primary">
+                            <i class="far fa-user"></i>
+                            <span>{{ auth()->user()->isAdmin() ? 'Admin Panel' : 'My Account' }}</span>
+                        </a>
+                        <form action="{{ route('logout') }}" method="POST" class="d-flex m-0">
+                            @csrf
+                            <button type="submit" class="shv-drawer-btn-outline w-100">
+                                <i class="fas fa-sign-out-alt text-danger"></i>
+                                <span>Logout</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
             @else
-                <span class="shv-brand" style="font-size: 24px;">{{ $siteName }}<sup>&reg;</sup></span>
-            @endif
-        </a>
-        <button type="button" id="shvCloseDrawer" class="shv-drawer-close" aria-label="Close Menu">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-
-    <div class="shv-drawer-body">
-        @auth
-            <div class="shv-drawer-profile">
-                <i class="fas fa-crown shv-drawer-watermark" aria-hidden="true"></i>
-                <div class="shv-drawer-profile-top">
-                    <div class="shv-drawer-avatar">
-                        <i class="fas fa-user"></i>
+                <div class="shv-drawer-profile">
+                    <i class="fas fa-crown shv-drawer-watermark" aria-hidden="true"></i>
+                    <div class="shv-drawer-profile-top">
+                        <div class="shv-drawer-avatar">
+                            <i class="far fa-user"></i>
+                        </div>
+                        <div class="min-width-0">
+                            <div class="shv-drawer-user-name">{{ $siteName }}</div>
+                            <div class="shv-drawer-user-sub">Wholesale &amp; Retail Portal</div>
+                        </div>
                     </div>
-                    <div class="min-width-0">
-                        <div class="shv-drawer-user-name">{{ auth()->user()->name }}</div>
-                        <div class="shv-drawer-user-sub">{{ auth()->user()->shop_name ?? auth()->user()->mobile ?? auth()->user()->email }}</div>
-                    </div>
-                </div>
-                <div class="shv-drawer-profile-actions">
-                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}" class="shv-drawer-btn-primary">
-                        <i class="far fa-user"></i>
-                        <span>{{ auth()->user()->isAdmin() ? 'Admin Panel' : 'My Account' }}</span>
-                    </a>
-                    <form action="{{ route('logout') }}" method="POST" class="d-flex m-0">
-                        @csrf
-                        <button type="submit" class="shv-drawer-btn-outline w-100">
-                            <i class="fas fa-sign-out-alt text-danger"></i>
-                            <span>Logout</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        @else
-            <div class="shv-drawer-profile">
-                <i class="fas fa-crown shv-drawer-watermark" aria-hidden="true"></i>
-                <div class="shv-drawer-profile-top">
-                    <div class="shv-drawer-avatar">
-                        <i class="far fa-user"></i>
-                    </div>
-                    <div class="min-width-0">
-                        <div class="shv-drawer-user-name">{{ $siteName }}</div>
-                        <div class="shv-drawer-user-sub">Wholesale &amp; Retail Portal</div>
+                    <div class="shv-drawer-profile-actions">
+                        <a href="{{ route('login') }}" class="shv-drawer-btn-primary">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login</span>
+                        </a>
+                        <a href="{{ route('register') }}" class="shv-drawer-btn-outline">
+                            <i class="fas fa-user-plus text-danger"></i>
+                            <span>Register</span>
+                        </a>
                     </div>
                 </div>
-                <div class="shv-drawer-profile-actions">
-                    <a href="{{ route('login') }}" class="shv-drawer-btn-primary">
-                        <i class="fas fa-sign-in-alt"></i>
-                        <span>Login</span>
-                    </a>
-                    <a href="{{ route('register') }}" class="shv-drawer-btn-outline">
-                        <i class="fas fa-user-plus text-danger"></i>
-                        <span>Register</span>
-                    </a>
-                </div>
-            </div>
-        @endauth
+            @endauth
 
         <ul class="shv-drawer-nav">
             <li>
                 <a href="{{ route('home') }}" class="shv-drawer-link {{ request()->routeIs('home') ? 'is-active' : '' }}">
                     <span class="shv-drawer-nav-icon is-red"><i class="fas fa-home"></i></span>
                     <span class="shv-drawer-link-text">Home</span>
+                    <i class="fas fa-chevron-right shv-drawer-chevron"></i>
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('order.categories') }}" class="shv-drawer-link {{ request()->routeIs('order.categories', 'collections.show') ? 'is-active' : '' }}">
+                    <span class="shv-drawer-nav-icon is-purple"><i class="fas fa-shopping-bag"></i></span>
+                    <span class="shv-drawer-link-text">Orders</span>
                     <i class="fas fa-chevron-right shv-drawer-chevron"></i>
                 </a>
             </li>
@@ -193,166 +206,181 @@
                     <i class="fas fa-chevron-right shv-drawer-chevron"></i>
                 </a>
             </li>
-            <li>
-                <a href="{{ route('cart.index') }}" class="shv-drawer-link {{ request()->routeIs('cart.*') ? 'is-active' : '' }}">
-                    <span class="shv-drawer-nav-icon is-purple"><i class="fas fa-shopping-cart"></i></span>
-                    <span class="shv-drawer-link-text">
-                        <span>Order Cart</span>
-                        <span class="shv-drawer-cart-pill" data-drawer-cart-count>{{ $cartItemCount ?? 0 }}</span>
-                    </span>
-                    <i class="fas fa-chevron-right shv-drawer-chevron"></i>
-                </a>
-            </li>
         </ul>
 
         <div class="shv-drawer-cat-head">
             <span class="shv-drawer-cat-ribbon">CATEGORIES</span>
+            <button
+                type="button"
+                class="shv-drawer-cat-toggle"
+                data-toggle="collapse"
+                data-target="#shvDrawerCategoriesCollapse"
+                aria-expanded="true"
+                aria-controls="shvDrawerCategoriesCollapse"
+                aria-label="Toggle Categories"
+            >
+                <i class="fas fa-chevron-down"></i>
+            </button>
         </div>
 
-        <ul class="shv-drawer-cat-list">
-            @foreach($navCategories ?? [] as $cat)
-                <li>
-                    <a href="{{ route('categories.show', $cat->slug) }}" class="shv-drawer-cat-item">
-                        <span class="shv-drawer-cat-thumb-wrap">
-                            <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="shv-drawer-cat-thumb" loading="lazy">
-                        </span>
-                        <span class="shv-drawer-cat-name">{{ $cat->name }}</span>
-                        <i class="fas fa-chevron-right shv-drawer-chevron"></i>
-                    </a>
-                </li>
-            @endforeach
-        </ul>
+        <div id="shvDrawerCategoriesCollapse" class="collapse show">
+            <ul class="shv-drawer-cat-list">
+                @foreach($navCategories ?? [] as $cat)
+                    <li>
+                        <a href="{{ route('categories.show', $cat->slug) }}" class="shv-drawer-cat-item">
+                            <span class="shv-drawer-cat-thumb-wrap">
+                                <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="shv-drawer-cat-thumb" loading="lazy">
+                            </span>
+                            <span class="shv-drawer-cat-name">{{ $cat->name }}</span>
+                            <i class="fas fa-chevron-right shv-drawer-chevron"></i>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
     </div>
 </aside>
 
-<!-- Flash Notifications -->
-@if(session('success') || session('error') || session('info'))
-    <div class="shv-container mt-3">
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                <i class="fas fa-check-circle mr-1"></i> {{ session('success') }}
-                <button type="button" class="close" data-dismiss="alert">&times;</button>
-            </div>
-        @endif
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                <i class="fas fa-exclamation-triangle mr-1"></i> {{ session('error') }}
-                <button type="button" class="close" data-dismiss="alert">&times;</button>
-            </div>
-        @endif
-        @if(session('info'))
-            <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
-                <i class="fas fa-info-circle mr-1"></i> {{ session('info') }}
-                <button type="button" class="close" data-dismiss="alert">&times;</button>
-            </div>
-        @endif
-    </div>
-@endif
+    <!-- Flash Notifications -->
+    @if(session('success') || session('error') || session('info'))
+        <div class="shv-container mt-3">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fas fa-check-circle mr-1"></i> {{ session('success') }}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fas fa-exclamation-triangle mr-1"></i> {{ session('error') }}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            @endif
+            @if(session('info'))
+                <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fas fa-info-circle mr-1"></i> {{ session('info') }}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            @endif
+        </div>
+    @endif
 
-<main>
-    @yield('content')
-</main>
+    <main>
+        @yield('content')
+    </main>
 
-<!-- Footer -->
-<footer id="contact-footer" class="shv-footer">
-    <div class="shv-container">
-        <div class="shv-footer-grid">
-            <div>
-                @if(!empty($siteLogo))
-                    <div class="d-inline-block bg-white rounded px-3 py-2 mb-3">
-                        <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}" style="max-height: 36px; width: auto;">
+    <!-- Footer -->
+    <footer id="contact-footer" class="shv-footer">
+        <div class="shv-container">
+            <div class="shv-footer-grid">
+                <div>
+                    @if(!empty($siteLogo))
+                        <div class="d-inline-block bg-white rounded px-3 py-2 mb-3">
+                            <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}"
+                                style="max-height: 36px; width: auto;">
+                        </div>
+                    @else
+                        <div class="shv-brand text-white mb-2" style="font-size: 28px;">{{ $siteName }}<sup>&reg;</sup>
+                        </div>
+                    @endif
+                    <p class="small mb-3" style="color: #9CA3AF;">{{ $siteSettings['footer_about'] ?? '' }}</p>
+                    <div class="shv-footer-social">
+                        @if(!empty($whatsappNumber))
+                            <a href="{{ $whatsappHref }}" target="_blank" rel="noopener"
+                                class="btn btn-sm btn-success rounded-pill shv-footer-social-btn">
+                                <i class="fab fa-whatsapp mr-1"></i> WhatsApp
+                            </a>
+                        @endif
+                        @if(!empty($whatsappChannelHref))
+                            <a href="{{ $whatsappChannelHref }}" target="_blank" rel="noopener"
+                                class="btn btn-sm rounded-pill shv-footer-social-btn"
+                                style="background: rgba(16, 185, 129, 0.16); color: #6EE7B7 !important; border: 1px solid rgba(52, 211, 153, 0.55);">
+                                <i class="fab fa-whatsapp mr-1"></i> Channel
+                            </a>
+                        @endif
+                        @if(!empty($instagramHref))
+                            <a href="{{ $instagramHref }}" target="_blank" rel="noopener"
+                                class="btn btn-sm btn-outline-light rounded-pill shv-footer-social-btn">
+                                <i class="fab fa-instagram mr-1"></i> Instagram
+                            </a>
+                        @endif
                     </div>
-                @else
-                    <div class="shv-brand text-white mb-2" style="font-size: 28px;">{{ $siteName }}<sup>&reg;</sup></div>
-                @endif
-                <p class="small mb-3" style="color: #9CA3AF;">{{ $siteSettings['footer_about'] ?? '' }}</p>
-                <div class="shv-footer-social">
-                    @if(!empty($whatsappNumber))
-                        <a href="{{ $whatsappHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-success rounded-pill shv-footer-social-btn">
-                            <i class="fab fa-whatsapp mr-1"></i> WhatsApp
-                        </a>
-                    @endif
-                    @if(!empty($whatsappChannelHref))
-                        <a href="{{ $whatsappChannelHref }}" target="_blank" rel="noopener" class="btn btn-sm rounded-pill shv-footer-social-btn" style="background: rgba(16, 185, 129, 0.16); color: #6EE7B7 !important; border: 1px solid rgba(52, 211, 153, 0.55);">
-                            <i class="fab fa-whatsapp mr-1"></i> Channel
-                        </a>
-                    @endif
-                    @if(!empty($instagramHref))
-                        <a href="{{ $instagramHref }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light rounded-pill shv-footer-social-btn">
-                            <i class="fab fa-instagram mr-1"></i> Instagram
-                        </a>
-                    @endif
+                </div>
+
+                <div>
+                    <h4>Quick Links</h4>
+                    <ul class="shv-footer-links">
+                        <li><a href="{{ route('home') }}">Home</a></li>
+                        <li><a href="{{ route('products.index') }}">All Products</a></li>
+                        <li><a href="{{ route('products.index', ['new_launches' => 1]) }}">New Launches</a></li>
+                        <li><a href="{{ route('cart.index') }}">Order Cart</a></li>
+                        <li><a href="{{ route('login') }}">Retailer / Wholesaler Login</a></li>
+                        <li><a href="{{ route('register') }}">Create Account</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Categories</h4>
+                    <ul class="shv-footer-links">
+                        @foreach(($navCategories ?? collect())->take(7) as $cat)
+                            <li><a href="{{ route('categories.show', $cat->slug) }}">{{ $cat->name }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Contact Us</h4>
+                    <ul class="shv-footer-links" style="color: #D1D5DB;">
+                        @if(!empty($siteSettings['contact_address']))
+                            <li><i class="fas fa-map-marker-alt text-danger mr-2"></i>{{ $siteSettings['contact_address'] }}
+                            </li>
+                        @endif
+                        @if(!empty($siteSettings['contact_phone']))
+                            <li><i class="fas fa-phone-alt text-danger mr-2"></i>{{ $siteSettings['contact_phone'] }}</li>
+                        @endif
+                        @if(!empty($siteSettings['contact_email']))
+                            <li><i class="fas fa-envelope text-danger mr-2"></i>{{ $siteSettings['contact_email'] }}</li>
+                        @endif
+                        @if(!empty($siteSettings['business_hours']))
+                            <li><i class="far fa-clock text-danger mr-2"></i>{{ $siteSettings['business_hours'] }}</li>
+                        @endif
+                        @if(!empty($siteSettings['gst_info']))
+                            <li class="small" style="color: #CBD5E1;">{{ $siteSettings['gst_info'] }}</li>
+                        @endif
+                    </ul>
                 </div>
             </div>
 
-            <div>
-                <h4>Quick Links</h4>
-                <ul class="shv-footer-links">
-                    <li><a href="{{ route('home') }}">Home</a></li>
-                    <li><a href="{{ route('products.index') }}">All Products</a></li>
-                    <li><a href="{{ route('products.index', ['new_launches' => 1]) }}">New Launches</a></li>
-                    <li><a href="{{ route('cart.index') }}">Order Cart</a></li>
-                    <li><a href="{{ route('login') }}">Retailer / Wholesaler Login</a></li>
-                    <li><a href="{{ route('register') }}">Create Account</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h4>Categories</h4>
-                <ul class="shv-footer-links">
-                    @foreach(($navCategories ?? collect())->take(7) as $cat)
-                        <li><a href="{{ route('categories.show', $cat->slug) }}">{{ $cat->name }}</a></li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <div>
-                <h4>Contact Us</h4>
-                <ul class="shv-footer-links" style="color: #D1D5DB;">
-                    @if(!empty($siteSettings['contact_address']))
-                        <li><i class="fas fa-map-marker-alt text-danger mr-2"></i>{{ $siteSettings['contact_address'] }}</li>
-                    @endif
-                    @if(!empty($siteSettings['contact_phone']))
-                        <li><i class="fas fa-phone-alt text-danger mr-2"></i>{{ $siteSettings['contact_phone'] }}</li>
-                    @endif
-                    @if(!empty($siteSettings['contact_email']))
-                        <li><i class="fas fa-envelope text-danger mr-2"></i>{{ $siteSettings['contact_email'] }}</li>
-                    @endif
-                    @if(!empty($siteSettings['business_hours']))
-                        <li><i class="far fa-clock text-danger mr-2"></i>{{ $siteSettings['business_hours'] }}</li>
-                    @endif
-                    @if(!empty($siteSettings['gst_info']))
-                        <li class="small" style="color: #CBD5E1;">{{ $siteSettings['gst_info'] }}</li>
-                    @endif
-                </ul>
+            <div class="border-top border-secondary mt-4 pt-3 d-flex flex-wrap justify-content-between align-items-center small"
+                style="color: #9CA3AF; gap: 10px;">
+                <div>&copy; {{ date('Y') }} {{ $siteName }} Mobile Accessories. All Rights Reserved.</div>
+                <div>Retailer &amp; Wholesaler Ordering Platform</div>
             </div>
         </div>
+    </footer>
 
-        <div class="border-top border-secondary mt-4 pt-3 d-flex flex-wrap justify-content-between align-items-center small" style="color: #9CA3AF; gap: 10px;">
-            <div>&copy; {{ date('Y') }} {{ $siteName }} Mobile Accessories. All Rights Reserved.</div>
-            <div>Retailer &amp; Wholesaler Ordering Platform</div>
+    @if($showFloating)
+        <div class="shv-floating-social">
+            @if(!empty($whatsappNumber))
+                <a href="{{ $whatsappHref }}" target="_blank" rel="noopener" class="shv-float-btn shv-float-wa"
+                    title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
+                    <i class="fab fa-whatsapp"></i>
+                </a>
+            @endif
+            @if(!empty($instagramHref))
+                <a href="{{ $instagramHref }}" target="_blank" rel="noopener" class="shv-float-btn shv-float-ig"
+                    title="Follow on Instagram" aria-label="Follow on Instagram">
+                    <i class="fab fa-instagram"></i>
+                </a>
+            @endif
         </div>
-    </div>
-</footer>
+    @endif
 
-@if($showFloating)
-    <div class="shv-floating-social">
-        @if(!empty($whatsappNumber))
-            <a href="{{ $whatsappHref }}" target="_blank" rel="noopener" class="shv-float-btn shv-float-wa" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
-                <i class="fab fa-whatsapp"></i>
-            </a>
-        @endif
-        @if(!empty($instagramHref))
-            <a href="{{ $instagramHref }}" target="_blank" rel="noopener" class="shv-float-btn shv-float-ig" title="Follow on Instagram" aria-label="Follow on Instagram">
-                <i class="fab fa-instagram"></i>
-            </a>
-        @endif
-    </div>
-@endif
-
-<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
-<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('js/shivams.js') }}?v={{ file_exists(public_path('js/shivams.js')) ? filemtime(public_path('js/shivams.js')) : '20261201' }}"></script>
-@stack('scripts')
+    <script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script
+        src="{{ asset('js/shivams.js') }}?v={{ file_exists(public_path('js/shivams.js')) ? filemtime(public_path('js/shivams.js')) : '20261201' }}"></script>
+    @stack('scripts')
 </body>
+
 </html>
