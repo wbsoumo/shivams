@@ -82,6 +82,7 @@
                             {{ $c['middle_text'] ?? 'or' }}
                             <span class="red">{{ $c['highlight_two'] ?? 'Wholesaler?' }}</span>
                         </h2>
+                        <p class="shv-retailer-sub mb-3">Get Best Prices &amp; Dedicated Business Support.</p>
                         <div class="shv-retailer-btns">
                             @if(!empty($waNumber))
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener" class="shv-retailer-wa shv-retailer-btn">
@@ -115,7 +116,8 @@
                     </div>
                 </div>
 
-                <div class="shv-category-grid" id="shvCategoryLoopTrack" data-scroll-speed="{{ (int) ($siteSettings['category_scroll_speed'] ?? 22) }}">
+                <div class="shv-category-grid" id="shvCategoryLoopTrack"
+                    data-scroll-speed="{{ (int) ($siteSettings['category_scroll_speed'] ?? 22) }}">
                     @foreach($categories as $category)
                         <a href="{{ route('categories.show', $category->slug) }}" class="shv-category-card"
                             title="{{ $category->name }}" aria-label="{{ $category->name }}">

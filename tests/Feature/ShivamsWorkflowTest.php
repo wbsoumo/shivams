@@ -472,7 +472,7 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Retailer')
             ->assertSee('Wholesaler?')
             ->assertDontSee('shv-retailer-contact', false)
-            ->assertDontSee('Get Best Prices & Dedicated Business Support.')
+            ->assertSee('Get Best Prices & Dedicated Business Support.')
             ->assertDontSee('Bulk Deals')
             ->assertSee('shvCategoryLoopTrack', false)
             ->assertSee('WhatsApp Enquiry')
@@ -1431,11 +1431,10 @@ class ShivamsWorkflowTest extends TestCase
 
     public function test_homepage_updates_and_admin_can_toggle_order_now_collections(): void
     {
-        // Homepage removes old subtitle and renders modern shv-pagination when paginated
+        // Homepage renders retailer subtitle, tightened New Launches spacing, and section classes
         $this->get(route('home'))
             ->assertStatus(200)
-            ->assertDontSee('Get Best Prices & Dedicated Business Support.')
-            ->assertDontSee('Get Best Prices &amp; Dedicated Business Support.', false)
+            ->assertSee('Get Best Prices &amp; Dedicated Business Support.', false)
             ->assertSee('shv-home-products-section', false)
             ->assertSee('shv-new-launches-section', false);
 
