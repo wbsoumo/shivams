@@ -26,6 +26,7 @@ Route::post('/wholesale-inquiry', [HomeController::class, 'submitInquiry'])->nam
 
 // Product Catalog & Search
 Route::get('/order-now', [CatalogController::class, 'orderCategories'])->name('order.categories');
+Route::get('/explore-products', [CatalogController::class, 'exploreCategories'])->name('explore.categories');
 Route::get('/collection/{slug}', [CatalogController::class, 'collection'])->name('collections.show');
 Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
 Route::get('/category/{slug}', [CatalogController::class, 'category'])->name('categories.show');

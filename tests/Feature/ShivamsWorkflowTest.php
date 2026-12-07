@@ -1753,4 +1753,58 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertNotFalse($css);
         $this->assertStringNotContainsString("@media (max-width: 375px) {\n    .shv-hero-media", $css);
     }
+
+    public function test_orders_hidden_kpi_explore_categories_and_category_page_header(): void
+    {
+        // 1. Explore Categories showcase linked from Homepage Explore Products
+        $exploreUrl = route('explore.categories');
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee($exploreUrl)
+            ->assertSee('shv-home-cat-section', false);
+
+        $this->get($exploreUrl)
+            ->assertStatus(200)
+            ->assertSee('Shop by Category')
+            ->assertSee('shv-explore-cat-grid', false)
+            ->assertSee('Earbuds / TWS')
+            ->assertSee('Neckbands');
+
+        // 2. Category page removes collapsible Categories sidebar card and shows redesigned Category Hero
+        $this->get(route('categories.show', 'neckbands'))
+            ->assertStatus(200)
+            ->assertDontSee('shvCatalogCategoriesCollapse', false)
+            ->assertSee('shv-cat-page-hero', false)
+            ->assertSee('Neckbands');
+
+        // 3. Orders page removes "placed with your account" and hides Quantity & Total Amount when any price is hidden
+        $customer = User::factory()->create([
+            'mobile' => '8122334455',
+            'price_access' => false,
+        ]);
+        $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+
+        $this->actingAs($customer)
+            ->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 5])
+            ->assertRedirect();
+
+        $this->actingAs($customer)
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Hidden Price User',
+                'mobile' => '8122334455',
+                'address' => '10 Market Lane',
+            ])
+            ->assertRedirect();
+
+        $ordersRes = $this->actingAs($customer)
+            ->get(route('account.section', 'orders'))
+            ->assertStatus(200)
+            ->assertDontSee('order(s) placed with your account')
+            ->assertSee('Total Quantity')
+            ->assertSee('Total Amount')
+            ->assertSee('Hidden');
+
+        $html = $ordersRes->getContent();
+        $this->assertEquals(2, substr_count($html, 'text-muted">Hidden</div>'));
+    }
 }

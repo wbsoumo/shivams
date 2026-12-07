@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\PriceGroup;
 use App\Models\SiteSetting;
 use App\Services\MediaUploadService;
 use App\Services\OrderPdfService;
+use App\Services\PricingVisibilityService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,12 +25,21 @@ class AccountController extends Controller
     /**
      * Customer account section-wise dashboard.
      */
-    public function dashboard(Request $request, string $section = 'overview'): View|JsonResponse
+    public function dashboard(Request $request, PricingVisibilityService $pricingService, string $section = 'overview'): View|JsonResponse
     {
         $user = Auth::user();
         $allowedSections = ['overview', 'orders', 'price-access', 'profile', 'security'];
         $candidate = (string) ($request->query('section') ?: $section);
         $activeSection = in_array($candidate, $allowedSections, true) ? $candidate : 'overview';
+
+        $hasHiddenCategoryPrice = SiteSetting::getValue('price_visibility_mode', 'category_toggle') === 'category_toggle'
+            && ! ($user->isAdmin() || ($user->is_active && $user->price_access))
+            && PriceGroup::query()->active()->where('price_visible', false)->exists();
+
+        $hasHiddenPrices = ! $pricingService->canViewPrices($user)
+            || $hasHiddenCategoryPrice
+            || $user->orders()->where('price_authorized', false)->exists()
+            || $user->orders()->whereHas('items', fn ($iq) => $iq->where('price_visible', false))->exists();
 
         $orderStats = [
             'total_orders' => $user->orders()->count(),
@@ -36,6 +47,7 @@ class AccountController extends Controller
             'pending_orders' => $user->orders()->whereIn('status', ['Pending', 'Confirmed', 'Processing', 'Shipped'])->count(),
             'delivered_orders' => $user->orders()->whereIn('status', ['Delivered', 'Completed'])->count(),
             'authorized_total' => (float) $user->orders()->where('price_authorized', true)->sum('total_amount'),
+            'has_hidden_prices' => $hasHiddenPrices,
         ];
 
         $statusFilter = trim((string) $request->query('status', ''));

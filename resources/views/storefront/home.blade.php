@@ -41,7 +41,7 @@
                                 <i class="fas fa-boxes"></i>
                                 <span>Order Now</span>
                             </a>
-                            <a href="{{ $primaryBanner->cta_link ?: route('products.index') }}"
+                            <a href="{{ route('explore.categories') }}"
                                 class="shv-btn-outline shv-hero-cta shv-hero-cta-secondary">
                                 <i class="fas fa-th-large"></i>
                                 <span>Explore Products</span>
@@ -70,7 +70,7 @@
                 ];
             @endphp
             <!-- Storefront Left + Retailer/Wholesaler Right + One-Row Buttons + 4 Trust Badges Underneath -->
-            <section id="retailer-wholesale" class="shv-container my-3 my-md-4">
+            <section id="retailer-wholesale" class="shv-container mt-3 mb-2">
                 <div class="shv-retailer-card">
                     <div class="shv-retailer-media">
                         <img src="{{ $shopImg }}" alt="Shivam's Retailer & Wholesaler">
@@ -109,7 +109,7 @@
         @elseif($sectionKey === 'categories' && $categories->isNotEmpty())
             @php $c = $section->content ?? []; @endphp
             <!-- Shop by Category with Full-Width Looping Rounded Yellow Hexagon Honeycomb -->
-            <section class="my-5">
+            <section class="shv-home-cat-section">
                 <div class="shv-container">
                     <div class="shv-section-heading">
                         <h2>{{ $section->title ?: 'Shop by Category' }}</h2>
@@ -135,8 +135,8 @@
                 </div>
 
                 @if(($c['show_all_card'] ?? true))
-                    <div class="shv-container text-center mt-4">
-                        <a href="{{ route('order.categories') }}" class="shv-btn-outline py-2 px-4" style="font-size: 13.5px;">
+                    <div class="shv-container text-center mt-2">
+                        <a href="{{ route('products.index') }}" class="shv-btn-outline py-2 px-4" style="font-size: 13.5px;">
                             {{ $c['all_card_label'] ?? 'All Products' }} <i class="fas fa-arrow-right"></i>
                         </a>
                     </div>

@@ -238,87 +238,134 @@
     </div>
 
 @else
-    <!-- Standard /products & /category/{slug} Page (with Collapsible Categories Sidebar) -->
-    <div class="shv-container my-4">
+    <!-- Standard /products & /category/{slug} Page -->
+    <div class="shv-container my-3 my-md-4 pb-4">
         <div class="row">
-            <div class="col-lg-3 mb-4">
-                <div class="card border-0 shadow-sm" style="border-radius: 16px;">
-                    <div class="card-body py-3">
-                        <button
-                            type="button"
-                            class="shv-cat-collapse-toggle"
-                            data-toggle="collapse"
-                            data-target="#shvCatalogCategoriesCollapse"
-                            aria-expanded="false"
-                            aria-controls="shvCatalogCategoriesCollapse"
-                        >
-                            <span class="d-flex align-items-center" style="gap: 8px;">
-                                <i class="fas fa-th-large text-danger"></i>
-                                <span>Categories</span>
-                                <span class="badge badge-light border text-muted font-weight-semibold" style="font-size: 11px;">{{ $categories->count() }}</span>
-                            </span>
-                            <span class="shv-cat-toggle-icon" aria-hidden="true">
-                                <i class="fas fa-chevron-down"></i>
-                            </span>
-                        </button>
+            @if(!$selectedCategory)
+                <div class="col-lg-3 mb-4">
+                    <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+                        <div class="card-body py-3">
+                            <button
+                                type="button"
+                                class="shv-cat-collapse-toggle"
+                                data-toggle="collapse"
+                                data-target="#shvCatalogCategoriesCollapse"
+                                aria-expanded="false"
+                                aria-controls="shvCatalogCategoriesCollapse"
+                            >
+                                <span class="d-flex align-items-center" style="gap: 8px;">
+                                    <i class="fas fa-th-large text-danger"></i>
+                                    <span>Categories</span>
+                                    <span class="badge badge-light border text-muted font-weight-semibold" style="font-size: 11px;">{{ $categories->count() }}</span>
+                                </span>
+                                <span class="shv-cat-toggle-icon" aria-hidden="true">
+                                    <i class="fas fa-chevron-down"></i>
+                                </span>
+                            </button>
 
-                        <div id="shvCatalogCategoriesCollapse" class="collapse mt-2">
-                            <div class="list-group list-group-flush">
-                                <a href="{{ route('products.index') }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ !$selectedCategory && !request()->boolean('new_launches') ? 'font-weight-bold text-danger' : '' }}">
-                                    <span>All Products</span>
-                                    <i class="fas fa-chevron-right small"></i>
-                                </a>
-                                <a href="{{ route('products.index', ['new_launches' => 1]) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ request()->boolean('new_launches') ? 'font-weight-bold text-danger' : '' }}">
-                                    <span><i class="fas fa-sparkles text-warning mr-1"></i> New Launches</span>
-                                    <i class="fas fa-chevron-right small"></i>
-                                </a>
-                                @foreach($categories as $cat)
-                                    <a href="{{ route('categories.show', $cat->slug) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ $selectedCategory && $selectedCategory->id === $cat->id ? 'font-weight-bold text-danger' : '' }}">
-                                        <span>{{ $cat->name }}</span>
-                                        <span class="badge badge-light border">{{ $cat->products_count }}</span>
+                            <div id="shvCatalogCategoriesCollapse" class="collapse mt-2">
+                                <div class="list-group list-group-flush">
+                                    <a href="{{ route('products.index') }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ !request()->boolean('new_launches') ? 'font-weight-bold text-danger' : '' }}">
+                                        <span>All Products</span>
+                                        <i class="fas fa-chevron-right small"></i>
                                     </a>
-                                @endforeach
+                                    <a href="{{ route('products.index', ['new_launches' => 1]) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center {{ request()->boolean('new_launches') ? 'font-weight-bold text-danger' : '' }}">
+                                        <span><i class="fas fa-sparkles text-warning mr-1"></i> New Launches</span>
+                                        <i class="fas fa-chevron-right small"></i>
+                                    </a>
+                                    @foreach($categories as $cat)
+                                        <a href="{{ route('categories.show', $cat->slug) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+                                            <span>{{ $cat->name }}</span>
+                                            <span class="badge badge-light border">{{ $cat->products_count }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            @endif
 
-            <div class="col-lg-9">
-                <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 12px;">
-                    <div>
-                        <h1 class="h4 font-weight-bold mb-1">
-                            @if($selectedCategory)
-                                {{ $selectedCategory->name }}
-                            @elseif(request()->boolean('new_launches'))
-                                New Launches
-                            @else
-                                All Mobile Accessories
-                            @endif
-                        </h1>
-                        <div class="small text-muted">Showing {{ $products->total() }} active product(s)</div>
-                    </div>
-
-                    <form method="GET" action="{{ url()->current() }}" class="d-flex align-items-center" style="gap: 8px;">
-                        @if(request('q'))
-                            <input type="hidden" name="q" value="{{ request('q') }}">
-                        @endif
-                        @if(request('new_launches'))
-                            <input type="hidden" name="new_launches" value="1">
-                        @endif
-                        <div class="shv-pill-select-wrap">
-                            <i class="fas fa-sliders-h text-danger"></i>
-                            <select name="sort" class="shv-pill-select" data-dd-title="Sort Products" aria-label="Sort products" onchange="this.form.submit()">
-                                <option value="latest" {{ $sort === 'latest' ? 'selected' : '' }}>Sort: Featured &amp; Latest</option>
-                                <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Sort: Name A–Z</option>
-                                @if($canViewPrices)
-                                    <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
-                                    <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
-                                @endif
-                            </select>
+            <div class="{{ $selectedCategory ? 'col-12' : 'col-lg-9' }}">
+                @if($selectedCategory)
+                    <!-- Redesigned Category Hero Header (No Collapsible Sidebar Dropdown) -->
+                    <div class="shv-cat-page-hero mb-3">
+                        <span class="shv-cat-page-wave" aria-hidden="true"></span>
+                        <div class="shv-cat-page-main">
+                            <div class="shv-cat-page-thumb">
+                                <img src="{{ $selectedCategory->image_url }}" alt="{{ $selectedCategory->name }}">
+                            </div>
+                            <div class="shv-cat-page-copy">
+                                <span class="shv-cat-page-eyebrow">SHIVAM'S CATEGORY SHOWCASE</span>
+                                <h1 class="shv-cat-page-title">
+                                    <span>{{ $selectedCategory->name }}</span>
+                                    <svg class="shv-cat-page-swoosh" viewBox="0 0 180 10" fill="none" aria-hidden="true">
+                                        <path d="M4 7 C 56 2, 124 2, 176 6" stroke="#DC2626" stroke-width="3.6" stroke-linecap="round" />
+                                    </svg>
+                                </h1>
+                                <div class="shv-cat-page-meta">
+                                    <span class="shv-cat-page-count">
+                                        <i class="fas fa-boxes mr-1 text-danger"></i>
+                                        {{ $products->total() }} Active Product(s)
+                                    </span>
+                                    <a href="{{ route('explore.categories') }}" class="shv-cat-page-all-link">
+                                        <i class="fas fa-th-large"></i> All Categories
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                    </form>
-                </div>
+
+                        <form method="GET" action="{{ url()->current() }}" class="shv-cat-page-sort">
+                            @if(request('q'))
+                                <input type="hidden" name="q" value="{{ request('q') }}">
+                            @endif
+                            <div class="shv-pill-select-wrap">
+                                <i class="fas fa-sliders-h text-danger"></i>
+                                <select name="sort" class="shv-pill-select" data-dd-title="Sort Products" aria-label="Sort products" onchange="this.form.submit()">
+                                    <option value="latest" {{ $sort === 'latest' ? 'selected' : '' }}>Sort: Featured &amp; Latest</option>
+                                    <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Sort: Name A–Z</option>
+                                    @if($canViewPrices)
+                                        <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                                        <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                                    @endif
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                @else
+                    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 12px;">
+                        <div>
+                            <h1 class="h4 font-weight-bold mb-1">
+                                @if(request()->boolean('new_launches'))
+                                    New Launches
+                                @else
+                                    All Mobile Accessories
+                                @endif
+                            </h1>
+                            <div class="small text-muted">Showing {{ $products->total() }} active product(s)</div>
+                        </div>
+
+                        <form method="GET" action="{{ url()->current() }}" class="d-flex align-items-center" style="gap: 8px;">
+                            @if(request('q'))
+                                <input type="hidden" name="q" value="{{ request('q') }}">
+                            @endif
+                            @if(request('new_launches'))
+                                <input type="hidden" name="new_launches" value="1">
+                            @endif
+                            <div class="shv-pill-select-wrap">
+                                <i class="fas fa-sliders-h text-danger"></i>
+                                <select name="sort" class="shv-pill-select" data-dd-title="Sort Products" aria-label="Sort products" onchange="this.form.submit()">
+                                    <option value="latest" {{ $sort === 'latest' ? 'selected' : '' }}>Sort: Featured &amp; Latest</option>
+                                    <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Sort: Name A–Z</option>
+                                    @if($canViewPrices)
+                                        <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                                        <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                                    @endif
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                @endif
 
                 @if(!$canViewPrices)
                     <div class="alert d-flex flex-wrap align-items-center justify-content-between mb-3" style="background: var(--shv-purple-soft); border: 1px solid #DDD6FE; color: var(--shv-purple); border-radius: 12px; gap: 10px;">
@@ -347,7 +394,7 @@
                         <a href="{{ route('products.index') }}" class="shv-btn-red">View All Products</a>
                     </div>
                 @else
-                    <div class="shv-catalog-grid">
+                    <div class="{{ $selectedCategory ? 'shv-product-grid' : 'shv-catalog-grid' }}">
                         @foreach($products as $product)
                             @include('storefront.partials.product-card', ['product' => $product])
                         @endforeach

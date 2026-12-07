@@ -13,6 +13,21 @@ use Illuminate\View\View;
 class CatalogController extends Controller
 {
     /**
+     * Separate Category Grid Showcase opened by EXPLORE PRODUCTS button.
+     */
+    public function exploreCategories(): View
+    {
+        $categories = Category::query()
+            ->active()
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->get();
+
+        return view('storefront.explore-categories', [
+            'categories' => $categories,
+        ]);
+    }
+
+    /**
      * Separate Category Selection Page opened by ORDER NOW button (01 All Accessories, 02 Running Schemes, 03 Battery).
      */
     public function orderCategories(): View

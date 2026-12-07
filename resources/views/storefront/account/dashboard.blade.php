@@ -288,7 +288,6 @@
                         <span class="shv-acct-head-badge is-red"><i class="fas fa-shopping-bag"></i></span>
                         <div>
                             <h2 class="shv-acct-section-title mb-0">My Orders &amp; Invoices</h2>
-                            <div class="small text-muted">Total {{ $orderStats['total_orders'] }} order(s) placed with your account</div>
                         </div>
                     </div>
                     @if(!$user->isOrderBlocked())
@@ -307,12 +306,20 @@
                     </div>
                     <div class="shv-acct-kpi-tile is-blue">
                         <span class="shv-acct-kpi-icon"><i class="fas fa-cube"></i></span>
-                        <div class="shv-acct-kpi-val">{{ number_format((int) ($orderStats['total_quantity'] ?? 0)) }}</div>
+                        @if(!empty($orderStats['has_hidden_prices']))
+                            <div class="shv-acct-kpi-val is-text text-muted">Hidden</div>
+                        @else
+                            <div class="shv-acct-kpi-val">{{ number_format((int) ($orderStats['total_quantity'] ?? 0)) }}</div>
+                        @endif
                         <div class="shv-acct-kpi-lbl">Total Quantity</div>
                     </div>
                     <div class="shv-acct-kpi-tile is-green">
                         <span class="shv-acct-kpi-icon"><span style="font-weight: 900;">{{ $currencySymbol }}</span></span>
-                        <div class="shv-acct-kpi-val is-amount">{{ $currencySymbol }}{{ number_format((float) $orderStats['authorized_total'], 0) }}</div>
+                        @if(!empty($orderStats['has_hidden_prices']))
+                            <div class="shv-acct-kpi-val is-text text-muted">Hidden</div>
+                        @else
+                            <div class="shv-acct-kpi-val is-amount">{{ $currencySymbol }}{{ number_format((float) $orderStats['authorized_total'], 0) }}</div>
+                        @endif
                         <div class="shv-acct-kpi-lbl">Total Amount</div>
                     </div>
                 </div>
