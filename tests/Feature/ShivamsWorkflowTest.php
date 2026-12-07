@@ -1834,4 +1834,111 @@ class ShivamsWorkflowTest extends TestCase
             ->assertDontSee('Wholesale Price (WP)')
             ->assertDontSee('Retail Price (RP)');
     }
+
+    public function test_explore_products_banner_slider_order_success_design_and_multi_photo_upload(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        // 1. Explore Products Top Slider Banner creation + rendering
+        $this->actingAs($admin)
+            ->post(route('admin.cms.banners.store'), [
+                'target_placement' => 'explore_products',
+                'title' => 'Explore Top Slide 1',
+                'selected_image' => 'uploads/banners/hero-eb30.jpg',
+                'sort_order' => 1,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.cms.banners'));
+
+        $this->actingAs($admin)
+            ->post(route('admin.cms.banners.store'), [
+                'target_placement' => 'explore_products',
+                'title' => 'Explore Top Slide 2',
+                'selected_image' => 'uploads/banners/hero-nb30.jpg',
+                'sort_order' => 2,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.cms.banners'));
+
+        $this->actingAs($admin)
+            ->get(route('admin.cms.banners'))
+            ->assertStatus(200)
+            ->assertSee('Explore Products Top Slider');
+
+        $this->get(route('explore.categories'))
+            ->assertStatus(200)
+            ->assertSee('data-shv-slider', false)
+            ->assertSee('data-shv-slider-dots', false)
+            ->assertSee('hero-eb30.jpg')
+            ->assertSee('hero-nb30.jpg');
+
+        // 2. Redesigned Order Submitted Success Page
+        $customer = User::factory()->priceApproved()->create([
+            'name' => 'Kunal',
+            'shop_name' => 'shop',
+            'mobile' => '8210614578',
+            'address' => 'gaya',
+        ]);
+        $product = Product::query()->where('sku', 'SHV-TWS-001')->firstOrFail();
+        $this->actingAs($customer)
+            ->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 2])
+            ->assertRedirect();
+        $this->actingAs($customer)
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Kunal',
+                'shop_name' => 'shop',
+                'mobile' => '8210614578',
+                'address' => 'gaya',
+            ])
+            ->assertRedirect();
+
+        $order = Order::query()->where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $this->actingAs($customer)
+            ->get(route('orders.success', $order->order_number))
+            ->assertStatus(200)
+            ->assertSee('shv-success-shell', false)
+            ->assertSee('Order Submitted')
+            ->assertSee('Successfully!')
+            ->assertSee('Order Reference')
+            ->assertSee($order->order_number)
+            ->assertSee('Download Order PDF')
+            ->assertSee('View Order Details')
+            ->assertSee('Continue Browsing')
+            ->assertSee('Delivery Address:');
+
+        // 3. Multi-photo upload on Product form (direct gallery_files[] + existing gallery_images[])
+        $this->actingAs($admin)
+            ->get(route('admin.products.edit', $product))
+            ->assertStatus(200)
+            ->assertSee('name="gallery_files[]"', false)
+            ->assertSee('multiple', false);
+
+        $file1 = UploadedFile::fake()->image('angle1.png', 300, 300);
+        $file2 = UploadedFile::fake()->image('angle2.png', 300, 300);
+
+        $this->actingAs($admin)
+            ->put(route('admin.products.update', $product), [
+                'category_id' => $product->category_id,
+                'price_group_id' => $product->price_group_id,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'price' => $product->price,
+                'stock' => $product->stock,
+                'min_order_qty' => $product->min_order_qty,
+                'unit' => $product->unit,
+                'is_active' => '1',
+                'gallery_files' => [$file1, $file2],
+            ])
+            ->assertRedirect(route('admin.products.index'));
+
+        $product->refresh();
+        $this->assertIsArray($product->gallery);
+        $this->assertCount(2, $product->gallery);
+
+        $showRes = $this->get(route('products.show', $product->slug))->assertStatus(200);
+        foreach ($product->gallery as $path) {
+            $showRes->assertSee($path, false);
+            @unlink(public_path($path));
+        }
+    }
 }

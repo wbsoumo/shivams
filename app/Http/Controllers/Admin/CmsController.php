@@ -77,13 +77,15 @@ class CmsController extends Controller
     public function storeBanner(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'target_placement' => ['nullable', 'string', 'max:60'],
+            'placement' => ['nullable', 'in:homepage,explore_products,collection'],
             'price_group_id' => ['nullable', 'integer', 'exists:price_groups,id'],
             'eyebrow' => ['nullable', 'string', 'max:120'],
             'title' => ['required', 'string', 'max:200'],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'cta_link' => ['nullable', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'max:5120'],
+            'image' => ['nullable', 'image', 'max:10240'],
             'selected_image' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['required', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
@@ -91,12 +93,15 @@ class CmsController extends Controller
             'highlights_labels' => ['nullable', 'array'],
         ]);
 
+        [$priceGroupId, $placement] = $this->resolveBannerTarget($request, $validated);
+
         $imagePath = $request->hasFile('image')
             ? $this->mediaService->upload($request->file('image'), 'banners')
             : (! empty($validated['selected_image']) ? ltrim($validated['selected_image'], '/') : null);
 
         Banner::query()->create([
-            'price_group_id' => ! empty($validated['price_group_id']) ? (int) $validated['price_group_id'] : null,
+            'price_group_id' => $priceGroupId,
+            'placement' => $placement,
             'eyebrow' => $validated['eyebrow'] ?? null,
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? null,
@@ -122,17 +127,21 @@ class CmsController extends Controller
     public function updateBanner(Request $request, Banner $banner): RedirectResponse
     {
         $validated = $request->validate([
+            'target_placement' => ['nullable', 'string', 'max:60'],
+            'placement' => ['nullable', 'in:homepage,explore_products,collection'],
             'price_group_id' => ['nullable', 'integer', 'exists:price_groups,id'],
             'eyebrow' => ['nullable', 'string', 'max:120'],
             'title' => ['required', 'string', 'max:200'],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'cta_link' => ['nullable', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'max:5120'],
+            'image' => ['nullable', 'image', 'max:10240'],
             'selected_image' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['required', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ]);
+
+        [$priceGroupId, $placement] = $this->resolveBannerTarget($request, $validated);
 
         $imagePath = $banner->image;
         if ($request->hasFile('image')) {
@@ -142,7 +151,8 @@ class CmsController extends Controller
         }
 
         $banner->update([
-            'price_group_id' => ! empty($validated['price_group_id']) ? (int) $validated['price_group_id'] : null,
+            'price_group_id' => $priceGroupId,
+            'placement' => $placement,
             'eyebrow' => $validated['eyebrow'] ?? null,
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? null,
@@ -155,6 +165,34 @@ class CmsController extends Controller
         ]);
 
         return redirect()->route('admin.cms.banners')->with('success', 'Banner updated.');
+    }
+
+    /**
+     * Resolve banner placement and optional PriceGroup foreign key cleanly.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array{0: int|null, 1: string}
+     */
+    private function resolveBannerTarget(Request $request, array $validated): array
+    {
+        $target = (string) ($validated['target_placement'] ?? '');
+        if ($target === 'explore_products') {
+            return [null, 'explore_products'];
+        }
+        if (str_starts_with($target, 'collection:')) {
+            $pgId = (int) substr($target, strlen('collection:'));
+            if ($pgId > 0 && PriceGroup::query()->where('id', $pgId)->exists()) {
+                return [$pgId, 'collection'];
+            }
+        }
+        if (! empty($validated['price_group_id'])) {
+            return [(int) $validated['price_group_id'], 'collection'];
+        }
+        if (($validated['placement'] ?? '') === 'explore_products') {
+            return [null, 'explore_products'];
+        }
+
+        return [null, 'homepage'];
     }
 
     public function destroyBanner(Banner $banner): RedirectResponse

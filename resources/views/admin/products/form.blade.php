@@ -150,6 +150,17 @@
                     <div class="card-body">
                         <p class="small text-muted mb-3">Add multiple angles, box shots, or lifestyle images to display in
                             the storefront product gallery.</p>
+
+                        <div class="shv-upload-box mb-3 p-3 rounded border" style="background: #FFF7F8; border-color: #FECDD3 !important;">
+                            <label class="small font-weight-bold d-block mb-1" for="productGalleryDirectFiles">
+                                <i class="fas fa-cloud-upload-alt text-danger mr-1"></i> Upload Multiple Photos Directly (JPG / PNG / WebP)
+                            </label>
+                            <input type="file" id="productGalleryDirectFiles" name="gallery_files[]" class="form-control-file" accept="image/*" multiple>
+                            <div class="small text-muted mt-1">Select one or multiple photos at once — you can pick additional batches before clicking <strong>Save Product</strong>.</div>
+                        </div>
+
+                        <div id="productGalleryPendingRow" class="row d-none"></div>
+
                         <div id="productGalleryContainer" class="row">
                             @foreach((is_array($product->gallery) ? $product->gallery : []) as $gPath)
                                 <div class="col-6 col-sm-3 mb-3 prod-gal-item">
@@ -275,5 +286,70 @@
                 btn.closest('.prod-gal-item')?.remove();
             }
         });
+
+        // Accumulate multi-file selections & preview pending uploads directly on the Product form
+        (function () {
+            const directInput = document.getElementById('productGalleryDirectFiles');
+            const pendingRow = document.getElementById('productGalleryPendingRow');
+            if (!directInput || !pendingRow || typeof DataTransfer === 'undefined') return;
+
+            let dt = new DataTransfer();
+
+            function renderPendingFiles() {
+                pendingRow.innerHTML = '';
+                if (!dt.files.length) {
+                    pendingRow.classList.add('d-none');
+                    return;
+                }
+                pendingRow.classList.remove('d-none');
+
+                Array.from(dt.files).forEach(function (file, idx) {
+                    const col = document.createElement('div');
+                    col.className = 'col-6 col-sm-3 mb-3';
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        const imgEl = col.querySelector('img');
+                        if (imgEl && ev.target?.result) {
+                            imgEl.src = String(ev.target.result);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+
+                    col.innerHTML = `
+                        <div class="border border-danger rounded p-2 bg-white position-relative text-center h-100">
+                            <span class="badge badge-danger position-absolute" style="top: 6px; left: 6px; font-size: 9px;">NEW</span>
+                            <img src="" alt="" style="height: 92px; width: 100%; object-fit: contain;">
+                            <div class="small text-truncate text-muted mt-1">${file.name}</div>
+                            <button type="button" class="btn btn-xs btn-outline-danger position-absolute remove-pending-gal-btn" data-pidx="${idx}" style="top: 6px; right: 6px;" title="Remove">&times;</button>
+                        </div>
+                    `;
+                    pendingRow.appendChild(col);
+                });
+            }
+
+            directInput.addEventListener('change', function () {
+                const picked = Array.from(directInput.files || []);
+                if (!picked.length) return;
+                picked.forEach(function (f) {
+                    const dup = Array.from(dt.files).some(e => e.name === f.name && e.size === f.size);
+                    if (!dup) dt.items.add(f);
+                });
+                directInput.files = dt.files;
+                renderPendingFiles();
+            });
+
+            pendingRow.addEventListener('click', function (e) {
+                const btn = e.target.closest('.remove-pending-gal-btn');
+                if (!btn) return;
+                const removeIdx = parseInt(btn.dataset.pidx, 10);
+                const nextDt = new DataTransfer();
+                Array.from(dt.files).forEach(function (f, i) {
+                    if (i !== removeIdx) nextDt.items.add(f);
+                });
+                dt = nextDt;
+                directInput.files = dt.files;
+                renderPendingFiles();
+            });
+        })();
     </script>
 @endpush

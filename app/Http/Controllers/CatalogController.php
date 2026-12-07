@@ -22,8 +22,11 @@ class CatalogController extends Controller
             ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
             ->get();
 
+        $exploreBanners = Banner::query()->forExploreProducts()->active()->get();
+
         return view('storefront.explore-categories', [
             'categories' => $categories,
+            'exploreBanners' => $exploreBanners,
         ]);
     }
 

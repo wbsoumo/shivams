@@ -97,6 +97,8 @@
                             <td>
                                 @if($banner->priceGroup)
                                     <span class="badge badge-info px-2 py-1">{{ $banner->priceGroup->name }}</span>
+                                @elseif(($banner->placement ?? 'homepage') === 'explore_products')
+                                    <span class="badge badge-danger px-2 py-1">Explore Products Top Slider</span>
                                 @else
                                     <span class="badge badge-dark px-2 py-1">Homepage Hero</span>
                                 @endif

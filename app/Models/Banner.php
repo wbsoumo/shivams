@@ -11,6 +11,7 @@ class Banner extends Model
     /** @var list<string> */
     protected $fillable = [
         'price_group_id',
+        'placement',
         'eyebrow',
         'title',
         'subtitle',
@@ -46,7 +47,16 @@ class Banner extends Model
 
     public function scopeForHomepage(Builder $query): Builder
     {
-        return $query->whereNull('price_group_id');
+        return $query->whereNull('price_group_id')
+            ->where(function (Builder $sub): void {
+                $sub->whereNull('placement')->orWhere('placement', 'homepage');
+            });
+    }
+
+    public function scopeForExploreProducts(Builder $query): Builder
+    {
+        return $query->whereNull('price_group_id')
+            ->where('placement', 'explore_products');
     }
 
     public function scopeForPriceGroup(Builder $query, int $priceGroupId): Builder

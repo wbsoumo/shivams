@@ -10,14 +10,23 @@
                 @csrf
                 @if($banner->exists) @method('PUT') @endif
 
+                @php
+                    $defaultTarget = $banner->price_group_id
+                        ? 'collection:' . $banner->price_group_id
+                        : (($banner->placement ?? 'homepage') === 'explore_products' ? 'explore_products' : 'homepage');
+                    $selectedTarget = old('target_placement', $defaultTarget);
+                @endphp
                 <div class="col-md-4 form-group">
                     <label class="small font-weight-bold">Target Page / Collection</label>
-                    <select name="price_group_id" class="form-control">
-                        <option value="" {{ old('price_group_id', $banner->price_group_id) === null || old('price_group_id', $banner->price_group_id) === '' ? 'selected' : '' }}>
+                    <select name="target_placement" class="form-control">
+                        <option value="homepage" {{ $selectedTarget === 'homepage' ? 'selected' : '' }}>
                             Homepage Hero (Main Slider)
                         </option>
+                        <option value="explore_products" {{ $selectedTarget === 'explore_products' ? 'selected' : '' }}>
+                            Explore Products Page (/explore-products Top Slider)
+                        </option>
                         @foreach($priceGroups ?? [] as $pg)
-                            <option value="{{ $pg->id }}" {{ (string) old('price_group_id', $banner->price_group_id) === (string) $pg->id ? 'selected' : '' }}>
+                            <option value="collection:{{ $pg->id }}" {{ $selectedTarget === ('collection:' . $pg->id) ? 'selected' : '' }}>
                                 Collection: {{ $pg->name }}
                             </option>
                         @endforeach

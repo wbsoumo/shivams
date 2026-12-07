@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
             q: searchInput.value.trim(),
             folder: folderFilter.value,
         });
-        fetch('{{ route('admin.media.list-json') }}?' + params.toString(), {
+        fetch('{{ route('admin.media.list-json', [], false) }}?' + params.toString(), {
             headers: { 'Accept': 'application/json' }
         })
         .then(r => r.json())
@@ -277,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
         uploadBtn.disabled = true;
 
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', '{{ route('admin.media.upload') }}', true);
+        xhr.open('POST', '{{ route('admin.media.upload', [], false) }}', true);
         xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]').content);
         xhr.setRequestHeader('Accept', 'application/json');
 
@@ -312,7 +312,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     loadMediaItems();
                 }
             } else {
-                progressStatus.textContent = 'Upload failed. Please verify file type/size (max 5MB).';
+                let errMsg = 'Upload failed. Please verify file type/size (max 10MB).';
+                try {
+                    const errJson = JSON.parse(xhr.responseText);
+                    if (errJson && errJson.message) {
+                        errMsg = errJson.message;
+                    }
+                } catch (e) {}
+                progressStatus.textContent = errMsg;
             }
         };
 

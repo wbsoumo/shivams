@@ -11,6 +11,37 @@
         </svg>
 
         <div class="shv-container shv-explore-container">
+            @if(($exploreBanners ?? collect())->isNotEmpty())
+                <!-- Explore Products Top Slider Banner (Managed from Admin -> Hero & Collection Banners) -->
+                <div class="shv-col-slider-wrap mb-4" data-shv-slider>
+                    <div class="shv-col-slider-card">
+                        <div class="shv-hero-track" data-shv-slider-track>
+                            @foreach($exploreBanners as $idx => $banner)
+                                <div class="shv-hero-slide {{ $idx === 0 ? 'active' : '' }}" data-shv-slider-slide>
+                                    @if(!empty($banner->cta_link))
+                                        <a href="{{ $banner->cta_link }}" class="d-block w-100">
+                                            <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}" class="shv-col-slide-img">
+                                        </a>
+                                    @else
+                                        <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}" class="shv-col-slide-img">
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    @if($exploreBanners->count() > 1)
+                        <div class="shv-carousel-dots" data-shv-slider-dots>
+                            @foreach($exploreBanners as $idx => $banner)
+                                <button type="button" class="shv-carousel-dot {{ $idx === 0 ? 'active' : '' }}" aria-label="Slide {{ $idx + 1 }}">
+                                    <span class="shv-carousel-dot-fill"></span>
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             <!-- Centered Pill Heading With Accent Rays -->
             <div class="shv-explore-heading-row">
                 <span class="shv-explore-rays is-left" aria-hidden="true"></span>

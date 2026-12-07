@@ -86,7 +86,7 @@ class MediaController extends Controller
     {
         $validated = $request->validate([
             'files' => ['required', 'array', 'min:1'],
-            'files.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif,svg', 'max:5120'],
+            'files.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,svg', 'max:10240'],
             'folder' => ['nullable', 'in:products,categories,banners,reels,settings,gallery'],
         ]);
 
