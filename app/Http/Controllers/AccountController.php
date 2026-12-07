@@ -37,9 +37,7 @@ class AccountController extends Controller
             && PriceGroup::query()->active()->where('price_visible', false)->exists();
 
         $hasHiddenPrices = ! $pricingService->canViewPrices($user)
-            || $hasHiddenCategoryPrice
-            || $user->orders()->where('price_authorized', false)->exists()
-            || $user->orders()->whereHas('items', fn ($iq) => $iq->where('price_visible', false))->exists();
+            || $hasHiddenCategoryPrice;
 
         $orderStats = [
             'total_orders' => $user->orders()->count(),

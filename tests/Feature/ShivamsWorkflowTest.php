@@ -1808,5 +1808,18 @@ class ShivamsWorkflowTest extends TestCase
 
         $html = $ordersRes->getContent();
         $this->assertEquals(2, substr_count($html, 'text-muted">Hidden</div>'));
+
+        // Once Admin enables WP & RP Both on this customer, KPI totals display even with an older Quote Pending order
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.customers.price-tier', $customer), [
+                'price_tier' => 'both',
+            ])
+            ->assertRedirect();
+
+        $approvedRes = $this->actingAs($customer->fresh())
+            ->get(route('account.section', 'orders'))
+            ->assertStatus(200);
+        $this->assertEquals(0, substr_count($approvedRes->getContent(), 'text-muted">Hidden</div>'));
     }
 }
