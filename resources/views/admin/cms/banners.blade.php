@@ -24,7 +24,7 @@
                             <div class="row">
                                 <div class="col-4 form-group mb-0">
                                     <label class="small font-weight-bold">Mobile</label>
-                                    <input type="number" name="hero_banner_height_mobile" min="120" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('hero_banner_height_mobile', $settings['hero_banner_height_mobile'] ?? '180') }}">
+                                    <input type="number" name="hero_banner_height_mobile" min="100" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('hero_banner_height_mobile', $settings['hero_banner_height_mobile'] ?? '180') }}">
                                     <small class="text-muted">&lt; 768px</small>
                                 </div>
                                 <div class="col-4 form-group mb-0">
@@ -49,17 +49,17 @@
                             <div class="row">
                                 <div class="col-4 form-group mb-0">
                                     <label class="small font-weight-bold">Mobile</label>
-                                    <input type="number" name="collection_banner_height_mobile" min="120" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_mobile', $settings['collection_banner_height_mobile'] ?? '230') }}">
+                                    <input type="number" name="collection_banner_height_mobile" min="100" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_mobile', $settings['collection_banner_height_mobile'] ?? '140') }}">
                                     <small class="text-muted">&lt; 768px</small>
                                 </div>
                                 <div class="col-4 form-group mb-0">
                                     <label class="small font-weight-bold">Tablet</label>
-                                    <input type="number" name="collection_banner_height_tablet" min="150" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_tablet', $settings['collection_banner_height_tablet'] ?? '320') }}">
+                                    <input type="number" name="collection_banner_height_tablet" min="120" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_tablet', $settings['collection_banner_height_tablet'] ?? '260') }}">
                                     <small class="text-muted">768–991px</small>
                                 </div>
                                 <div class="col-4 form-group mb-0">
                                     <label class="small font-weight-bold">Desktop</label>
-                                    <input type="number" name="collection_banner_height_desktop" min="180" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_desktop', $settings['collection_banner_height_desktop'] ?? '380') }}">
+                                    <input type="number" name="collection_banner_height_desktop" min="150" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_desktop', $settings['collection_banner_height_desktop'] ?? '360') }}">
                                     <small class="text-muted">&ge; 992px</small>
                                 </div>
                             </div>

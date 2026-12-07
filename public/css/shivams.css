@@ -4772,21 +4772,21 @@ a.shv-page-link:hover {
 
 .shv-col-slide-img {
     width: 100%;
-    height: var(--shv-col-banner-h-mobile, 230px);
-    object-fit: contain;
+    height: var(--shv-col-banner-h-mobile, 140px);
+    object-fit: cover;
     object-position: center;
     display: block;
 }
 
 @media (min-width: 768px) {
     .shv-col-slide-img {
-        height: var(--shv-col-banner-h-tablet, 320px);
+        height: var(--shv-col-banner-h-tablet, 260px);
     }
 }
 
 @media (min-width: 992px) {
     .shv-col-slide-img {
-        height: var(--shv-col-banner-h-desktop, 380px);
+        height: var(--shv-col-banner-h-desktop, 360px);
     }
 }
 
