@@ -14,7 +14,8 @@
 @if($isAllAccessoriesView)
     <!-- SHIVAMS ALL ACCESSORIES: Top Header + Category Dropdown + Category-Wise Horizontal Scroll Rows -->
     <div class="shv-all-acc-top">
-        <div class="shv-container text-center position-relative">
+        <div class="shv-all-acc-waves" aria-hidden="true"></div>
+        <div class="shv-container text-center position-relative" style="z-index: 2;">
             <h1 class="shv-all-acc-heading mb-1">
                 <span>All Mobile</span>
                 <span class="shv-all-acc-accent">
