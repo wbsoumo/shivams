@@ -94,11 +94,6 @@
                             @endphp
                             <div class="d-flex align-items-baseline flex-wrap" style="gap: 8px;">
                                 <span class="shv-pd-price-main mb-0">{{ $currencySymbol }}{{ $primaryText }}@if($rpText !== null)<span class="shv-price-rp-inline" style="font-size: 0.74em;">({{ $currencySymbol }}{{ $rpText }})</span>@endif</span>
-                                @if($priceData['tier'] === 'rp')
-                                    <span class="badge badge-light border">Retail Price (RP)</span>
-                                @elseif($priceData['tier'] === 'wp')
-                                    <span class="badge badge-light border">Wholesale Price (WP)</span>
-                                @endif
                                 <span class="small text-muted">/ {{ $product->unit }}</span>
                             </div>
                         @else

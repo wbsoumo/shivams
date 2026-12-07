@@ -1823,5 +1823,15 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee($exploreUrl)
             ->assertSee('Browse Catalog');
         $this->assertEquals(0, substr_count($approvedRes->getContent(), 'text-muted">Hidden</div>'));
+
+        // Product detail page does not display Wholesale Price (WP) or Retail Price (RP) badge pills beside the price
+        $this->actingAs($admin)
+            ->patch(route('admin.customers.price-tier', $customer), ['price_tier' => 'wp'])
+            ->assertRedirect();
+        $this->actingAs($customer->fresh())
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertDontSee('Wholesale Price (WP)')
+            ->assertDontSee('Retail Price (RP)');
     }
 }
