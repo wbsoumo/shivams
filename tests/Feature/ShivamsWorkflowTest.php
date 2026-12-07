@@ -1770,10 +1770,12 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Earbuds / TWS')
             ->assertSee('Neckbands');
 
-        // 2. Category page removes collapsible Categories sidebar card and shows redesigned Category Hero
+        // 2. Category page removes collapsible Categories sidebar card and shows slim Category Hero
         $this->get(route('categories.show', 'neckbands'))
             ->assertStatus(200)
             ->assertDontSee('shvCatalogCategoriesCollapse', false)
+            ->assertDontSee("SHIVAM'S CATEGORY SHOWCASE")
+            ->assertDontSee('Active Product(s)')
             ->assertSee('shv-cat-page-hero', false)
             ->assertSee('Neckbands');
 

@@ -288,31 +288,19 @@
 
             <div class="{{ $selectedCategory ? 'col-12' : 'col-lg-9' }}">
                 @if($selectedCategory)
-                    <!-- Redesigned Category Hero Header (No Collapsible Sidebar Dropdown) -->
+                    <!-- Compact Category Hero Header -->
                     <div class="shv-cat-page-hero mb-3">
                         <span class="shv-cat-page-wave" aria-hidden="true"></span>
                         <div class="shv-cat-page-main">
                             <div class="shv-cat-page-thumb">
                                 <img src="{{ $selectedCategory->image_url }}" alt="{{ $selectedCategory->name }}">
                             </div>
-                            <div class="shv-cat-page-copy">
-                                <span class="shv-cat-page-eyebrow">SHIVAM'S CATEGORY SHOWCASE</span>
-                                <h1 class="shv-cat-page-title">
-                                    <span>{{ $selectedCategory->name }}</span>
-                                    <svg class="shv-cat-page-swoosh" viewBox="0 0 180 10" fill="none" aria-hidden="true">
-                                        <path d="M4 7 C 56 2, 124 2, 176 6" stroke="#DC2626" stroke-width="3.6" stroke-linecap="round" />
-                                    </svg>
-                                </h1>
-                                <div class="shv-cat-page-meta">
-                                    <span class="shv-cat-page-count">
-                                        <i class="fas fa-boxes mr-1 text-danger"></i>
-                                        {{ $products->total() }} Active Product(s)
-                                    </span>
-                                    <a href="{{ route('explore.categories') }}" class="shv-cat-page-all-link">
-                                        <i class="fas fa-th-large"></i> All Categories
-                                    </a>
-                                </div>
-                            </div>
+                            <h1 class="shv-cat-page-title mb-0">
+                                <span>{{ $selectedCategory->name }}</span>
+                                <svg class="shv-cat-page-swoosh" viewBox="0 0 180 10" fill="none" aria-hidden="true">
+                                    <path d="M4 7 C 56 2, 124 2, 176 6" stroke="#DC2626" stroke-width="3.6" stroke-linecap="round" />
+                                </svg>
+                            </h1>
                         </div>
 
                         <form method="GET" action="{{ url()->current() }}" class="shv-cat-page-sort">
