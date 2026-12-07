@@ -105,7 +105,7 @@
                             <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 10px;">
                                 <div>
                                     <div class="font-weight-bold" style="color: var(--shv-purple);">
-                                        <i class="fas fa-lock mr-1"></i> Price Visible to Approved Retailers &amp; Wholesalers
+                                        <i class="fas fa-lock mr-1"></i> Price Visible to Approved Accounts
                                     </div>
                                     <div class="small text-muted">
                                         You can still add this product to your order or request price access from Admin.

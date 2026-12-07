@@ -2,7 +2,7 @@
 
 @section('title', $customer->name.' — Customer Access & Control')
 @section('page_title', $customer->name.' — Customer Control Center')
-@section('page_subtitle', ($customer->shop_name ? $customer->shop_name.' • ' : '').ucfirst($customer->business_type).' Account • Manage Pricing, Blocks & Order History')
+@section('page_subtitle', ($customer->shop_name ? $customer->shop_name.' • ' : '').'Manage Pricing, Blocks & Order History')
 
 @section('page_actions')
     <a href="{{ route('admin.customers.edit', $customer) }}" class="btn btn-sm btn-light border mr-1"><i class="fas fa-edit mr-1"></i> Edit Details</a>
@@ -143,7 +143,6 @@
                     <table class="table table-sm small mb-0">
                         <tr><th class="text-muted pl-3" style="width: 34%;">Name</th><td>{{ $customer->name }}</td></tr>
                         <tr><th class="text-muted pl-3">Shop / Firm</th><td>{{ $customer->shop_name ?: '—' }}</td></tr>
-                        <tr><th class="text-muted pl-3">Business Type</th><td>{{ ucfirst($customer->business_type) }}</td></tr>
                         <tr><th class="text-muted pl-3">Mobile</th><td class="tabular-nums">{{ $customer->mobile ?: '—' }}</td></tr>
                         <tr><th class="text-muted pl-3">Email</th><td>{{ $customer->email ?: '—' }}</td></tr>
                         <tr><th class="text-muted pl-3">GSTIN</th><td>{{ $customer->gst_number ?: '—' }}</td></tr>

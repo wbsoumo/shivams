@@ -31,19 +31,11 @@
                                 <label>Shop / Firm Name</label>
                                 <input type="text" name="shop_name" class="form-control" value="{{ old('shop_name', $customer->shop_name) }}">
                             </div>
-                            <div class="col-md-4 form-group">
-                                <label>Business Type *</label>
-                                <select name="business_type" class="form-control" required>
-                                    <option value="retailer" {{ old('business_type', $customer->business_type) === 'retailer' ? 'selected' : '' }}>Retailer</option>
-                                    <option value="wholesaler" {{ old('business_type', $customer->business_type) === 'wholesaler' ? 'selected' : '' }}>Wholesaler</option>
-                                    <option value="individual" {{ old('business_type', $customer->business_type) === 'individual' ? 'selected' : '' }}>Individual</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4 form-group">
+                            <div class="col-md-6 form-group">
                                 <label>Mobile Number</label>
                                 <input type="text" name="mobile" class="form-control tabular-nums" value="{{ old('mobile', $customer->mobile) }}">
                             </div>
-                            <div class="col-md-4 form-group">
+                            <div class="col-md-6 form-group">
                                 <label>Email Address</label>
                                 <input type="email" name="email" class="form-control" value="{{ old('email', $customer->email) }}">
                             </div>

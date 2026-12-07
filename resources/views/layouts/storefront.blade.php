@@ -162,7 +162,7 @@
                         </div>
                         <div class="min-width-0">
                             <div class="shv-drawer-user-name">{{ $siteName }}</div>
-                            <div class="shv-drawer-user-sub">Wholesale &amp; Retail Portal</div>
+                            <div class="shv-drawer-user-sub">Mobile Accessories Store</div>
                         </div>
                     </div>
                     <div class="shv-drawer-profile-actions">
@@ -325,7 +325,7 @@
                         <li><a href="{{ route('products.index') }}">All Products</a></li>
                         <li><a href="{{ route('products.index', ['new_launches' => 1]) }}">New Launches</a></li>
                         <li><a href="{{ route('cart.index') }}">Order Cart</a></li>
-                        <li><a href="{{ route('login') }}">Retailer / Wholesaler Login</a></li>
+                        <li><a href="{{ route('login') }}">Account Login</a></li>
                         <li><a href="{{ route('register') }}">Create Account</a></li>
                     </ul>
                 </div>
@@ -365,7 +365,7 @@
             <div class="border-top border-secondary mt-4 pt-3 d-flex flex-wrap justify-content-between align-items-center small"
                 style="color: #9CA3AF; gap: 10px;">
                 <div>&copy; {{ date('Y') }} {{ $siteName }} Mobile Accessories. All Rights Reserved.</div>
-                <div>Retailer &amp; Wholesaler Ordering Platform</div>
+                <div>{{ $siteName }} Online Ordering Platform</div>
             </div>
         </div>
     </footer>

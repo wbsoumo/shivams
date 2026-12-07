@@ -9,7 +9,7 @@
             <div class="card border-0 shadow-sm" style="border-radius: 20px;">
                 <div class="card-body p-4 p-md-5">
                     <div class="text-center mb-4">
-                        <h1 class="h4 font-weight-bold mb-1">Retailer &amp; Customer Login</h1>
+                        <h1 class="h4 font-weight-bold mb-1">Customer Login</h1>
                         <p class="small text-muted mb-0">Sign in using your email address or mobile number</p>
                     </div>
 
@@ -42,7 +42,7 @@
                     </form>
 
                     <div class="text-center small border-top pt-3">
-                        New retailer or wholesaler?
+                        New to Shivam's?
                         <a href="{{ route('register') }}" class="text-danger font-weight-bold">Create an Account</a>
                     </div>
                 </div>

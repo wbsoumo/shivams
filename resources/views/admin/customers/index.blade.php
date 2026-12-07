@@ -12,7 +12,7 @@
                 <div class="shv-kpi-card h-100">
                     <div class="shv-kpi-label">Total Registered</div>
                     <div class="h3 font-weight-bold text-dark mt-1 mb-0">{{ $stats['total'] }}</div>
-                    <div class="small text-muted">Retailers, Wholesalers &amp; Buyers</div>
+                    <div class="small text-muted">Registered customer accounts</div>
                 </div>
             </a>
         </div>
@@ -72,7 +72,7 @@
                     <tr>
                         <th>Customer &amp; Shop</th>
                         <th>Contact</th>
-                        <th>Business &amp; Orders</th>
+                        <th>Orders</th>
                         <th>Account &amp; Restrictions</th>
                         <th>Allowed Price Tier (WP / RP / Both)</th>
                         <th class="text-right">Manage</th>
@@ -100,8 +100,7 @@
                                 <div class="text-muted">{{ $customer->city ?: '—' }}</div>
                             </td>
                             <td class="small">
-                                <span class="badge badge-secondary">{{ ucfirst($customer->business_type) }}</span>
-                                <div class="mt-1 tabular-nums">
+                                <div class="tabular-nums">
                                     <strong>{{ $customer->orders_count }}</strong> order(s)
                                 </div>
                             </td>

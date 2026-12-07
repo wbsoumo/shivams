@@ -10,10 +10,10 @@
                 <div class="card-body p-4 p-md-5">
                     <div class="text-center mb-4">
                         <span class="badge px-3 py-2 mb-2" style="background: var(--shv-purple-soft); color: var(--shv-purple); font-weight: 700;">
-                            RETAILER &amp; WHOLESALER REGISTRATION
+                            ACCOUNT REGISTRATION
                         </span>
                         <h1 class="h4 font-weight-bold mb-1">Create Your Shivam's Account</h1>
-                        <p class="small text-muted mb-0">Register with your email address or mobile number to place orders and request wholesale price access.</p>
+                        <p class="small text-muted mb-0">Register with your email address or mobile number to place orders and request price access.</p>
                     </div>
 
                     @if($errors->any())
@@ -44,15 +44,7 @@
                             <label class="small font-weight-bold">Email Address (Email or Mobile required)</label>
                             <input type="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="you@example.com">
                         </div>
-                        <div class="col-md-6 form-group">
-                            <label class="small font-weight-bold">Business Type *</label>
-                            <select name="business_type" class="form-control" required>
-                                <option value="retailer" {{ old('business_type') === 'retailer' ? 'selected' : '' }}>Mobile Retailer</option>
-                                <option value="wholesaler" {{ old('business_type') === 'wholesaler' ? 'selected' : '' }}>Wholesaler / Bulk Dealer</option>
-                                <option value="individual" {{ old('business_type') === 'individual' ? 'selected' : '' }}>Individual Buyer</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 form-group">
+                        <div class="col-12 form-group">
                             <label class="small font-weight-bold">GST Number (Optional)</label>
                             <input type="text" name="gst_number" value="{{ old('gst_number') }}" class="form-control" placeholder="Optional GSTIN">
                         </div>

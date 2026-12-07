@@ -58,7 +58,7 @@ class ShivamsWorkflowTest extends TestCase
 
         $this->get(route('products.show', $product->slug))
             ->assertStatus(200)
-            ->assertSee('Price Visible to Approved Retailers')
+            ->assertSee('Price Visible to Approved Accounts')
             ->assertDontSee('₹499');
 
         $unapproved = User::factory()->create([
@@ -89,11 +89,15 @@ class ShivamsWorkflowTest extends TestCase
     {
         $product = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
 
+        $this->get(route('register'))
+            ->assertStatus(200)
+            ->assertDontSee('name="business_type"', false)
+            ->assertDontSee('RETAILER &amp; WHOLESALER', false);
+
         $registerRes = $this->post(route('register.submit'), [
             'name' => 'Aman Verma',
             'mobile' => '9123456780',
             'shop_name' => 'Verma Mobile Point',
-            'business_type' => 'retailer',
             'address' => '12 Market Road',
             'city' => 'Lucknow',
             'password' => 'secret123',
@@ -1055,6 +1059,8 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('shv-acct-hero-card', false)
             ->assertSee('shv-acct-kpi-tile', false)
             ->assertSee('Registered Business Summary')
+            ->assertDontSee('shv-acct-type-badge', false)
+            ->assertDontSee('Business Type')
             ->assertDontSee('Confirm New Password');
 
         $this->actingAs($customer)
@@ -1077,6 +1083,7 @@ class ShivamsWorkflowTest extends TestCase
             ->get(route('account.section', 'profile'))
             ->assertStatus(200)
             ->assertSee('Business, GST &amp; Delivery Details', false)
+            ->assertDontSee('name="business_type"', false)
             ->assertDontSee('Confirm New Password');
 
         $this->actingAs($customer)

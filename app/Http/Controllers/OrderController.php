@@ -33,7 +33,7 @@ class OrderController extends Controller
         $user = Auth::user();
         if (! $user instanceof User) {
             return redirect()->route('login')
-                ->with('info', 'Please login or register a retailer/customer account to submit your order.');
+                ->with('info', 'Please login or create an account to submit your order.');
         }
 
         if ($user->isOrderBlocked()) {

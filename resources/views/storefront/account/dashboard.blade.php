@@ -29,7 +29,6 @@
             <div class="shv-acct-hero-info">
                 <div class="shv-acct-name-row">
                     <h1 class="shv-acct-name mb-0">{{ $user->name }}</h1>
-                    <span class="shv-acct-type-badge">{{ ucfirst($user->business_type) }}</span>
                     @if($user->hasAnyRestriction())
                         <span class="shv-acct-status-badge is-restricted">
                             <i class="fas fa-exclamation-triangle"></i> Restricted
@@ -208,14 +207,10 @@
                                 <strong>{{ $user->shop_name ?: 'Not set' }}</strong>
                             </div>
                             <div class="shv-acct-info-tile">
-                                <span class="text-muted small">Business Type</span>
-                                <strong>{{ ucfirst($user->business_type) }}</strong>
-                            </div>
-                            <div class="shv-acct-info-tile">
                                 <span class="text-muted small">GSTIN</span>
                                 <strong>{{ $user->gst_number ?: 'Not provided' }}</strong>
                             </div>
-                            <div class="shv-acct-info-tile">
+                            <div class="shv-acct-info-tile is-wide">
                                 <span class="text-muted small">Contact</span>
                                 <strong>{{ $user->mobile ?: $user->email }}</strong>
                             </div>
@@ -515,21 +510,13 @@
                                         <label class="small font-weight-bold text-muted">Shop / Firm Name</label>
                                         <input type="text" name="shop_name" class="form-control form-control-sm shv-acct-input" value="{{ old('shop_name', $user->shop_name) }}">
                                     </div>
-                                    <div class="col-md-4 form-group">
+                                    <div class="col-md-6 form-group">
                                         <label class="small font-weight-bold text-muted">Mobile Number</label>
                                         <input type="text" name="mobile" class="form-control form-control-sm shv-acct-input" value="{{ old('mobile', $user->mobile) }}">
                                     </div>
-                                    <div class="col-md-4 form-group">
+                                    <div class="col-md-6 form-group">
                                         <label class="small font-weight-bold text-muted">Email Address</label>
                                         <input type="email" name="email" class="form-control form-control-sm shv-acct-input" value="{{ old('email', $user->email) }}">
-                                    </div>
-                                    <div class="col-md-4 form-group">
-                                        <label class="small font-weight-bold text-muted">Business Type</label>
-                                        <select name="business_type" class="form-control form-control-sm shv-acct-input">
-                                            <option value="retailer" {{ $user->business_type === 'retailer' ? 'selected' : '' }}>Retailer</option>
-                                            <option value="wholesaler" {{ $user->business_type === 'wholesaler' ? 'selected' : '' }}>Wholesaler</option>
-                                            <option value="individual" {{ $user->business_type === 'individual' ? 'selected' : '' }}>Individual</option>
-                                        </select>
                                     </div>
                                     <div class="col-md-4 form-group">
                                         <label class="small font-weight-bold text-muted">GST Number (GSTIN)</label>

@@ -170,7 +170,7 @@
                                 <li class="list-group-item d-flex justify-content-between align-items-center px-3 py-3">
                                     <div>
                                         <div class="font-weight-bold">{{ $reqUser->name }}</div>
-                                        <div class="small text-muted">{{ $reqUser->shop_name ?: ucfirst($reqUser->business_type) }} &bull; {{ $reqUser->mobile ?: $reqUser->email }}</div>
+                                        <div class="small text-muted">{{ $reqUser->shop_name ?: 'Customer Account' }} &bull; {{ $reqUser->mobile ?: $reqUser->email }}</div>
                                     </div>
                                     <form action="{{ route('admin.customers.toggle-price-access', $reqUser) }}" method="POST">
                                         @csrf

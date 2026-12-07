@@ -199,11 +199,11 @@
             <div class="alert d-flex flex-wrap align-items-center justify-content-between mb-3" style="background: var(--shv-purple-soft); border: 1px solid #DDD6FE; color: var(--shv-purple); border-radius: 12px; gap: 10px;">
                 <div class="small">
                     <i class="fas fa-lock mr-1"></i>
-                    <strong>Wholesale Prices Hidden:</strong>
+                    <strong>Prices Hidden:</strong>
                     @auth
                         Prices will display once your account is approved by Admin. You can still build and submit your order.
                     @else
-                        Login with an approved account to view rates, or register as a retailer/wholesaler.
+                        Login with an approved account to view rates, or create an account to request price access.
                     @endauth
                 </div>
                 @auth
@@ -320,11 +320,11 @@
                     <div class="alert d-flex flex-wrap align-items-center justify-content-between mb-3" style="background: var(--shv-purple-soft); border: 1px solid #DDD6FE; color: var(--shv-purple); border-radius: 12px; gap: 10px;">
                         <div class="small">
                             <i class="fas fa-lock mr-1"></i>
-                            <strong>Wholesale Prices Hidden:</strong>
+                            <strong>Prices Hidden:</strong>
                             @auth
                                 Prices will display once your account is approved by Admin. You can still build and submit your order.
                             @else
-                                Login with an approved account to view rates, or register as a retailer/wholesaler.
+                                Login with an approved account to view rates, or create an account to request price access.
                             @endauth
                         </div>
                         @auth

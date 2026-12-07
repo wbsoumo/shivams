@@ -97,7 +97,7 @@ class AccountController extends Controller
             'email' => ['nullable', 'required_without:mobile', 'email', 'max:160', Rule::unique('users', 'email')->ignore($user->id)],
             'mobile' => ['nullable', 'required_without:email', 'string', 'min:8', 'max:25', Rule::unique('users', 'mobile')->ignore($user->id)],
             'shop_name' => ['nullable', 'string', 'max:160'],
-            'business_type' => ['required', 'in:retailer,wholesaler,individual'],
+            'business_type' => ['nullable', 'in:retailer,wholesaler,individual,customer'],
             'gst_number' => ['nullable', 'string', 'max:40'],
             'address' => ['nullable', 'string', 'max:500'],
             'city' => ['nullable', 'string', 'max:100'],
