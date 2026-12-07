@@ -39,7 +39,7 @@
             <!-- Category Selector Dropdown (No Price/Name Sorts) -->
             <div class="shv-pill-select-wrap">
                 <i class="fas fa-sliders-h text-danger"></i>
-                <select id="shvAllAccCategorySelect" class="shv-pill-select" aria-label="Filter by Category">
+                <select id="shvAllAccCategorySelect" class="shv-pill-select" data-dd-title="Filter Category" aria-label="Filter by Category">
                     <option value="all" {{ $selectedCatSlug === 'all' ? 'selected' : '' }}>Sort: All Categories</option>
                     @foreach($categoryGroups as $grp)
                         <option value="{{ $grp['category']->slug }}" {{ $selectedCatSlug === $grp['category']->slug ? 'selected' : '' }}>
@@ -183,7 +183,7 @@
                 @endif
                 <div class="shv-pill-select-wrap">
                     <i class="fas fa-sliders-h text-danger"></i>
-                    <select name="sort" class="shv-pill-select" aria-label="Sort products" onchange="this.form.submit()">
+                    <select name="sort" class="shv-pill-select" data-dd-title="Sort Products" aria-label="Sort products" onchange="this.form.submit()">
                         <option value="latest" {{ $sort === 'latest' ? 'selected' : '' }}>Sort: Featured &amp; Latest</option>
                         <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Sort: Name A–Z</option>
                         @if($canViewPrices)
@@ -305,14 +305,17 @@
                         @if(request('new_launches'))
                             <input type="hidden" name="new_launches" value="1">
                         @endif
-                        <select name="sort" class="form-control form-control-sm" onchange="this.form.submit()">
-                            <option value="latest" {{ $sort === 'latest' ? 'selected' : '' }}>Sort: Featured &amp; Latest</option>
-                            <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Sort: Name A–Z</option>
-                            @if($canViewPrices)
-                                <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
-                                <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
-                            @endif
-                        </select>
+                        <div class="shv-pill-select-wrap">
+                            <i class="fas fa-sliders-h text-danger"></i>
+                            <select name="sort" class="shv-pill-select" data-dd-title="Sort Products" aria-label="Sort products" onchange="this.form.submit()">
+                                <option value="latest" {{ $sort === 'latest' ? 'selected' : '' }}>Sort: Featured &amp; Latest</option>
+                                <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Sort: Name A–Z</option>
+                                @if($canViewPrices)
+                                    <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                                    <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                                @endif
+                            </select>
+                        </div>
                     </form>
                 </div>
 

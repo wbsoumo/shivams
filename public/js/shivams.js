@@ -167,6 +167,195 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     });
 
+    // Custom Themed Dropdowns (replaces native OS <select> menus on storefront filters)
+    const customDropdowns = [];
+    document.querySelectorAll('select.shv-pill-select, select.shv-acct-filter-select').forEach(function (selectEl) {
+        const wrap = selectEl.closest('.shv-pill-select-wrap, .shv-acct-filter-wrap');
+        if (!wrap || wrap.dataset.shvCustomReady === '1') return;
+        wrap.dataset.shvCustomReady = '1';
+
+        const isAcctFilter = selectEl.classList.contains('shv-acct-filter-select');
+        const ddTitle = selectEl.dataset.ddTitle || (isAcctFilter ? 'Filter Status' : 'Choose Option');
+
+        wrap.classList.add('shv-custom-select-shell');
+        if (isAcctFilter) {
+            wrap.classList.add('is-compact-filter');
+        }
+        selectEl.classList.add('shv-sr-only-select');
+        selectEl.tabIndex = -1;
+
+        const triggerBtn = document.createElement('button');
+        triggerBtn.type = 'button';
+        triggerBtn.className = 'shv-custom-dd-trigger';
+        triggerBtn.setAttribute('aria-haspopup', 'listbox');
+        triggerBtn.setAttribute('aria-expanded', 'false');
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'shv-custom-dd-label';
+        const caret = document.createElement('i');
+        caret.className = 'fas fa-chevron-down shv-custom-dd-caret';
+        caret.setAttribute('aria-hidden', 'true');
+        triggerBtn.appendChild(labelSpan);
+        triggerBtn.appendChild(caret);
+
+        const menu = document.createElement('div');
+        menu.className = 'shv-custom-dd-menu';
+        menu.setAttribute('role', 'listbox');
+        menu.setAttribute('aria-label', ddTitle);
+
+        const menuHead = document.createElement('div');
+        menuHead.className = 'shv-custom-dd-head';
+        menuHead.textContent = ddTitle;
+        menu.appendChild(menuHead);
+
+        const list = document.createElement('div');
+        list.className = 'shv-custom-dd-list';
+        menu.appendChild(list);
+
+        const optionButtons = [];
+        Array.from(selectEl.options).forEach(function (opt) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'shv-custom-dd-option';
+            btn.setAttribute('role', 'option');
+            btn.dataset.value = opt.value;
+
+            const textEl = document.createElement('span');
+            textEl.className = 'shv-custom-dd-opt-text';
+            textEl.textContent = opt.textContent.trim();
+
+            const checkEl = document.createElement('span');
+            checkEl.className = 'shv-custom-dd-check';
+            checkEl.innerHTML = '<i class="fas fa-check"></i>';
+
+            btn.appendChild(textEl);
+            btn.appendChild(checkEl);
+            list.appendChild(btn);
+            optionButtons.push(btn);
+
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const changed = selectEl.value !== opt.value;
+                selectEl.value = opt.value;
+                syncCustomDropdown();
+                closeMenu();
+                if (changed) {
+                    selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        });
+
+        wrap.appendChild(triggerBtn);
+        wrap.appendChild(menu);
+
+        function syncCustomDropdown() {
+            const currentOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+            labelSpan.textContent = currentOpt ? currentOpt.textContent.trim() : '';
+            optionButtons.forEach(function (btn) {
+                const selected = btn.dataset.value === selectEl.value;
+                btn.classList.toggle('is-selected', selected);
+                btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+            });
+        }
+
+        function openMenu() {
+            customDropdowns.forEach(function (entry) {
+                if (entry.wrap !== wrap) entry.close();
+            });
+            wrap.classList.add('is-open');
+            triggerBtn.setAttribute('aria-expanded', 'true');
+
+            // Adjust horizontal placement if menu overflows viewport edges
+            menu.classList.remove('align-right', 'align-left');
+            const rect = menu.getBoundingClientRect();
+            if (rect.right > window.innerWidth - 10) {
+                menu.classList.add('align-right');
+            } else if (rect.left < 10) {
+                menu.classList.add('align-left');
+            }
+        }
+
+        function closeMenu() {
+            wrap.classList.remove('is-open');
+            triggerBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        triggerBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (wrap.classList.contains('is-open')) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        });
+
+        // Wrap icon click also toggles custom dropdown cleanly
+        wrap.addEventListener('click', function (e) {
+            if (e.target.closest('.shv-custom-dd-menu') || e.target.closest('.shv-custom-dd-trigger')) return;
+            e.preventDefault();
+            if (wrap.classList.contains('is-open')) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        });
+
+        selectEl.addEventListener('change', syncCustomDropdown);
+        syncCustomDropdown();
+        customDropdowns.push({ wrap, close: closeMenu });
+    });
+
+    if (customDropdowns.length) {
+        document.addEventListener('click', function (e) {
+            customDropdowns.forEach(function (entry) {
+                if (!entry.wrap.contains(e.target)) {
+                    entry.close();
+                }
+            });
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                customDropdowns.forEach(function (entry) {
+                    entry.close();
+                });
+            }
+        });
+    }
+
+    // Mobile Checkout Step Toggle (Step 1: Delivery Details -> Step 2: Order Items)
+    const checkoutForm = document.getElementById('shvCheckoutForm');
+    const step1Pane = document.getElementById('shvCheckoutStep1');
+    const step2Pane = document.getElementById('shvCheckoutStep2');
+    const continueCheckoutBtn = document.getElementById('shvCheckoutContinueBtn');
+    const backCheckoutBtn = document.getElementById('shvCheckoutBackBtn');
+
+    if (checkoutForm && step1Pane && step2Pane) {
+        function setCheckoutStep(step) {
+            checkoutForm.dataset.checkoutStep = String(step);
+            step1Pane.classList.toggle('is-step-active', step === 1);
+            step2Pane.classList.toggle('is-step-active', step === 2);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        continueCheckoutBtn?.addEventListener('click', function () {
+            const requiredInputs = step1Pane.querySelectorAll('input[required], textarea[required], select[required]');
+            for (const input of requiredInputs) {
+                if (!input.checkValidity()) {
+                    input.reportValidity();
+                    input.focus();
+                    return;
+                }
+            }
+            setCheckoutStep(2);
+        });
+
+        backCheckoutBtn?.addEventListener('click', function () {
+            setCheckoutStep(1);
+        });
+    }
+
     // SHIVAMS ALL ACCESSORIES: Instant Zero-Reload Category Filter Dropdown
     const allAccCatSelect = document.getElementById('shvAllAccCategorySelect');
     const allAccBands = document.querySelectorAll('.shv-all-acc-band');

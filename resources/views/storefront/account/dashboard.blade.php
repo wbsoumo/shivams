@@ -325,8 +325,8 @@
                     </div>
                     <form id="shvAcctOrderFilterForm" method="GET" action="{{ route('account.section', 'orders') }}" class="m-0">
                         <div class="shv-acct-filter-wrap">
-                            <i class="fas fa-filter text-muted"></i>
-                            <select id="shvAcctOrderStatusSelect" name="status" class="shv-acct-filter-select" aria-label="Filter orders by status">
+                            <i class="fas fa-filter text-danger"></i>
+                            <select id="shvAcctOrderStatusSelect" name="status" class="shv-acct-filter-select" data-dd-title="Filter by Status" aria-label="Filter orders by status">
                                 <option value="all" {{ $statusFilter === 'all' ? 'selected' : '' }}>Filter</option>
                                 <option value="quote_pending" {{ $statusFilter === 'quote_pending' ? 'selected' : '' }}>Quote Pending</option>
                                 <option value="Pending" {{ $statusFilter === 'Pending' ? 'selected' : '' }}>Pending</option>

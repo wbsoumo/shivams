@@ -1687,4 +1687,66 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Earbuds / TWS')
             ->assertSee('6 Months Replacement Support');
     }
+
+    public function test_admin_can_configure_banner_sizes_and_checkout_uses_new_design(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.cms.banners'))
+            ->assertStatus(200)
+            ->assertSee('Banner Size Controls (Mobile / Tablet / Desktop)')
+            ->assertSee('hero_banner_height_mobile', false)
+            ->assertSee('collection_banner_height_desktop', false);
+
+        $this->actingAs($admin)
+            ->post(route('admin.cms.banners.sizes'), [
+                'hero_banner_height_mobile' => 245,
+                'hero_banner_height_tablet' => 360,
+                'hero_banner_height_desktop' => 500,
+                'collection_banner_height_mobile' => 260,
+                'collection_banner_height_tablet' => 340,
+                'collection_banner_height_desktop' => 420,
+            ])
+            ->assertRedirect();
+
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('--shv-hero-h-mobile: 245px;', false)
+            ->assertSee('--shv-hero-h-tablet: 360px;', false)
+            ->assertSee('--shv-hero-h-desktop: 500px;', false)
+            ->assertSee('--shv-col-banner-h-mobile: 260px;', false)
+            ->assertSee('--shv-col-banner-h-desktop: 420px;', false);
+
+        $this->get(route('collections.show', 'shivams-all-accessories'))
+            ->assertStatus(200)
+            ->assertSee('data-dd-title="Filter Category"', false);
+
+        $this->get(route('collections.show', 'shivams-running-schemes'))
+            ->assertStatus(200)
+            ->assertSee('data-dd-title="Sort Products"', false);
+
+        $customer = User::factory()->create([
+            'mobile' => '8111222333',
+            'price_access' => true,
+            'price_tier' => 'both',
+        ]);
+        $product = Product::query()->where('sku', 'SHV-TWS-001')->firstOrFail();
+        $this->actingAs($customer)
+            ->post(route('cart.add'), [
+                'product_id' => $product->id,
+                'quantity' => 2,
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($customer)
+            ->get(route('checkout.index'))
+            ->assertStatus(200)
+            ->assertSee('shv-checkout-shell', false)
+            ->assertSee('Submit Your Order')
+            ->assertSee('(No Online Payment)')
+            ->assertSee('Continue to Order Items')
+            ->assertSee('Confirm &amp; Submit Order', false)
+            ->assertSee('shv-chk-total-bar', false);
+    }
 }

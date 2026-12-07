@@ -139,6 +139,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         // CMS: Banners, Sections, Inquiries & Site Settings
         Route::prefix('cms')->name('cms.')->group(function (): void {
             Route::get('/banners', [CmsController::class, 'banners'])->name('banners');
+            Route::post('/banners/sizes', [CmsController::class, 'updateBannerSizes'])->name('banners.sizes');
             Route::get('/banners/create', [CmsController::class, 'createBanner'])->name('banners.create');
             Route::post('/banners', [CmsController::class, 'storeBanner'])->name('banners.store');
             Route::get('/banners/{banner}/edit', [CmsController::class, 'editBanner'])->name('banners.edit');

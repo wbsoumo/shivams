@@ -8,6 +8,74 @@
 @endsection
 
 @section('content')
+    <div class="card card-shivam shadow-sm mb-4">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-ruler-combined text-danger mr-1"></i> Banner Size Controls (Mobile / Tablet / Desktop)</h3>
+        </div>
+        <div class="card-body">
+            <form action="{{ route('admin.cms.banners.sizes') }}" method="POST">
+                @csrf
+                <div class="row">
+                    <div class="col-lg-6 mb-3 mb-lg-0">
+                        <div class="p-3 rounded border bg-light h-100">
+                            <div class="font-weight-bold small text-uppercase text-danger mb-2">
+                                <i class="fas fa-home mr-1"></i> Homepage Hero Banner Height (px)
+                            </div>
+                            <div class="row">
+                                <div class="col-4 form-group mb-0">
+                                    <label class="small font-weight-bold">Mobile</label>
+                                    <input type="number" name="hero_banner_height_mobile" min="120" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('hero_banner_height_mobile', $settings['hero_banner_height_mobile'] ?? '210') }}">
+                                    <small class="text-muted">&lt; 768px</small>
+                                </div>
+                                <div class="col-4 form-group mb-0">
+                                    <label class="small font-weight-bold">Tablet</label>
+                                    <input type="number" name="hero_banner_height_tablet" min="150" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('hero_banner_height_tablet', $settings['hero_banner_height_tablet'] ?? '340') }}">
+                                    <small class="text-muted">768–991px</small>
+                                </div>
+                                <div class="col-4 form-group mb-0">
+                                    <label class="small font-weight-bold">Desktop</label>
+                                    <input type="number" name="hero_banner_height_desktop" min="180" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('hero_banner_height_desktop', $settings['hero_banner_height_desktop'] ?? '460') }}">
+                                    <small class="text-muted">&ge; 992px</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded border bg-light h-100">
+                            <div class="font-weight-bold small text-uppercase text-danger mb-2">
+                                <i class="fas fa-images mr-1"></i> Catalogue / Collection Banner Height (px)
+                            </div>
+                            <div class="row">
+                                <div class="col-4 form-group mb-0">
+                                    <label class="small font-weight-bold">Mobile</label>
+                                    <input type="number" name="collection_banner_height_mobile" min="120" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_mobile', $settings['collection_banner_height_mobile'] ?? '230') }}">
+                                    <small class="text-muted">&lt; 768px</small>
+                                </div>
+                                <div class="col-4 form-group mb-0">
+                                    <label class="small font-weight-bold">Tablet</label>
+                                    <input type="number" name="collection_banner_height_tablet" min="150" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_tablet', $settings['collection_banner_height_tablet'] ?? '320') }}">
+                                    <small class="text-muted">768–991px</small>
+                                </div>
+                                <div class="col-4 form-group mb-0">
+                                    <label class="small font-weight-bold">Desktop</label>
+                                    <input type="number" name="collection_banner_height_desktop" min="180" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('collection_banner_height_desktop', $settings['collection_banner_height_desktop'] ?? '380') }}">
+                                    <small class="text-muted">&ge; 992px</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 text-right">
+                    <button type="submit" class="btn btn-sm btn-shivam px-4">
+                        <i class="fas fa-save mr-1"></i> Save Banner Sizes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="card card-shivam shadow-sm">
         <div class="card-body p-0 table-responsive">
             <table class="table table-hover mb-0 small">

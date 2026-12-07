@@ -30,7 +30,31 @@ class CmsController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('admin.cms.banners', ['banners' => $banners]);
+        return view('admin.cms.banners', [
+            'banners' => $banners,
+            'settings' => SiteSetting::getAllCached(),
+        ]);
+    }
+
+    /**
+     * Save responsive banner heights (mobile, tablet, desktop) for Hero & Collection banners.
+     */
+    public function updateBannerSizes(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'hero_banner_height_mobile' => ['required', 'integer', 'min:120', 'max:900'],
+            'hero_banner_height_tablet' => ['required', 'integer', 'min:150', 'max:900'],
+            'hero_banner_height_desktop' => ['required', 'integer', 'min:180', 'max:900'],
+            'collection_banner_height_mobile' => ['required', 'integer', 'min:120', 'max:900'],
+            'collection_banner_height_tablet' => ['required', 'integer', 'min:150', 'max:900'],
+            'collection_banner_height_desktop' => ['required', 'integer', 'min:180', 'max:900'],
+        ]);
+
+        foreach ($validated as $key => $val) {
+            SiteSetting::setValue($key, (string) $val, 'banners');
+        }
+
+        return back()->with('success', 'Hero & Catalogue banner heights updated for Mobile, Tablet, and Desktop.');
     }
 
     public function createBanner(): View

@@ -11,6 +11,16 @@
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet"
         href="{{ asset('css/shivams.css') }}?v={{ file_exists(public_path('css/shivams.css')) ? filemtime(public_path('css/shivams.css')) : '20261201' }}">
+    <style>
+        :root {
+            --shv-hero-h-mobile: {{ (int) ($siteSettings['hero_banner_height_mobile'] ?? 210) }}px;
+            --shv-hero-h-tablet: {{ (int) ($siteSettings['hero_banner_height_tablet'] ?? 340) }}px;
+            --shv-hero-h-desktop: {{ (int) ($siteSettings['hero_banner_height_desktop'] ?? 460) }}px;
+            --shv-col-banner-h-mobile: {{ (int) ($siteSettings['collection_banner_height_mobile'] ?? 230) }}px;
+            --shv-col-banner-h-tablet: {{ (int) ($siteSettings['collection_banner_height_tablet'] ?? 320) }}px;
+            --shv-col-banner-h-desktop: {{ (int) ($siteSettings['collection_banner_height_desktop'] ?? 380) }}px;
+        }
+    </style>
     @stack('styles')
 </head>
 
