@@ -63,7 +63,7 @@
         </div>
 
         <div class="shv-acct-hero-actions">
-            <a href="{{ route('products.index') }}" class="shv-acct-hero-btn">
+            <a href="{{ route('explore.categories') }}" class="shv-acct-hero-btn">
                 <i class="fas fa-layer-group text-danger"></i>
                 <span>Browse Catalog</span>
             </a>

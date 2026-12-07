@@ -1819,7 +1819,9 @@ class ShivamsWorkflowTest extends TestCase
 
         $approvedRes = $this->actingAs($customer->fresh())
             ->get(route('account.section', 'orders'))
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertSee($exploreUrl)
+            ->assertSee('Browse Catalog');
         $this->assertEquals(0, substr_count($approvedRes->getContent(), 'text-muted">Hidden</div>'));
     }
 }
