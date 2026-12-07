@@ -52,6 +52,35 @@ class HomeController extends Controller
     }
 
     /**
+     * Render the public About Us page with live brand, collection, category, and contact context.
+     */
+    public function about(): View
+    {
+        $categories = Category::query()
+            ->active()
+            ->withCount(['products' => fn ($q) => $q->active()])
+            ->get();
+
+        $priceGroups = PriceGroup::query()->active()->get();
+        $activeProductCount = Product::query()->active()->count();
+
+        $retailerSection = HomepageSection::query()
+            ->where('section_key', 'retailer_banner')
+            ->first();
+        $benefitsSection = HomepageSection::query()
+            ->where('section_key', 'benefits')
+            ->first();
+
+        return view('storefront.about', [
+            'categories' => $categories,
+            'priceGroups' => $priceGroups,
+            'activeProductCount' => $activeProductCount,
+            'retailerSection' => $retailerSection,
+            'benefitsSection' => $benefitsSection,
+        ]);
+    }
+
+    /**
      * Handle retailer/wholesaler inquiry form submission.
      */
     public function submitInquiry(Request $request): RedirectResponse

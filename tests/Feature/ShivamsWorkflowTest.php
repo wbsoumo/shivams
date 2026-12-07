@@ -89,8 +89,20 @@ class ShivamsWorkflowTest extends TestCase
     {
         $product = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
 
+        $this->get(route('login'))
+            ->assertStatus(200)
+            ->assertSee('shv-auth-card', false)
+            ->assertSee('shv-auth-hero-icon', false)
+            ->assertSee('data-toggle-pw', false)
+            ->assertSee('Create an Account')
+            ->assertDontSee('Retailer &amp; Customer', false)
+            ->assertDontSee('New retailer or wholesaler');
+
         $this->get(route('register'))
             ->assertStatus(200)
+            ->assertSee('shv-auth-card', false)
+            ->assertSee('ACCOUNT REGISTRATION')
+            ->assertSee('data-toggle-pw', false)
             ->assertDontSee('name="business_type"', false)
             ->assertDontSee('RETAILER &amp; WHOLESALER', false);
 
@@ -1633,5 +1645,46 @@ class ShivamsWorkflowTest extends TestCase
 
         $this->assertNull($customer->fresh()->profile_photo);
         $this->assertFileDoesNotExist($oldPath);
+    }
+
+    public function test_about_page_and_navigation_links_in_footer_and_side_menu(): void
+    {
+        $aboutUrl = route('about');
+
+        $homeResponse = $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee($aboutUrl)
+            ->assertSee('About Us');
+
+        $html = $homeResponse->getContent();
+        $drawerPos = strpos($html, 'id="shvMobileDrawer"');
+        $footerPos = strpos($html, 'id="contact-footer"');
+        $this->assertNotFalse($drawerPos);
+        $this->assertNotFalse($footerPos);
+
+        $drawerHtml = substr($html, $drawerPos, $footerPos - $drawerPos);
+        $footerHtml = substr($html, $footerPos);
+
+        // Verify About Us sits directly after New Launches in both side drawer and footer
+        $drawerNewLaunches = strpos($drawerHtml, 'New Launches');
+        $drawerAbout = strpos($drawerHtml, 'About Us');
+        $this->assertNotFalse($drawerNewLaunches);
+        $this->assertNotFalse($drawerAbout);
+        $this->assertGreaterThan($drawerNewLaunches, $drawerAbout);
+
+        $footerNewLaunches = strpos($footerHtml, 'New Launches');
+        $footerAbout = strpos($footerHtml, 'About Us');
+        $this->assertNotFalse($footerNewLaunches);
+        $this->assertNotFalse($footerAbout);
+        $this->assertGreaterThan($footerNewLaunches, $footerAbout);
+
+        $this->get($aboutUrl)
+            ->assertStatus(200)
+            ->assertSee("Shivam's")
+            ->assertSee('A.N Road Dukh Harni Mandir Gaya 823001')
+            ->assertSee('10ABCCS5349C1ZT')
+            ->assertSee('SHIVAMS ALL ACCESSORIES')
+            ->assertSee('Earbuds / TWS')
+            ->assertSee('6 Months Replacement Support');
     }
 }

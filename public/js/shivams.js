@@ -199,6 +199,21 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Auth Password Visibility Eye Toggle
+    document.querySelectorAll('[data-toggle-pw]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const targetId = btn.dataset.togglePw;
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = 'far ' + (isHidden ? 'fa-eye' : 'fa-eye-slash');
+            }
+        });
+    });
+
     // AJAX Add-to-Cart + Inline MOQ Stepper (never reloads or scrolls page to top)
     function updateCartBadges(count) {
         if (count === undefined || count === null) return;

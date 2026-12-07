@@ -217,6 +217,13 @@
                     <i class="fas fa-chevron-right shv-drawer-chevron"></i>
                 </a>
             </li>
+            <li>
+                <a href="{{ route('about') }}" class="shv-drawer-link {{ request()->routeIs('about') ? 'is-active' : '' }}">
+                    <span class="shv-drawer-nav-icon is-amber"><i class="fas fa-info-circle"></i></span>
+                    <span class="shv-drawer-link-text">About Us</span>
+                    <i class="fas fa-chevron-right shv-drawer-chevron"></i>
+                </a>
+            </li>
         </ul>
 
         <div class="shv-drawer-cat-head">
@@ -284,53 +291,52 @@
     <footer id="contact-footer" class="shv-footer">
         <div class="shv-container">
             <div class="shv-footer-grid">
-                <div>
+                <div class="shv-footer-brand-col">
                     @if(!empty($siteLogo))
-                        <div class="d-inline-block bg-white rounded px-3 py-2 mb-3">
-                            <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}"
-                                style="max-height: 36px; width: auto;">
+                        <div class="shv-footer-logo-box mb-3">
+                            <img src="{{ asset(ltrim($siteLogo, '/')) }}" alt="{{ $siteName }}">
                         </div>
                     @else
                         <div class="shv-brand text-white mb-2" style="font-size: 28px;">{{ $siteName }}<sup>&reg;</sup>
                         </div>
                     @endif
-                    <p class="small mb-3" style="color: #9CA3AF;">{{ $siteSettings['footer_about'] ?? '' }}</p>
+                    <p class="shv-footer-about mb-3">{{ $siteSettings['footer_about'] ?? '' }}</p>
                     <div class="shv-footer-social">
                         @if(!empty($whatsappNumber))
                             <a href="{{ $whatsappHref }}" target="_blank" rel="noopener"
                                 class="btn btn-sm btn-success rounded-pill shv-footer-social-btn">
-                                <i class="fab fa-whatsapp mr-1"></i> WhatsApp
+                                <i class="fab fa-whatsapp"></i><span>WhatsApp</span>
                             </a>
                         @endif
                         @if(!empty($whatsappChannelHref))
                             <a href="{{ $whatsappChannelHref }}" target="_blank" rel="noopener"
-                                class="btn btn-sm rounded-pill shv-footer-social-btn"
-                                style="background: rgba(16, 185, 129, 0.16); color: #6EE7B7 !important; border: 1px solid rgba(52, 211, 153, 0.55);">
-                                <i class="fab fa-whatsapp mr-1"></i> Channel
+                                class="btn btn-sm rounded-pill shv-footer-social-btn shv-footer-channel-btn">
+                                <i class="fab fa-whatsapp"></i><span>Channel</span>
                             </a>
                         @endif
                         @if(!empty($instagramHref))
                             <a href="{{ $instagramHref }}" target="_blank" rel="noopener"
                                 class="btn btn-sm btn-outline-light rounded-pill shv-footer-social-btn">
-                                <i class="fab fa-instagram mr-1"></i> Instagram
+                                <i class="fab fa-instagram"></i><span>Instagram</span>
                             </a>
                         @endif
                     </div>
                 </div>
 
-                <div>
+                <div class="shv-footer-links-col">
                     <h4>Quick Links</h4>
                     <ul class="shv-footer-links">
                         <li><a href="{{ route('home') }}">Home</a></li>
                         <li><a href="{{ route('products.index') }}">All Products</a></li>
                         <li><a href="{{ route('products.index', ['new_launches' => 1]) }}">New Launches</a></li>
+                        <li><a href="{{ route('about') }}">About Us</a></li>
                         <li><a href="{{ route('cart.index') }}">Order Cart</a></li>
                         <li><a href="{{ route('login') }}">Account Login</a></li>
                         <li><a href="{{ route('register') }}">Create Account</a></li>
                     </ul>
                 </div>
 
-                <div>
+                <div class="shv-footer-links-col">
                     <h4>Categories</h4>
                     <ul class="shv-footer-links">
                         @foreach(($navCategories ?? collect())->take(7) as $cat)
@@ -339,31 +345,29 @@
                     </ul>
                 </div>
 
-                <div>
+                <div class="shv-footer-contact-col">
                     <h4>Contact Us</h4>
-                    <ul class="shv-footer-links" style="color: #D1D5DB;">
+                    <ul class="shv-footer-links shv-footer-contact-list">
                         @if(!empty($siteSettings['contact_address']))
-                            <li><i class="fas fa-map-marker-alt text-danger mr-2"></i>{{ $siteSettings['contact_address'] }}
-                            </li>
+                            <li><i class="fas fa-map-marker-alt text-danger"></i><span>{{ $siteSettings['contact_address'] }}</span></li>
                         @endif
                         @if(!empty($siteSettings['contact_phone']))
-                            <li><i class="fas fa-phone-alt text-danger mr-2"></i>{{ $siteSettings['contact_phone'] }}</li>
+                            <li><i class="fas fa-phone-alt text-danger"></i><span>{{ $siteSettings['contact_phone'] }}</span></li>
                         @endif
                         @if(!empty($siteSettings['contact_email']))
-                            <li><i class="fas fa-envelope text-danger mr-2"></i>{{ $siteSettings['contact_email'] }}</li>
+                            <li><i class="fas fa-envelope text-danger"></i><span>{{ $siteSettings['contact_email'] }}</span></li>
                         @endif
                         @if(!empty($siteSettings['business_hours']))
-                            <li><i class="far fa-clock text-danger mr-2"></i>{{ $siteSettings['business_hours'] }}</li>
+                            <li><i class="far fa-clock text-danger"></i><span>{{ $siteSettings['business_hours'] }}</span></li>
                         @endif
                         @if(!empty($siteSettings['gst_info']))
-                            <li class="small" style="color: #CBD5E1;">{{ $siteSettings['gst_info'] }}</li>
+                            <li class="shv-footer-gst"><i class="fas fa-receipt text-danger"></i><span>{{ $siteSettings['gst_info'] }}</span></li>
                         @endif
                     </ul>
                 </div>
             </div>
 
-            <div class="border-top border-secondary mt-4 pt-3 d-flex flex-wrap justify-content-between align-items-center small"
-                style="color: #9CA3AF; gap: 10px;">
+            <div class="shv-footer-bottom">
                 <div>&copy; {{ date('Y') }} {{ $siteName }} Mobile Accessories. All Rights Reserved.</div>
                 <div>{{ $siteName }} Online Ordering Platform</div>
             </div>

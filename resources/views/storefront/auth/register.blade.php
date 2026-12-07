@@ -3,95 +3,188 @@
 @section('title', 'Register — '.($siteSettings['site_name'] ?? "Shivam's"))
 
 @section('content')
-<div class="shv-container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
-                <div class="card-body p-4 p-md-5">
-                    <div class="text-center mb-4">
-                        <span class="badge px-3 py-2 mb-2" style="background: var(--shv-purple-soft); color: var(--shv-purple); font-weight: 700;">
-                            ACCOUNT REGISTRATION
-                        </span>
-                        <h1 class="h4 font-weight-bold mb-1">Create Your Shivam's Account</h1>
-                        <p class="small text-muted mb-0">Register with your email address or mobile number to place orders and request price access.</p>
-                    </div>
+<div class="shv-auth-shell">
+    <div class="shv-container py-4 py-md-5 position-relative" style="z-index: 2;">
+        <div class="row justify-content-center">
+            <div class="col-md-9 col-lg-7">
+                <div class="shv-auth-card">
+                    <div class="shv-auth-corner-wave" aria-hidden="true"></div>
 
-                    @if($errors->any())
-                        <div class="alert alert-danger small">
-                            <ul class="mb-0 pl-3">
-                                @foreach($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    <form action="{{ route('register.submit') }}" method="POST" class="row">
-                        @csrf
-                        <div class="col-md-6 form-group">
-                            <label class="small font-weight-bold">Full Name *</label>
-                            <input type="text" name="name" value="{{ old('name') }}" class="form-control" required placeholder="Your full name">
-                        </div>
-                        <div class="col-md-6 form-group">
-                            <label class="small font-weight-bold">Shop / Business Name</label>
-                            <input type="text" name="shop_name" value="{{ old('shop_name') }}" class="form-control" placeholder="e.g. Shree Ganesh Mobiles">
-                        </div>
-                        <div class="col-md-6 form-group">
-                            <label class="small font-weight-bold">Mobile Number (Email or Mobile required)</label>
-                            <input type="text" name="mobile" value="{{ old('mobile') }}" class="form-control" placeholder="10-digit mobile number">
-                        </div>
-                        <div class="col-md-6 form-group">
-                            <label class="small font-weight-bold">Email Address (Email or Mobile required)</label>
-                            <input type="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="you@example.com">
-                        </div>
-                        <div class="col-12 form-group">
-                            <label class="small font-weight-bold">GST Number (Optional)</label>
-                            <input type="text" name="gst_number" value="{{ old('gst_number') }}" class="form-control" placeholder="Optional GSTIN">
-                        </div>
-                        <div class="col-12 form-group">
-                            <label class="small font-weight-bold">Shop / Delivery Address</label>
-                            <input type="text" name="address" value="{{ old('address') }}" class="form-control" placeholder="Shop number, street, landmark">
-                        </div>
-                        <div class="col-md-4 form-group">
-                            <label class="small font-weight-bold">City</label>
-                            <input type="text" name="city" value="{{ old('city') }}" class="form-control">
-                        </div>
-                        <div class="col-md-4 form-group">
-                            <label class="small font-weight-bold">State</label>
-                            <input type="text" name="state" value="{{ old('state') }}" class="form-control">
-                        </div>
-                        <div class="col-md-4 form-group">
-                            <label class="small font-weight-bold">Pincode</label>
-                            <input type="text" name="pincode" value="{{ old('pincode') }}" class="form-control">
-                        </div>
-                        <div class="col-md-6 form-group">
-                            <label class="small font-weight-bold">Password *</label>
-                            <input type="password" name="password" class="form-control" required placeholder="Minimum 6 characters">
-                        </div>
-                        <div class="col-md-6 form-group">
-                            <label class="small font-weight-bold">Confirm Password *</label>
-                            <input type="password" name="password_confirmation" class="form-control" required placeholder="Repeat password">
-                        </div>
-                        <div class="col-12 form-group">
-                            <div class="form-check">
-                                <input type="checkbox" class="form-check-input" id="reqPrice" name="request_price_access" value="1" checked>
-                                <label class="form-check-label small" for="reqPrice">Request Admin approval to unlock wholesale product prices</label>
+                    <div class="shv-auth-card-body">
+                        <div class="text-center mb-4">
+                            <span class="shv-auth-hero-icon mb-3">
+                                <i class="fas fa-user-plus"></i>
+                            </span>
+                            <div class="mb-2">
+                                <span class="shv-auth-eyebrow-pill">ACCOUNT REGISTRATION</span>
                             </div>
+                            <h1 class="shv-auth-title mb-2">
+                                <span>Create Your Shivam's</span>
+                                <span class="shv-auth-title-red">
+                                    <span class="shv-auth-line-left"></span>
+                                    <span>Account</span>
+                                    <span class="shv-auth-line-right"></span>
+                                </span>
+                            </h1>
+                            <p class="shv-auth-sub mb-0">Register with your email address or mobile number to place orders and request price access.</p>
                         </div>
-                        <div class="col-12">
-                            <button type="submit" class="shv-btn-red w-100 py-2">
-                                <i class="fas fa-user-plus"></i> Register Account
-                            </button>
-                        </div>
-                    </form>
 
-                    <div class="text-center small border-top pt-3 mt-3">
-                        Already registered?
-                        <a href="{{ route('login') }}" class="text-danger font-weight-bold">Login here</a>
+                        @if($errors->any())
+                            <div class="alert alert-danger small rounded" style="border-radius: 12px;">
+                                <ul class="mb-0 pl-3">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <form action="{{ route('register.submit') }}" method="POST" class="row">
+                            @csrf
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegName">
+                                    <i class="fas fa-user"></i>
+                                    <span>Full Name <span class="text-danger">*</span></span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="text" id="shvRegName" name="name" value="{{ old('name') }}" class="shv-auth-input" required placeholder="Your full name">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegShop">
+                                    <i class="fas fa-store"></i>
+                                    <span>Shop / Business Name</span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="text" id="shvRegShop" name="shop_name" value="{{ old('shop_name') }}" class="shv-auth-input" placeholder="e.g. Shree Ganesh Mobiles">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegMobile">
+                                    <i class="fas fa-phone-alt"></i>
+                                    <span>Mobile Number</span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="text" id="shvRegMobile" name="mobile" value="{{ old('mobile') }}" class="shv-auth-input" placeholder="10-digit mobile number">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegEmail">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>Email Address</span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="email" id="shvRegEmail" name="email" value="{{ old('email') }}" class="shv-auth-input" placeholder="you@example.com">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegGst">
+                                    <i class="fas fa-file-invoice"></i>
+                                    <span>GST Number (Optional)</span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="text" id="shvRegGst" name="gst_number" value="{{ old('gst_number') }}" class="shv-auth-input" placeholder="Optional GSTIN">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegAddress">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Shop / Delivery Address</span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="text" id="shvRegAddress" name="address" value="{{ old('address') }}" class="shv-auth-input" placeholder="Shop number, street, landmark">
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegCity">
+                                    <i class="fas fa-city"></i>
+                                    <span>City</span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="text" id="shvRegCity" name="city" value="{{ old('city') }}" class="shv-auth-input" placeholder="City">
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegState">
+                                    <i class="fas fa-map"></i>
+                                    <span>State</span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="text" id="shvRegState" name="state" value="{{ old('state') }}" class="shv-auth-input" placeholder="State">
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegPin">
+                                    <i class="fas fa-hashtag"></i>
+                                    <span>Pincode</span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="text" id="shvRegPin" name="pincode" value="{{ old('pincode') }}" class="shv-auth-input" placeholder="Pincode">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegPass">
+                                    <i class="fas fa-lock"></i>
+                                    <span>Password <span class="text-danger">*</span></span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="password" id="shvRegPass" name="password" class="shv-auth-input" required placeholder="Minimum 6 characters">
+                                    <button type="button" class="shv-auth-eye-btn" data-toggle-pw="shvRegPass" aria-label="Show or hide password">
+                                        <i class="far fa-eye-slash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="shv-auth-label" for="shvRegPassConf">
+                                    <i class="fas fa-key"></i>
+                                    <span>Confirm Password <span class="text-danger">*</span></span>
+                                </label>
+                                <div class="shv-auth-input-wrap">
+                                    <input type="password" id="shvRegPassConf" name="password_confirmation" class="shv-auth-input" required placeholder="Repeat password">
+                                    <button type="button" class="shv-auth-eye-btn" data-toggle-pw="shvRegPassConf" aria-label="Show or hide password confirmation">
+                                        <i class="far fa-eye-slash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-12 form-group mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="reqPrice" name="request_price_access" value="1" checked>
+                                    <label class="form-check-label small text-dark font-weight-semibold" for="reqPrice">Request Admin approval to unlock product prices</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit" class="shv-auth-submit-btn">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span>Create Account</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="text-center small border-top pt-3 mt-3 text-muted">
+                            Already have an account?
+                            <a href="{{ route('login') }}" class="text-danger font-weight-bold">Login Now</a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <svg class="shv-auth-bottom-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 44 C 460 -8, 980 86, 1440 24 L 1440 70 L 0 70 Z" fill="#D91E2A" fill-opacity="0.14"/>
+        <path d="M0 54 C 440 16, 1020 80, 1440 38 L 1440 70 L 0 70 Z" fill="#D91E2A"/>
+    </svg>
 </div>
 @endsection
