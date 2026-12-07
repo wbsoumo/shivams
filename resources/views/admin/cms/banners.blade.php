@@ -24,7 +24,7 @@
                             <div class="row">
                                 <div class="col-4 form-group mb-0">
                                     <label class="small font-weight-bold">Mobile</label>
-                                    <input type="number" name="hero_banner_height_mobile" min="120" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('hero_banner_height_mobile', $settings['hero_banner_height_mobile'] ?? '210') }}">
+                                    <input type="number" name="hero_banner_height_mobile" min="120" max="900" class="form-control form-control-sm tabular-nums" required value="{{ old('hero_banner_height_mobile', $settings['hero_banner_height_mobile'] ?? '180') }}">
                                     <small class="text-muted">&lt; 768px</small>
                                 </div>
                                 <div class="col-4 form-group mb-0">

@@ -13,7 +13,7 @@
         href="{{ asset('css/shivams.css') }}?v={{ file_exists(public_path('css/shivams.css')) ? filemtime(public_path('css/shivams.css')) : '20261201' }}">
     <style>
         :root {
-            --shv-hero-h-mobile: {{ (int) ($siteSettings['hero_banner_height_mobile'] ?? 210) }}px;
+            --shv-hero-h-mobile: {{ (int) ($siteSettings['hero_banner_height_mobile'] ?? 180) }}px;
             --shv-hero-h-tablet: {{ (int) ($siteSettings['hero_banner_height_tablet'] ?? 340) }}px;
             --shv-hero-h-desktop: {{ (int) ($siteSettings['hero_banner_height_desktop'] ?? 460) }}px;
             --shv-col-banner-h-mobile: {{ (int) ($siteSettings['collection_banner_height_mobile'] ?? 230) }}px;

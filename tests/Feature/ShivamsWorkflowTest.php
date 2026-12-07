@@ -1748,5 +1748,9 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Continue to Order Items')
             ->assertSee('Confirm &amp; Submit Order', false)
             ->assertSee('shv-chk-total-bar', false);
+
+        $css = file_get_contents(public_path('css/shivams.css'));
+        $this->assertNotFalse($css);
+        $this->assertStringNotContainsString("@media (max-width: 375px) {\n    .shv-hero-media", $css);
     }
 }

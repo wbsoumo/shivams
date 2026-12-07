@@ -784,18 +784,18 @@ a:visited {
 .shv-hero-media {
     position: relative;
     width: 100%;
-    height: var(--shv-hero-h-mobile, 210px);
+    height: var(--shv-hero-h-mobile, 180px);
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background: #140406;
+    background: radial-gradient(circle at 55% 50%, #3A070D 0%, #140406 88%);
 }
 
 .shv-hero-fg {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 47% center;
+    object-fit: contain;
+    object-position: center;
     display: block;
 }
 
@@ -2669,10 +2669,6 @@ a:visited {
 }
 
 @media (max-width: 375px) {
-    .shv-hero-media {
-        height: var(--shv-hero-h-desktop, 460px);
-    }
-
     .shv-footer-social {
         gap: 6px;
     }
