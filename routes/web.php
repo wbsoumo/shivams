@@ -17,7 +17,10 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
+use App\Services\LiveVisitorService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 // Storefront Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -32,6 +35,20 @@ Route::get('/products', [CatalogController::class, 'index'])->name('products.ind
 Route::get('/category/{slug}', [CatalogController::class, 'category'])->name('categories.show');
 Route::get('/product/{slug}', [CatalogController::class, 'show'])->name('products.show');
 Route::get('/api/search-suggestions', [CatalogController::class, 'searchSuggestions'])->name('products.suggestions');
+Route::post('/api/visitor-ping', function (Request $request, LiveVisitorService $liveVisitors) {
+    $cookieId = (string) $request->cookie('shv_vid', '');
+    $visitorId = $cookieId !== '' ? $cookieId : (string) Str::uuid();
+    $count = $liveVisitors->recordHit($request, $visitorId);
+    $response = response()->json(['ok' => true, 'count' => $count]);
+
+    if ($cookieId === '') {
+        $response->withCookie(
+            cookie('shv_vid', $visitorId, 60 * 24, '/', null, $request->isSecure(), true, false, 'Lax')
+        );
+    }
+
+    return $response;
+})->name('visitor.ping');
 
 // Cart Routes
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -73,6 +90,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     // Protected AdminLTE 3 Panel Routes
     Route::middleware(['admin'])->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('live-visitors', function (LiveVisitorService $liveVisitors) {
+            return response()->json([
+                'count' => $liveVisitors->activeCount(),
+                'updated_at' => now()->format('h:i:s A'),
+            ]);
+        })->name('live-visitors');
 
         // Products CRUD & Arrangement
         Route::get('products/arrange', [AdminProductController::class, 'arrange'])->name('products.arrange');

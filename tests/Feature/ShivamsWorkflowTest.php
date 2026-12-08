@@ -1744,7 +1744,7 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertSee('shv-checkout-shell', false)
             ->assertSee('Submit Your Order')
-            ->assertSee('(No Online Payment)')
+            ->assertDontSee('(No Online Payment)')
             ->assertSee('Continue to Order Items')
             ->assertSee('Confirm &amp; Submit Order', false)
             ->assertSee('shv-chk-total-bar', false);
@@ -1940,5 +1940,39 @@ class ShivamsWorkflowTest extends TestCase
             $showRes->assertSee($path, false);
             @unlink(public_path($path));
         }
+    }
+
+    public function test_view_all_link_explore_and_live_unique_visitor_counter(): void
+    {
+        // Homepage "View All" pill links directly to Explore Products page
+        $homeHtml = $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('visitor-ping-url', false)
+            ->getContent();
+        $this->assertStringContainsString(
+            '<a href="' . route('explore.categories') . '" class="shv-btn-outline shv-view-all-pill">',
+            $homeHtml
+        );
+
+        // Two distinct unique visitors tracked once each across repeated hits & ping
+        $this->withCookie('shv_vid', 'visitor-alpha-1')->get(route('home'))->assertStatus(200);
+        $this->withCookie('shv_vid', 'visitor-alpha-1')->get(route('products.index'))->assertStatus(200);
+        $this->withCookie('shv_vid', 'visitor-beta-2')
+            ->postJson(route('visitor.ping'))
+            ->assertStatus(200)
+            ->assertJson(['ok' => true]);
+
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Live Visitors:')
+            ->assertSee('id="shvLiveVisitorsCount"', false);
+
+        $liveRes = $this->actingAs($admin)
+            ->getJson(route('admin.live-visitors'))
+            ->assertStatus(200);
+        $this->assertGreaterThanOrEqual(2, (int) $liveRes->json('count'));
     }
 }

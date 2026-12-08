@@ -9,6 +9,7 @@ use App\Models\ProductImportItem;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\CartService;
+use App\Services\LiveVisitorService;
 use App\Services\PricingVisibilityService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
@@ -67,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with([
                 'siteSettings' => SiteSetting::getAllCached(),
+                'liveVisitorsCount' => app(LiveVisitorService::class)->activeCount(),
                 'pendingReviewsCount' => ProductImportItem::query()->where('status', 'pending')->count(),
                 'pendingBatchesCount' => ImportBatch::query()->whereIn('status', ['pending_review', 'partially_approved'])->count(),
                 'pendingOrdersCount' => Order::query()->where('status', 'Pending')->count(),

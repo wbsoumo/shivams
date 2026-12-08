@@ -21,8 +21,7 @@
                             <i class="fas fa-shopping-cart"></i>
                         </span>
                         <div>
-                            <h1 class="shv-chk-hero-title">Submit Your Order</h1>
-                            <span class="shv-chk-nopay-badge">(No Online Payment)</span>
+                            <h1 class="shv-chk-hero-title mb-0">Submit Your Order</h1>
                         </div>
                     </div>
 

@@ -8,6 +8,35 @@
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/adminlte/css/adminlte.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin-premium.css') }}">
+    <style>
+        .shv-admin-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .shv-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: shvLivePulse 1.8s infinite;
+            flex-shrink: 0;
+        }
+        @keyframes shvLivePulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
     @stack('styles')
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
@@ -29,6 +58,14 @@
         </ul>
 
         <ul class="navbar-nav ml-auto align-items-center" style="gap: 8px;">
+            <li class="nav-item">
+                <span class="shv-admin-live-pill" title="Live unique visitors active on website (last 3 mins)">
+                    <span class="shv-live-dot" aria-hidden="true"></span>
+                    <span class="d-none d-sm-inline">Live Visitors:</span>
+                    <span class="d-inline d-sm-none">Live:</span>
+                    <strong id="shvLiveVisitorsCount" class="tabular-nums">{{ (int) ($liveVisitorsCount ?? 0) }}</strong>
+                </span>
+            </li>
             @if(($pendingReviewsCount ?? 0) > 0)
                 <li class="nav-item">
                     <a href="{{ route('admin.imports.pending') }}" class="btn btn-sm badge-soft-warning">
@@ -267,6 +304,27 @@
 <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('vendor/adminlte/js/adminlte.min.js') }}"></script>
 @include('admin.partials.media-picker-modal')
+<script>
+    (function () {
+        const countEl = document.getElementById('shvLiveVisitorsCount');
+        const liveUrl = @json(route('admin.live-visitors', [], false));
+        if (!countEl || !liveUrl) return;
+
+        async function refreshLiveVisitors() {
+            if (document.visibilityState && document.visibilityState !== 'visible') return;
+            try {
+                const res = await fetch(liveUrl, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (typeof data.count === 'number') {
+                    countEl.textContent = String(data.count);
+                }
+            } catch (e) {}
+        }
+
+        setInterval(refreshLiveVisitors, 10000);
+    })();
+</script>
 @stack('scripts')
 </body>
 </html>

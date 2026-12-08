@@ -151,7 +151,7 @@
                         <span class="shv-heading-accent"></span>
                         <h2 class="h4 font-weight-bold mb-0">Products</h2>
                     </div>
-                    <a href="{{ route('products.index') }}" class="shv-btn-outline shv-view-all-pill">
+                    <a href="{{ route('explore.categories') }}" class="shv-btn-outline shv-view-all-pill">
                         <i class="fas fa-th-large"></i> View All
                     </a>
                 </div>

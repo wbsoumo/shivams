@@ -797,6 +797,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // Live Storefront Visitor Heartbeat (keeps unique active visitor session live)
+    const visitorPingUrl = document.querySelector('meta[name="visitor-ping-url"]')?.content || '';
+    if (visitorPingUrl) {
+        const sendVisitorPing = () => {
+            if (document.visibilityState && document.visibilityState !== 'visible') return;
+            fetch(visitorPingUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrf,
+                    'Accept': 'application/json',
+                },
+                keepalive: true,
+            }).catch(() => {});
+        };
+        sendVisitorPing();
+        setInterval(sendVisitorPing, 35000);
+    }
+
     function escapeHtml(str) {
         return String(str)
             .replace(/&/g, '&amp;')
