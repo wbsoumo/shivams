@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\CartService;
 use App\Services\OrderPdfService;
 use App\Services\PricingVisibilityService;
+use App\Services\VisitorTrackingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,8 @@ class OrderController extends Controller
     public function __construct(
         public CartService $cartService,
         public PricingVisibilityService $pricingService,
-        public OrderPdfService $pdfService
+        public OrderPdfService $pdfService,
+        public VisitorTrackingService $visitorTracking
     ) {}
 
     /**
@@ -180,6 +182,18 @@ class OrderController extends Controller
 
         // Automatically generate and store Order PDF upon order placement
         $this->pdfService->generateAndSave($order);
+
+        try {
+            $this->visitorTracking->recordActivity(
+                $request,
+                'order_placed',
+                'Placed Order '.$order->order_number.' ('.$order->total_quantity.' pcs)',
+                null,
+                null,
+                ['order_number' => $order->order_number, 'total_quantity' => $order->total_quantity]
+            );
+        } catch (\Throwable) {
+        }
 
         return redirect()->route('orders.success', $order->order_number)
             ->with('success', 'Order '.$order->order_number.' submitted successfully!');

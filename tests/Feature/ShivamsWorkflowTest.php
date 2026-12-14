@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Reel;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Models\VisitorPageView;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -2328,5 +2329,147 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertSame(['sku', 'name', 'price'], array_keys($decoded[0]));
         $this->assertContains($chargerProduct->sku, array_column($decoded, 'sku'));
         $this->assertNotContains($cableProduct->sku, array_column($decoded, 'sku'));
+    }
+
+    public function test_analytics_tracks_visitors_time_devices_india_states_addons_and_exports(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $customer = User::factory()->priceApproved()->create([
+            'name' => 'Rohan Traders',
+            'mobile' => '9811223344',
+            'shop_name' => 'Rohan Mobile Hub',
+        ]);
+        $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+
+        // 1. Mobile customer in Maharashtra visits product page and stays 55s
+        $prodRes = $this->actingAs($customer)
+            ->withCookie('shv_vid', 'vid-rohan-mh')
+            ->withHeaders([
+                'User-Agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',
+                'CF-IPCountry' => 'IN',
+                'CF-Region' => 'Maharashtra',
+                'CF-IPCity' => 'Mumbai',
+            ])
+            ->get(route('products.show', $product->slug))
+            ->assertStatus(200);
+
+        preg_match('/name="analytics-view-id"\s+content="(\d+)"/', $prodRes->getContent(), $viewMatch);
+        $this->assertNotEmpty($viewMatch[1] ?? null);
+        $viewId = (int) $viewMatch[1];
+
+        $this->actingAs($customer)
+            ->withCredentials()
+            ->withCookie('shv_vid', 'vid-rohan-mh')
+            ->postJson(route('visitor.ping'), [
+                'view_id' => $viewId,
+                'delta_seconds' => 55,
+            ])
+            ->assertStatus(200)
+            ->assertJson(['ok' => true]);
+
+        $viewModel = VisitorPageView::query()->findOrFail($viewId);
+        $this->assertSame('mobile', $viewModel->device_type);
+        $this->assertSame('Maharashtra', $viewModel->state_name);
+        $this->assertSame('Mumbai', $viewModel->city_name);
+        $this->assertSame(55, $viewModel->duration_seconds);
+        $this->assertSame($customer->id, $viewModel->user_id);
+        $this->assertSame($product->id, $viewModel->product_id);
+
+        // Search & Add-to-Cart activity recorded
+        $this->actingAs($customer)
+            ->withCookie('shv_vid', 'vid-rohan-mh')
+            ->withHeaders(['CF-Region' => 'Maharashtra'])
+            ->get(route('products.index', ['q' => 'GaN']))
+            ->assertStatus(200);
+
+        $this->actingAs($customer)
+            ->withCredentials()
+            ->withCookie('shv_vid', 'vid-rohan-mh')
+            ->withHeaders(['CF-Region' => 'Maharashtra'])
+            ->postJson(route('cart.add'), ['product_id' => $product->id, 'quantity' => 5])
+            ->assertStatus(200);
+
+        // 2. Desktop guest in Delhi visits homepage
+        $this->withCookie('shv_vid', 'vid-guest-dl')
+            ->withHeaders([
+                'User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/536.36',
+                'CF-IPCountry' => 'IN',
+                'CF-Region' => 'NCT of Delhi',
+                'CF-IPCity' => 'New Delhi',
+            ])
+            ->get(route('home'))
+            ->assertStatus(200);
+
+        // 3. Default Analytics Dashboard shows India Map, States, Devices, Top Pages & Top Products
+        $this->actingAs($admin)
+            ->get(route('admin.analytics.index', ['range' => 'weekly']))
+            ->assertStatus(200)
+            ->assertSee('id="shvIndiaSvg"', false)
+            ->assertSee('id="shvAddOnDataModal"', false)
+            ->assertSee('Maharashtra')
+            ->assertSee('Delhi')
+            ->assertSee($product->sku);
+
+        // 4. State filter narrows dashboard to Maharashtra only (excludes Delhi-only homepage if filtered)
+        $this->actingAs($admin)
+            ->get(route('admin.analytics.index', [
+                'range' => 'custom',
+                'start_date' => now()->subDays(2)->toDateString(),
+                'end_date' => now()->toDateString(),
+                'state' => 'Maharashtra',
+            ]))
+            ->assertStatus(200)
+            ->assertSee('State: Maharashtra')
+            ->assertSee($product->sku);
+
+        // 5. Add-On Data panels (Who Viewed Most Time, User Activity Explorer, Category, Hourly, Sources, Funnel)
+        $this->actingAs($admin)
+            ->get(route('admin.analytics.index', [
+                'range' => 'monthly',
+                'addons' => ['top_time_users', 'user_activity', 'category_interest', 'hourly_traffic', 'traffic_sources', 'conversion_funnel'],
+            ]))
+            ->assertStatus(200)
+            ->assertSee('Add-On: Who Viewed Most Time')
+            ->assertSee('Add-On: User Activity Explorer')
+            ->assertSee('Rohan Traders')
+            ->assertSee('Searched: GaN')
+            ->assertSee('Add-On: Category Interest')
+            ->assertSee('Add-On: Peak Hours (24h)')
+            ->assertSee('Add-On: Traffic Sources')
+            ->assertSee('Add-On: Conversion Funnel');
+
+        // 6. Export Analytics in XLSX (with all add-on sheets), CSV, PDF, XLS, and JSON
+        $xlsxRes = $this->actingAs($admin)
+            ->get(route('admin.analytics.export', [
+                'format' => 'xlsx',
+                'range' => 'weekly',
+                'include_all_addons' => 1,
+            ]))
+            ->assertStatus(200);
+        $workbook = IOFactory::load($xlsxRes->getFile()->getPathname());
+        $sheetTitles = $workbook->getSheetNames();
+        $this->assertContains('Summary KPIs', $sheetTitles);
+        $this->assertContains('India States', $sheetTitles);
+        $this->assertContains('Top Time Users', $sheetTitles);
+        $this->assertContains('User Activity', $sheetTitles);
+
+        $this->actingAs($admin)
+            ->get(route('admin.analytics.export', ['format' => 'csv', 'range' => 'weekly']))
+            ->assertStatus(200);
+
+        $pdfRes = $this->actingAs($admin)
+            ->get(route('admin.analytics.export', ['format' => 'pdf', 'range' => 'weekly', 'include_all_addons' => 1]))
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $pdfRes->getContent());
+
+        $this->actingAs($admin)
+            ->get(route('admin.analytics.export', ['format' => 'xls', 'range' => 'weekly']))
+            ->assertStatus(200);
+
+        $this->actingAs($admin)
+            ->get(route('admin.analytics.export', ['format' => 'json', 'range' => 'weekly']))
+            ->assertStatus(200)
+            ->assertJsonStructure(['kpis', 'trend', 'devices', 'india_states', 'india_points', 'top_pages', 'top_products']);
     }
 }

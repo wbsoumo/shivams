@@ -6,12 +6,15 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\PriceGroup;
 use App\Models\Product;
+use App\Services\VisitorTrackingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
+    public function __construct(public VisitorTrackingService $visitorTracking) {}
+
     /**
      * Separate Category Grid Showcase opened by EXPLORE PRODUCTS button.
      */
@@ -161,6 +164,7 @@ class CatalogController extends Controller
                     ->orWhere('model_number', 'like', "%{$term}%")
                     ->orWhere('short_description', 'like', "%{$term}%");
             });
+            $this->visitorTracking->recordActivity($request, 'search', 'Searched: '.$term, null, $selectedCategory?->id ?? null, ['q' => $term]);
         }
 
         $sort = (string) $request->input('sort', 'latest');

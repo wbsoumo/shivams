@@ -9,6 +9,7 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\PricingVisibilityService;
+use App\Services\VisitorTrackingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,8 @@ class CartController extends Controller
 {
     public function __construct(
         public CartService $cartService,
-        public PricingVisibilityService $pricingService
+        public PricingVisibilityService $pricingService,
+        public VisitorTrackingService $visitorTracking
     ) {}
 
     /**
@@ -71,6 +73,18 @@ class CartController extends Controller
 
         $cartItem = $this->cartService->addProduct($product, $quantity);
         $count = $this->cartService->getItemCount();
+
+        try {
+            $this->visitorTracking->recordActivity(
+                $request,
+                'add_to_cart',
+                'Added '.$quantity.'x '.$product->name,
+                $product->id,
+                $product->category_id,
+                ['quantity' => $quantity]
+            );
+        } catch (\Throwable) {
+        }
 
         if ($request->expectsJson()) {
             return response()->json([

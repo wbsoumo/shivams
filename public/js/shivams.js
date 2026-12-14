@@ -804,22 +804,67 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Live Storefront Visitor Heartbeat (keeps unique active visitor session live)
+    // Live Storefront Visitor Heartbeat & Active Time Tracking
     const visitorPingUrl = document.querySelector('meta[name="visitor-ping-url"]')?.content || '';
+    const analyticsViewId = document.querySelector('meta[name="analytics-view-id"]')?.content || '';
     if (visitorPingUrl) {
-        const sendVisitorPing = () => {
-            if (document.visibilityState && document.visibilityState !== 'visible') return;
+        let lastPingTick = Date.now();
+
+        const collectDeltaSeconds = () => {
+            const nowTick = Date.now();
+            const delta = Math.max(0, Math.min(120, Math.round((nowTick - lastPingTick) / 1000)));
+            lastPingTick = nowTick;
+            return delta;
+        };
+
+        const sendVisitorPing = (extra = {}, useBeacon = false) => {
+            const payload = new FormData();
+            payload.append('_token', csrf);
+            if (analyticsViewId) payload.append('view_id', analyticsViewId);
+            payload.append('delta_seconds', String(extra.delta_seconds ?? collectDeltaSeconds()));
+            if (extra.category_slug) payload.append('category_slug', extra.category_slug);
+
+            if (useBeacon && navigator.sendBeacon) {
+                navigator.sendBeacon(visitorPingUrl, payload);
+                return;
+            }
+
             fetch(visitorPingUrl, {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrf,
                     'Accept': 'application/json',
                 },
+                body: payload,
                 keepalive: true,
             }).catch(() => {});
         };
-        sendVisitorPing();
-        setInterval(sendVisitorPing, 35000);
+
+        window.shvTrackCategoryFilter = function (slug) {
+            if (!slug || slug === 'all') return;
+            sendVisitorPing({ category_slug: slug, delta_seconds: 0 }, false);
+        };
+
+        // Initial geo enrichment ping (0s delta)
+        sendVisitorPing({ delta_seconds: 0 }, false);
+        setInterval(function () {
+            if (document.visibilityState && document.visibilityState !== 'visible') {
+                lastPingTick = Date.now();
+                return;
+            }
+            sendVisitorPing({}, false);
+        }, 35000);
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') {
+                sendVisitorPing({}, true);
+            } else {
+                lastPingTick = Date.now();
+            }
+        });
+        window.addEventListener('pagehide', function () {
+            sendVisitorPing({}, true);
+        });
     }
 
     function escapeHtml(str) {

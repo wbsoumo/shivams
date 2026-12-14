@@ -59,12 +59,12 @@
 
         <ul class="navbar-nav ml-auto align-items-center" style="gap: 8px;">
             <li class="nav-item">
-                <span class="shv-admin-live-pill" title="Live unique visitors active on website (last 3 mins)">
+                <a href="{{ route('admin.analytics.index') }}" class="shv-admin-live-pill" style="text-decoration: none;" title="Live unique visitors active on website (last 3 mins) — Open Analytics">
                     <span class="shv-live-dot" aria-hidden="true"></span>
                     <span class="d-none d-sm-inline">Live Visitors:</span>
                     <span class="d-inline d-sm-none">Live:</span>
                     <strong id="shvLiveVisitorsCount" class="tabular-nums">{{ (int) ($liveVisitorsCount ?? 0) }}</strong>
-                </span>
+                </a>
             </li>
             @if(($pendingReviewsCount ?? 0) > 0)
                 <li class="nav-item">
@@ -126,6 +126,12 @@
                         <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-th-large"></i>
                             <p>Dashboard</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.analytics.index') }}" class="nav-link {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-chart-line"></i>
+                            <p>Analytics &amp; Map</p>
                         </a>
                     </li>
 

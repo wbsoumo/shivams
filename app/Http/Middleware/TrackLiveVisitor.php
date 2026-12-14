@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\LiveVisitorService;
+use App\Services\VisitorTrackingService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -10,7 +11,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class TrackLiveVisitor
 {
-    public function __construct(public LiveVisitorService $liveVisitors) {}
+    public function __construct(
+        public LiveVisitorService $liveVisitors,
+        public VisitorTrackingService $visitorTracking
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -22,6 +26,15 @@ class TrackLiveVisitor
         $visitorId = $existingCookie !== '' ? $existingCookie : (string) Str::uuid();
 
         $this->liveVisitors->recordHit($request, $visitorId);
+
+        try {
+            $view = $this->visitorTracking->recordPageView($request, $visitorId);
+            if ($view) {
+                $request->attributes->set('analytics_view_id', $view->id);
+            }
+        } catch (\Throwable) {
+            // Never block storefront rendering if analytics tables are unavailable
+        }
 
         $response = $next($request);
 

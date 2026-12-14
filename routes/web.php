@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Services\LiveVisitorService;
+use App\Services\VisitorTrackingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -35,10 +37,21 @@ Route::get('/products', [CatalogController::class, 'index'])->name('products.ind
 Route::get('/category/{slug}', [CatalogController::class, 'category'])->name('categories.show');
 Route::get('/product/{slug}', [CatalogController::class, 'show'])->name('products.show');
 Route::get('/api/search-suggestions', [CatalogController::class, 'searchSuggestions'])->name('products.suggestions');
-Route::post('/api/visitor-ping', function (Request $request, LiveVisitorService $liveVisitors) {
+Route::post('/api/visitor-ping', function (Request $request, LiveVisitorService $liveVisitors, VisitorTrackingService $visitorTracking) {
     $cookieId = (string) $request->cookie('shv_vid', '');
     $visitorId = $cookieId !== '' ? $cookieId : (string) Str::uuid();
     $count = $liveVisitors->recordHit($request, $visitorId);
+
+    $viewId = $request->filled('view_id') ? $request->integer('view_id') : null;
+    $deltaSeconds = max(0, min(120, $request->integer('delta_seconds', 0)));
+    $categorySlug = $request->filled('category_slug') ? trim((string) $request->input('category_slug')) : null;
+
+    try {
+        $visitorTracking->recordPing($request, $visitorId, $viewId, $deltaSeconds, $categorySlug);
+    } catch (Throwable) {
+        // Keep ping resilient
+    }
+
     $response = response()->json(['ok' => true, 'count' => $count]);
 
     if ($cookieId === '') {
@@ -90,6 +103,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     // Protected AdminLTE 3 Panel Routes
     Route::middleware(['admin'])->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+        Route::get('analytics/export', [AnalyticsController::class, 'export'])->name('analytics.export');
         Route::get('live-visitors', function (LiveVisitorService $liveVisitors) {
             return response()->json([
                 'count' => $liveVisitors->activeCount(),

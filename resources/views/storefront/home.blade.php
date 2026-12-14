@@ -432,6 +432,10 @@
 
                 e.preventDefault();
                 const isPagination = Boolean(link.closest('.shv-pagination'));
+                const filterCat = link.dataset ? link.dataset.filterCat : '';
+                if (filterCat && typeof window.shvTrackCategoryFilter === 'function') {
+                    window.shvTrackCategoryFilter(filterCat);
+                }
                 loadHomeProducts(link.href, {
                     pushHistory: true,
                     scrollToSection: isPagination,
