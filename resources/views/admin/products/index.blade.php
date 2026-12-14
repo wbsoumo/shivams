@@ -9,6 +9,10 @@
         <i class="fas fa-grip-vertical text-danger"></i>
         <span>Arrange Products</span>
     </a>
+    <a href="{{ route('admin.products.export.index', request()->only(['q', 'category_id', 'status', 'sort'])) }}" class="btn btn-sm btn-outline-dark">
+        <i class="fas fa-file-export text-danger"></i>
+        <span>Export</span>
+    </a>
     <a href="{{ route('admin.imports.index') }}" class="btn btn-sm btn-light border">
         <i class="fas fa-file-excel text-danger"></i>
         <span>Bulk Import / Price Update</span>

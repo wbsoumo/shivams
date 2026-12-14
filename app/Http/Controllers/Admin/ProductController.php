@@ -8,18 +8,24 @@ use App\Models\PriceGroup;
 use App\Models\Product;
 use App\Models\ProductUpdateLog;
 use App\Services\MediaUploadService;
+use App\Services\ProductExportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
 {
-    public function __construct(public MediaUploadService $mediaService) {}
+    public function __construct(
+        public MediaUploadService $mediaService,
+        public ProductExportService $exportService
+    ) {}
 
     /**
      * List all products with search and filters.
@@ -360,6 +366,223 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.arrange')
             ->with('success', 'Product display arrangement saved! This order now applies everywhere on the site.');
+    }
+
+    /**
+     * Show customizable product export builder page.
+     */
+    public function export(Request $request): View
+    {
+        $categories = Category::query()
+            ->withCount('products')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $uncategorizedCount = Product::query()->whereNull('category_id')->count();
+
+        $requestedCategory = (string) $request->query('category_id', '');
+        $initialCategoryScope = $requestedCategory !== '' ? 'selected' : 'all';
+        $initialCategories = $requestedCategory !== '' ? [$requestedCategory] : [];
+
+        $initialFilters = [
+            'q' => (string) $request->query('q', ''),
+            'category_scope' => $initialCategoryScope,
+            'categories' => $initialCategories,
+            'status' => (string) $request->query('status', ''),
+            'flag' => '',
+            'sort' => (string) $request->query('sort', 'category_order'),
+        ];
+
+        $defaultFields = $this->exportService->normalizeFields([]);
+        $previewQuery = $this->exportService->buildQuery($initialFilters);
+        $initialMatchCount = (clone $previewQuery)->count();
+        $sampleProducts = $previewQuery->limit(5)->get();
+        $initialTable = $this->exportService->buildTableData($sampleProducts, $defaultFields);
+
+        return view('admin.products.export', [
+            'categories' => $categories,
+            'uncategorizedCount' => $uncategorizedCount,
+            'availableFields' => ProductExportService::AVAILABLE_FIELDS,
+            'supportedFormats' => ProductExportService::SUPPORTED_FORMATS,
+            'initialFilters' => $initialFilters,
+            'initialMatchCount' => $initialMatchCount,
+            'initialTable' => $initialTable,
+        ]);
+    }
+
+    /**
+     * Return live JSON count & sample rows for the export builder preview.
+     */
+    public function exportPreview(Request $request): JsonResponse
+    {
+        $filters = [
+            'q' => (string) $request->input('q', ''),
+            'category_scope' => (string) $request->input('category_scope', 'all'),
+            'categories' => is_array($request->input('categories')) ? $request->input('categories') : [],
+            'status' => (string) $request->input('status', ''),
+            'flag' => (string) $request->input('flag', ''),
+            'sort' => (string) $request->input('sort', 'category_order'),
+        ];
+
+        $fields = $this->exportService->normalizeFields(
+            is_array($request->input('fields')) ? $request->input('fields') : []
+        );
+        $headerStyle = (string) $request->input('header_style', 'readable');
+        $booleanFormat = (string) $request->input('boolean_format', 'yes_no');
+        $includeSerial = $request->boolean('include_serial');
+
+        $query = $this->exportService->buildQuery($filters);
+        $count = (clone $query)->count();
+        $sample = $query->limit(5)->get();
+        $table = $this->exportService->buildTableData($sample, $fields, $headerStyle, $booleanFormat, $includeSerial);
+
+        return response()->json([
+            'count' => $count,
+            'headers' => $table['headers'],
+            'rows' => $table['rows'],
+        ]);
+    }
+
+    /**
+     * Download customized product export in Excel (.xlsx / .xls), CSV, PDF, or JSON.
+     */
+    public function exportDownload(Request $request): Response|BinaryFileResponse|RedirectResponse
+    {
+        $allowedFields = array_keys(ProductExportService::AVAILABLE_FIELDS);
+        $allowedFormats = array_keys(ProductExportService::SUPPORTED_FORMATS);
+
+        $validated = $request->validate([
+            'format' => ['required', 'string', Rule::in($allowedFormats)],
+            'category_scope' => ['required', 'in:all,selected'],
+            'categories' => ['nullable', 'array'],
+            'categories.*' => ['string'],
+            'fields' => ['required', 'array', 'min:1'],
+            'fields.*' => ['string', Rule::in($allowedFields)],
+            'status' => ['nullable', 'in:active,inactive'],
+            'flag' => ['nullable', 'in:featured,new_launch'],
+            'q' => ['nullable', 'string', 'max:200'],
+            'sort' => ['nullable', 'in:category_order,oldest,latest,arranged,name_asc,price_asc,price_desc'],
+            'header_style' => ['nullable', 'in:readable,import'],
+            'boolean_format' => ['nullable', 'in:yes_no,binary'],
+            'include_serial' => ['nullable', 'boolean'],
+            'filename' => ['nullable', 'string', 'max:100'],
+            'pdf_title' => ['nullable', 'string', 'max:140'],
+        ], [
+            'fields.required' => 'Please select at least one column field to export.',
+            'fields.min' => 'Please select at least one column field to export.',
+        ]);
+
+        $selectedCategories = array_values($validated['categories'] ?? []);
+        if ($validated['category_scope'] === 'selected' && $selectedCategories === []) {
+            return back()
+                ->withInput()
+                ->with('error', 'Please select at least one category or switch to All Categories.');
+        }
+
+        $filters = [
+            'q' => (string) ($validated['q'] ?? ''),
+            'category_scope' => $validated['category_scope'],
+            'categories' => $selectedCategories,
+            'status' => (string) ($validated['status'] ?? ''),
+            'flag' => (string) ($validated['flag'] ?? ''),
+            'sort' => (string) ($validated['sort'] ?? 'category_order'),
+        ];
+
+        $fields = $this->exportService->normalizeFields($validated['fields']);
+        $format = $validated['format'];
+        $headerStyle = (string) ($validated['header_style'] ?? 'readable');
+        $booleanFormat = (string) ($validated['boolean_format'] ?? 'yes_no');
+        $includeSerial = $request->boolean('include_serial');
+
+        $products = $this->exportService->buildQuery($filters)->get();
+
+        $baseName = Str::slug((string) ($validated['filename'] ?? ''));
+        if ($baseName === '') {
+            $baseName = 'shivams-products-'.now()->format('Y-m-d');
+        }
+        $downloadName = $baseName.'.'.ProductExportService::SUPPORTED_FORMATS[$format]['extension'];
+
+        if ($format === 'json') {
+            $table = $this->exportService->buildTableData($products, $fields, $headerStyle, $booleanFormat, $includeSerial);
+            $json = json_encode($table['json_rows'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) ?: '[]';
+
+            return response($json, 200, [
+                'Content-Type' => ProductExportService::SUPPORTED_FORMATS['json']['mime'],
+                'Content-Disposition' => 'attachment; filename="'.$downloadName.'"',
+            ]);
+        }
+
+        if ($format === 'pdf') {
+            $scopeSummary = $this->buildExportScopeSummary($validated['category_scope'], $selectedCategories, $filters);
+            $pdfBytes = $this->exportService->renderPdfBytes(
+                $products,
+                $fields,
+                $headerStyle,
+                $booleanFormat,
+                $includeSerial,
+                trim((string) ($validated['pdf_title'] ?? 'Products Catalog Export')),
+                $scopeSummary
+            );
+
+            return response($pdfBytes, 200, [
+                'Content-Type' => ProductExportService::SUPPORTED_FORMATS['pdf']['mime'],
+                'Content-Disposition' => 'attachment; filename="'.$downloadName.'"',
+            ]);
+        }
+
+        $tempPath = $this->exportService->writeSpreadsheetFile(
+            $products,
+            $fields,
+            $format,
+            $headerStyle,
+            $booleanFormat,
+            $includeSerial
+        );
+
+        return response()->download($tempPath, $downloadName, [
+            'Content-Type' => ProductExportService::SUPPORTED_FORMATS[$format]['mime'],
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Build a human-readable category/filter scope summary for PDF exports.
+     *
+     * @param  list<string>  $selectedCategories
+     * @param  array<string, mixed>  $filters
+     */
+    private function buildExportScopeSummary(string $categoryScope, array $selectedCategories, array $filters): string
+    {
+        $parts = [];
+        if ($categoryScope === 'all') {
+            $parts[] = 'All Categories';
+        } else {
+            $names = [];
+            $ids = array_values(array_filter(array_map(
+                static fn ($v): int => is_numeric($v) ? (int) $v : 0,
+                $selectedCategories
+            ), static fn (int $id): bool => $id > 0));
+
+            if ($ids !== []) {
+                $names = Category::query()->whereIn('id', $ids)->orderBy('sort_order')->orderBy('id')->pluck('name')->all();
+            }
+            if (in_array('uncategorized', $selectedCategories, true)) {
+                $names[] = 'Uncategorized';
+            }
+            $parts[] = $names !== [] ? implode(', ', $names) : 'Selected Categories';
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $parts[] = 'Status: '.ucfirst((string) $filters['status']);
+        }
+        if (($filters['flag'] ?? '') !== '') {
+            $parts[] = $filters['flag'] === 'featured' ? 'Featured Only' : 'New Launches Only';
+        }
+        if (($filters['q'] ?? '') !== '') {
+            $parts[] = 'Search: "'.$filters['q'].'"';
+        }
+
+        return implode(' • ', $parts);
     }
 
     /**

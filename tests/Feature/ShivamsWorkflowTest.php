@@ -16,6 +16,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class ShivamsWorkflowTest extends TestCase
@@ -2221,5 +2222,111 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertSame($acChargerCat->id, $acProd->fresh()->category_id);
         $this->assertSame($powerbanksCat->id, $pbProd->fresh()->category_id);
         $this->assertNull($dcProd->fresh()->category_id);
+    }
+
+    public function test_admin_products_export_page_and_custom_exports_in_xlsx_csv_pdf_xls_and_json(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $chargersCat = Category::query()->where('slug', 'chargers')->firstOrFail();
+        $cablesCat = Category::query()->where('slug', 'cables')->firstOrFail();
+
+        $chargerProduct = Product::query()->where('category_id', $chargersCat->id)->firstOrFail();
+        $cableProduct = Product::query()->where('category_id', $cablesCat->id)->firstOrFail();
+        $uncatProduct = Product::factory()->create([
+            'category_id' => null,
+            'sku' => 'SHV-UNCAT-EXP',
+            'name' => 'Uncategorized Export Item',
+            'price' => 199.00,
+        ]);
+
+        // Products catalog shows Export button linking to export page
+        $this->actingAs($admin)
+            ->get(route('admin.products.index'))
+            ->assertStatus(200)
+            ->assertSee(route('admin.products.export.index'), false)
+            ->assertSee('Export');
+
+        // Export builder page renders categories, customizable fields, and Export As formats
+        $this->actingAs($admin)
+            ->get(route('admin.products.export.index'))
+            ->assertStatus(200)
+            ->assertSee('Export Excel (.xlsx)')
+            ->assertSee('Export As')
+            ->assertSee('CSV (.csv)')
+            ->assertSee('PDF (.pdf)')
+            ->assertSee('Excel 97-2003 (.xls)')
+            ->assertSee('JSON (.json)');
+
+        // Live preview endpoint filters to selected category + uncategorized and honors field order
+        $previewJson = $this->actingAs($admin)
+            ->postJson(route('admin.products.export.preview'), [
+                'category_scope' => 'selected',
+                'categories' => [(string) $chargersCat->id, 'uncategorized'],
+                'fields' => ['name', 'sku', 'price'],
+                'header_style' => 'import',
+                'include_serial' => '1',
+            ])
+            ->assertStatus(200)
+            ->json();
+
+        $this->assertSame(['s_no', 'name', 'sku', 'wp'], $previewJson['headers']);
+        $expectedCount = Product::query()
+            ->where('category_id', $chargersCat->id)
+            ->orWhereNull('category_id')
+            ->count();
+        $this->assertSame($expectedCount, $previewJson['count']);
+
+        $basePayload = [
+            'category_scope' => 'selected',
+            'categories' => [(string) $chargersCat->id],
+            'fields' => ['sku', 'name', 'price'],
+            'header_style' => 'import',
+            'boolean_format' => 'binary',
+            'filename' => 'custom-chargers-export',
+        ];
+
+        // 1. Excel (.xlsx) download contains selected category & custom column order
+        $xlsxRes = $this->actingAs($admin)
+            ->post(route('admin.products.export.download'), array_merge($basePayload, ['format' => 'xlsx']))
+            ->assertStatus(200);
+        $xlsxPath = $xlsxRes->getFile()->getPathname();
+        $spreadsheet = IOFactory::load($xlsxPath);
+        $sheetRows = $spreadsheet->getActiveSheet()->toArray(null, true, true, false);
+        $this->assertSame(['sku', 'name', 'wp'], $sheetRows[0]);
+        $skusInXlsx = array_column(array_slice($sheetRows, 1), 0);
+        $this->assertContains($chargerProduct->sku, $skusInXlsx);
+        $this->assertNotContains($cableProduct->sku, $skusInXlsx);
+        $this->assertNotContains($uncatProduct->sku, $skusInXlsx);
+
+        // 2. CSV (.csv) download
+        $csvRes = $this->actingAs($admin)
+            ->post(route('admin.products.export.download'), array_merge($basePayload, ['format' => 'csv']))
+            ->assertStatus(200);
+        $csvContent = File::get($csvRes->getFile()->getPathname());
+        $this->assertStringContainsString($chargerProduct->sku, $csvContent);
+        $this->assertStringNotContainsString($cableProduct->sku, $csvContent);
+
+        // 3. PDF (.pdf) download
+        $pdfRes = $this->actingAs($admin)
+            ->post(route('admin.products.export.download'), array_merge($basePayload, ['format' => 'pdf', 'header_style' => 'readable']))
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $pdfRes->getContent());
+
+        // 4. Legacy Excel (.xls) download
+        $this->actingAs($admin)
+            ->post(route('admin.products.export.download'), array_merge($basePayload, ['format' => 'xls']))
+            ->assertStatus(200);
+
+        // 5. JSON (.json) download
+        $jsonRes = $this->actingAs($admin)
+            ->post(route('admin.products.export.download'), array_merge($basePayload, ['format' => 'json', 'header_style' => 'readable']))
+            ->assertStatus(200);
+        $decoded = json_decode($jsonRes->getContent(), true);
+        $this->assertIsArray($decoded);
+        $this->assertNotEmpty($decoded);
+        $this->assertSame(['sku', 'name', 'price'], array_keys($decoded[0]));
+        $this->assertContains($chargerProduct->sku, array_column($decoded, 'sku'));
+        $this->assertNotContains($cableProduct->sku, array_column($decoded, 'sku'));
     }
 }

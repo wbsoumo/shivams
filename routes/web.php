@@ -97,7 +97,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             ]);
         })->name('live-visitors');
 
-        // Products CRUD & Arrangement
+        // Products CRUD, Export & Arrangement
+        Route::get('products/export', [AdminProductController::class, 'export'])->name('products.export.index');
+        Route::post('products/export/preview', [AdminProductController::class, 'exportPreview'])->name('products.export.preview');
+        Route::post('products/export/download', [AdminProductController::class, 'exportDownload'])->name('products.export.download');
         Route::get('products/arrange', [AdminProductController::class, 'arrange'])->name('products.arrange');
         Route::post('products/arrange', [AdminProductController::class, 'saveArrangement'])->name('products.arrange.save');
         Route::resource('products', AdminProductController::class)->except(['show']);
