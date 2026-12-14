@@ -1419,7 +1419,16 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertLessThan(strpos($adminHtml, $charger->sku), strpos($adminHtml, $cable->sku));
 
         $arrangeHtml = $this->actingAs($admin)->get(route('admin.products.arrange'))->assertStatus(200)->getContent();
-        $this->assertLessThan(strpos($arrangeHtml, $charger->sku), strpos($arrangeHtml, $cable->sku));
+        $arrangeGridOffset = strpos($arrangeHtml, 'id="shvArrangeGrid"');
+        $this->assertNotFalse($arrangeGridOffset);
+        $this->assertLessThan(
+            strpos($arrangeHtml, $tws1->display_model_number, $arrangeGridOffset),
+            strpos($arrangeHtml, $tws2->display_model_number, $arrangeGridOffset)
+        );
+        $this->assertLessThan(
+            strpos($arrangeHtml, $cable->display_model_number, $arrangeGridOffset),
+            strpos($arrangeHtml, $charger->display_model_number, $arrangeGridOffset)
+        );
     }
 
     public function test_stock_quantity_visibility_hidden_by_default_and_controlled_by_admin(): void

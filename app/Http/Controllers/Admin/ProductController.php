@@ -307,10 +307,10 @@ class ProductController extends Controller
     {
         $products = Product::query()
             ->with('category')
-            ->ordered()
+            ->orderedByCategory()
             ->get();
 
-        $categories = Category::query()->orderBy('sort_order')->get();
+        $categories = Category::query()->orderBy('sort_order')->orderBy('id')->get();
 
         return view('admin.products.arrange', [
             'products' => $products,
@@ -341,7 +341,7 @@ class ProductController extends Controller
             // Preserve any unsubmitted/newly created products cleanly at the end
             $remainingIds = Product::query()
                 ->whereNotIn('id', $orderedIds)
-                ->ordered()
+                ->orderedByCategory()
                 ->pluck('id');
 
             foreach ($remainingIds as $remainingId) {
