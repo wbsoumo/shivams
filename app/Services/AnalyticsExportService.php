@@ -309,6 +309,25 @@ class AnalyticsExportService
             ];
         }
 
+        if (isset($addons['most_ordered_products'])) {
+            $sections[] = [
+                'sheet' => 'Most Ordered Products',
+                'title' => 'Most Ordered Products',
+                'headers' => ['Product', 'SKU', 'Category', 'Orders', 'Total Qty', 'Unit', 'Customers', 'Product Views', 'Order Value'],
+                'rows' => array_map(fn (array $p): array => [
+                    $p['name'],
+                    $p['sku'],
+                    $p['category'],
+                    (int) $p['orders_count'],
+                    (int) $p['total_quantity'],
+                    $p['unit'],
+                    (int) $p['customers_count'],
+                    (int) $p['views_count'],
+                    (float) $p['total_value'],
+                ], $addons['most_ordered_products']),
+            ];
+        }
+
         if (isset($addons['category_interest'])) {
             $sections[] = [
                 'sheet' => 'Category Interest',

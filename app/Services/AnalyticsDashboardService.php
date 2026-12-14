@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\VisitorActivity;
@@ -30,6 +31,12 @@ class AnalyticsDashboardService
             'subtitle' => 'Granular timeline of exact pages, products, searches & cart actions per user',
             'icon' => 'fa-user-clock',
             'color' => '#5B21B6',
+        ],
+        'most_ordered_products' => [
+            'title' => 'Most Ordered Products',
+            'subtitle' => 'Top ordered SKUs ranked by total quantity, order count, customers & value',
+            'icon' => 'fa-shopping-bag',
+            'color' => '#DC2626',
         ],
         'category_interest' => [
             'title' => 'Category Interest & Demand',
@@ -176,6 +183,9 @@ class AnalyticsDashboardService
         if (in_array('user_activity', $enabledAddons, true)) {
             $addonsData['user_activity'] = $this->computeUserActivityLog($filters);
         }
+        if (in_array('most_ordered_products', $enabledAddons, true)) {
+            $addonsData['most_ordered_products'] = $this->computeMostOrderedProducts($filters);
+        }
         if (in_array('category_interest', $enabledAddons, true)) {
             $addonsData['category_interest'] = $this->computeCategoryInterest(clone $baseQuery);
         }
@@ -251,6 +261,11 @@ class AnalyticsDashboardService
         $desktopViews = (clone $query)->where('device_type', 'desktop')->count();
         $tabletViews = max(0, $totalViews - $mobileViews - $desktopViews);
 
+        $mobileVisitors = (clone $query)->where('device_type', 'mobile')->distinct('visitor_id')->count('visitor_id');
+        $desktopVisitors = (clone $query)->where('device_type', 'desktop')->distinct('visitor_id')->count('visitor_id');
+        $tabletVisitors = (clone $query)->where('device_type', 'tablet')->distinct('visitor_id')->count('visitor_id');
+        $deviceVisitorsTotal = $mobileVisitors + $desktopVisitors + $tabletVisitors;
+
         // Bounce rate: visitors with only 1 view in the filtered period
         $visitorCounts = (clone $query)
             ->selectRaw('visitor_id, COUNT(*) as cnt')
@@ -276,8 +291,11 @@ class AnalyticsDashboardService
             'mobile_views' => $mobileViews,
             'desktop_views' => $desktopViews,
             'tablet_views' => $tabletViews,
-            'mobile_pct' => $totalViews > 0 ? round(($mobileViews / $totalViews) * 100, 1) : 0.0,
-            'desktop_pct' => $totalViews > 0 ? round(($desktopViews / $totalViews) * 100, 1) : 0.0,
+            'mobile_visitors' => $mobileVisitors,
+            'desktop_visitors' => $desktopVisitors,
+            'tablet_visitors' => $tabletVisitors,
+            'mobile_pct' => $deviceVisitorsTotal > 0 ? round(($mobileVisitors / $deviceVisitorsTotal) * 100, 1) : 0.0,
+            'desktop_pct' => $deviceVisitorsTotal > 0 ? round(($desktopVisitors / $deviceVisitorsTotal) * 100, 1) : 0.0,
             'bounce_rate_pct' => $bounceRate,
             'orders_count' => $ordersCount,
             'orders_revenue' => $ordersRevenue,
@@ -352,48 +370,55 @@ class AnalyticsDashboardService
      */
     private function computeDevices(Builder $query): array
     {
-        $total = max(1, (clone $query)->count());
+        $totalViews = max(1, (clone $query)->count());
 
-        $breakdown = (clone $query)
+        $rawBreakdown = (clone $query)
             ->selectRaw('device_type, COUNT(*) as views, COUNT(DISTINCT visitor_id) as visitors, COALESCE(AVG(duration_seconds), 0) as avg_duration')
             ->groupBy('device_type')
+            ->orderByDesc('visitors')
             ->orderByDesc('views')
-            ->get()
+            ->get();
+
+        $totalDeviceVisitors = max(1, (int) $rawBreakdown->sum('visitors'));
+
+        $breakdown = $rawBreakdown
             ->map(fn ($r): array => [
                 'device' => ucfirst((string) $r->device_type),
                 'device_key' => (string) $r->device_type,
                 'views' => (int) $r->views,
                 'visitors' => (int) $r->visitors,
-                'pct' => round(((int) $r->views / $total) * 100, 1),
+                'pct' => round(((int) $r->visitors / $totalDeviceVisitors) * 100, 1),
                 'avg_duration' => (int) round((float) $r->avg_duration),
             ])
             ->values()
             ->all();
 
         $browsers = (clone $query)
-            ->selectRaw("COALESCE(NULLIF(browser, ''), 'Other') as browser_name, COUNT(*) as views")
+            ->selectRaw("COALESCE(NULLIF(browser, ''), 'Other') as browser_name, COUNT(DISTINCT visitor_id) as visitors, COUNT(*) as views")
             ->groupBy('browser_name')
-            ->orderByDesc('views')
+            ->orderByDesc('visitors')
             ->limit(6)
             ->get()
             ->map(fn ($r): array => [
                 'name' => (string) $r->browser_name,
                 'views' => (int) $r->views,
-                'pct' => round(((int) $r->views / $total) * 100, 1),
+                'visitors' => (int) $r->visitors,
+                'pct' => round(((int) $r->visitors / $totalDeviceVisitors) * 100, 1),
             ])
             ->values()
             ->all();
 
         $os = (clone $query)
-            ->selectRaw("COALESCE(NULLIF(os, ''), 'Other') as os_name, COUNT(*) as views")
+            ->selectRaw("COALESCE(NULLIF(os, ''), 'Other') as os_name, COUNT(DISTINCT visitor_id) as visitors, COUNT(*) as views")
             ->groupBy('os_name')
-            ->orderByDesc('views')
+            ->orderByDesc('visitors')
             ->limit(6)
             ->get()
             ->map(fn ($r): array => [
                 'name' => (string) $r->os_name,
                 'views' => (int) $r->views,
-                'pct' => round(((int) $r->views / $total) * 100, 1),
+                'visitors' => (int) $r->visitors,
+                'pct' => round(((int) $r->visitors / $totalDeviceVisitors) * 100, 1),
             ])
             ->values()
             ->all();
@@ -633,6 +658,70 @@ class AnalyticsDashboardService
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * Add-On: Most Ordered Products (ranked by quantity ordered, order count & value).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array<string, mixed>>
+     */
+    private function computeMostOrderedProducts(array $filters): array
+    {
+        $orderItemQuery = OrderItem::query()
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->whereBetween('orders.created_at', [$filters['start'], $filters['end']]);
+
+        if (($filters['user_id'] ?? '') !== '') {
+            $orderItemQuery->where('orders.user_id', (int) $filters['user_id']);
+        }
+        if (($filters['state'] ?? '') !== '') {
+            $orderItemQuery->whereRaw('LOWER(COALESCE(orders.state, "")) = ?', [strtolower((string) $filters['state'])]);
+        }
+
+        $rows = $orderItemQuery
+            ->selectRaw('order_items.product_id, MAX(order_items.product_name) as product_name, MAX(order_items.sku) as sku, MAX(order_items.category_name) as category_name, MAX(order_items.unit) as unit, COUNT(DISTINCT order_items.order_id) as orders_count, COUNT(DISTINCT orders.user_id) as customers_count, COALESCE(SUM(order_items.quantity), 0) as total_quantity, COALESCE(SUM(order_items.line_total), 0) as total_value')
+            ->groupBy('order_items.product_id', 'order_items.sku')
+            ->orderByDesc('total_quantity')
+            ->orderByDesc('orders_count')
+            ->limit(25)
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $productIds = $rows->pluck('product_id')->filter()->unique()->values()->all();
+        $productsById = $productIds !== []
+            ? Product::query()->with('category')->whereIn('id', $productIds)->get()->keyBy('id')
+            : collect();
+
+        $viewsByProduct = $productIds !== []
+            ? VisitorPageView::query()
+                ->whereIn('product_id', $productIds)
+                ->whereBetween('viewed_at', [$filters['start'], $filters['end']])
+                ->selectRaw('product_id, COUNT(*) as views_count')
+                ->groupBy('product_id')
+                ->pluck('views_count', 'product_id')
+            : collect();
+
+        return $rows->map(function ($row) use ($productsById, $viewsByProduct): array {
+            $product = $row->product_id ? $productsById->get($row->product_id) : null;
+
+            return [
+                'product_id' => $row->product_id ? (int) $row->product_id : null,
+                'name' => $product?->name ?? (string) $row->product_name,
+                'sku' => $product?->sku ?? (string) $row->sku,
+                'category' => $product?->category?->name ?? (string) ($row->category_name ?: 'Uncategorized'),
+                'unit' => $product?->unit ?? (string) ($row->unit ?: 'Piece'),
+                'image_url' => $product?->image_url ?? asset('uploads/placeholders/product-default.svg'),
+                'orders_count' => (int) $row->orders_count,
+                'customers_count' => (int) $row->customers_count,
+                'total_quantity' => (int) $row->total_quantity,
+                'total_value' => round((float) $row->total_value, 2),
+                'views_count' => $row->product_id ? (int) ($viewsByProduct[$row->product_id] ?? 0) : 0,
+            ];
+        })->values()->all();
     }
 
     /**

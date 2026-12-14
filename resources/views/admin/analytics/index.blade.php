@@ -287,7 +287,7 @@
             <div class="shv-bi-kpi">
                 <div class="shv-bi-kpi-label">Mobile / Desktop</div>
                 <div class="shv-bi-kpi-val tabular-nums" style="font-size: 19px;">{{ $kpis['mobile_pct'] }}% / {{ $kpis['desktop_pct'] }}%</div>
-                <div class="shv-bi-kpi-sub">{{ $kpis['mobile_views'] }} mob · {{ $kpis['desktop_views'] }} dsk</div>
+                <div class="shv-bi-kpi-sub">{{ $kpis['mobile_visitors'] }} mob · {{ $kpis['desktop_visitors'] }} dsk visitors</div>
             </div>
         </div>
         <div class="col-xl-2 col-md-4 col-6 mb-2">
@@ -624,11 +624,58 @@
             <div class="card-body d-flex flex-wrap align-items-center justify-content-between py-3" style="gap: 10px;">
                 <div class="small text-muted">
                     <i class="fas fa-cubes text-purple mr-1"></i>
-                    Want deeper insights like <strong>Who Viewed Most Time</strong>, <strong>Which User Viewed Which Data</strong>, <strong>Category Demand</strong>, <strong>Peak Hours</strong>, or <strong>Conversion Funnel</strong>?
+                    Want deeper insights like <strong>Most Ordered Products</strong>, <strong>Who Viewed Most Time</strong>, <strong>Which User Viewed Which Data</strong>, <strong>Category Demand</strong>, or <strong>Conversion Funnel</strong>?
                 </div>
                 <button type="button" class="btn btn-sm btn-purple-soft font-weight-bold" data-toggle="modal" data-target="#shvAddOnDataModal">
                     <i class="fas fa-plus-circle mr-1"></i> Add-On Data
                 </button>
+            </div>
+        </div>
+    @endif
+
+    @if(isset($addons['most_ordered_products']))
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0"><i class="fas fa-shopping-bag text-danger"></i> Add-On: Most Ordered Products</h3>
+                <button type="button" class="btn btn-xs btn-light border shv-remove-addon" data-addon="most_ordered_products">&times; Remove</button>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-sm table-hover mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th class="text-right">Orders</th>
+                            <th class="text-right">Qty Ordered</th>
+                            <th class="text-right">Customers</th>
+                            <th class="text-right">Views</th>
+                            <th class="text-right">Order Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($addons['most_ordered_products'] as $mop)
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center" style="gap: 8px;">
+                                        <img src="{{ $mop['image_url'] }}" alt="" class="rounded border bg-light" style="width: 32px; height: 32px; object-fit: contain;">
+                                        <div>
+                                            <div class="font-weight-bold text-dark">{{ \Illuminate\Support\Str::limit($mop['name'], 38) }}</div>
+                                            <code class="small">{{ $mop['sku'] }}</code>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ $mop['category'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold">{{ $mop['orders_count'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold text-danger">{{ number_format($mop['total_quantity']) }} {{ $mop['unit'] }}</td>
+                                <td class="text-right tabular-nums">{{ $mop['customers_count'] }}</td>
+                                <td class="text-right tabular-nums">{{ $mop['views_count'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold">₹{{ number_format($mop['total_value'], 2) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="text-center py-4 text-muted">No product orders recorded in this period.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     @endif

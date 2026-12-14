@@ -57,6 +57,31 @@ class VisitorTrackingService
     ];
 
     /**
+     * Reuse a recent visitor_id when a client omits cookies from the exact same IP + device/browser/OS.
+     */
+    public function findRecentVisitorIdForFingerprint(Request $request): ?string
+    {
+        $ua = (string) $request->userAgent();
+        if ($this->isAutomatedBot($ua)) {
+            return null;
+        }
+
+        $ip = $this->resolveClientIp($request);
+        if ($ip === null || $ip === '') {
+            return null;
+        }
+
+        return VisitorPageView::query()
+            ->where('ip_address', $ip)
+            ->where('device_type', $this->detectDevice($ua))
+            ->where('browser', $this->detectBrowser($ua))
+            ->where('os', $this->detectOs($ua))
+            ->where('viewed_at', '>=', now()->subMinutes(15))
+            ->orderByDesc('id')
+            ->value('visitor_id');
+    }
+
+    /**
      * Record a storefront GET page view without delaying the HTTP response.
      */
     public function recordPageView(Request $request, string $visitorId): ?VisitorPageView
@@ -507,10 +532,14 @@ class VisitorTrackingService
 
     private function isAutomatedBot(string $userAgent): bool
     {
-        if ($userAgent === '') {
-            return false;
+        $trimmed = trim($userAgent);
+        if ($trimmed === '') {
+            return true;
         }
 
-        return (bool) preg_match('/bot|crawl|spider|slurp|mediapartners|lighthouse|pingdom/i', $userAgent);
+        return (bool) preg_match(
+            '/bot|crawl|spider|slurp|mediapartners|lighthouse|pingdom|curl|wget|python|http\.rb|httpx|aiohttp|go-http-client|axios|node-fetch|guzzle|java\/|postman|insomnia|headless|puppeteer|playwright|selenium|phantomjs|whatsapp|facebookexternalhit|facebot|telegram|discord|slack|uptimerobot|statuscake|gtmetrix|pagespeed|ahrefs|semrush|mj12|bytespider|gptbot|claudebot|petalbot|yandex|baidu|sogou|preview|check_http|monitor/i',
+            $trimmed
+        );
     }
 }

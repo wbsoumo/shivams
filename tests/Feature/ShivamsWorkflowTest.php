@@ -2389,28 +2389,59 @@ class ShivamsWorkflowTest extends TestCase
             ->postJson(route('cart.add'), ['product_id' => $product->id, 'quantity' => 5])
             ->assertStatus(200);
 
-        // 2. Desktop guest in Delhi visits homepage
-        $this->withCookie('shv_vid', 'vid-guest-dl')
-            ->withHeaders([
-                'User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/536.36',
-                'CF-IPCountry' => 'IN',
-                'CF-Region' => 'NCT of Delhi',
-                'CF-IPCity' => 'New Delhi',
-            ])
+        // 2. Desktop guest in Delhi visits homepage multiple times without sending cookie -> counted as 1 unique visitor
+        $this->defaultCookies = [];
+        $this->withHeaders([
+            'User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+            'CF-IPCountry' => 'IN',
+            'CF-Region' => 'NCT of Delhi',
+            'CF-IPCity' => 'New Delhi',
+        ])
             ->get(route('home'))
             ->assertStatus(200);
 
-        // 3. Default Analytics Dashboard shows India Map, States, Devices, Top Pages & Top Products
+        $this->withHeaders([
+            'User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+            'CF-IPCountry' => 'IN',
+            'CF-Region' => 'NCT of Delhi',
+            'CF-IPCity' => 'New Delhi',
+        ])
+            ->get(route('products.index'))
+            ->assertStatus(200);
+
+        // Bots (curl/empty UA) and 404 scanner routes must NOT inflate unique visitor count
+        $this->withHeaders(['User-Agent' => 'curl/8.7.1'])->get(route('home'))->assertStatus(200);
+        $this->withHeaders(['User-Agent' => ''])->get(route('home'))->assertStatus(200);
+        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 Chrome/126.0'])->get('/wp-login.php')->assertStatus(404);
+
+        // Customer places an order so Most Ordered Products Add-On has real order data
+        $this->actingAs($customer)
+            ->post(route('checkout.store'), [
+                'customer_name' => $customer->name,
+                'shop_name' => $customer->shop_name,
+                'mobile' => $customer->mobile,
+                'address' => '100 Link Road',
+                'state' => 'Maharashtra',
+            ])
+            ->assertRedirect();
+
+        // Exactly 2 unique visitors total (1 mobile customer + 1 desktop guest) despite 4+ views & bot/404 hits
+        $this->assertSame(2, VisitorPageView::query()->distinct('visitor_id')->count('visitor_id'));
+        $this->assertSame(4, VisitorPageView::query()->count());
+
+        // 3. Default Analytics Dashboard shows India Map, States, Devices (50% / 50% visitors), Top Pages & Top Products
         $this->actingAs($admin)
             ->get(route('admin.analytics.index', ['range' => 'weekly']))
             ->assertStatus(200)
             ->assertSee('id="shvIndiaSvg"', false)
             ->assertSee('id="shvAddOnDataModal"', false)
+            ->assertSee('50% / 50%')
+            ->assertSee('1 mob · 1 dsk visitors')
             ->assertSee('Maharashtra')
             ->assertSee('Delhi')
             ->assertSee($product->sku);
 
-        // 4. State filter narrows dashboard to Maharashtra only (excludes Delhi-only homepage if filtered)
+        // 4. State filter narrows dashboard to Maharashtra only
         $this->actingAs($admin)
             ->get(route('admin.analytics.index', [
                 'range' => 'custom',
@@ -2422,15 +2453,16 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('State: Maharashtra')
             ->assertSee($product->sku);
 
-        // 5. Add-On Data panels (Who Viewed Most Time, User Activity Explorer, Category, Hourly, Sources, Funnel)
+        // 5. Add-On Data panels (including Most Ordered Products, Who Viewed Most Time, User Activity Explorer, etc.)
         $this->actingAs($admin)
             ->get(route('admin.analytics.index', [
                 'range' => 'monthly',
-                'addons' => ['top_time_users', 'user_activity', 'category_interest', 'hourly_traffic', 'traffic_sources', 'conversion_funnel'],
+                'addons' => ['top_time_users', 'user_activity', 'most_ordered_products', 'category_interest', 'hourly_traffic', 'traffic_sources', 'conversion_funnel'],
             ]))
             ->assertStatus(200)
             ->assertSee('Add-On: Who Viewed Most Time')
             ->assertSee('Add-On: User Activity Explorer')
+            ->assertSee('Add-On: Most Ordered Products')
             ->assertSee('Rohan Traders')
             ->assertSee('Searched: GaN')
             ->assertSee('Add-On: Category Interest')
@@ -2438,7 +2470,7 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Add-On: Traffic Sources')
             ->assertSee('Add-On: Conversion Funnel');
 
-        // 6. Export Analytics in XLSX (with all add-on sheets), CSV, PDF, XLS, and JSON
+        // 6. Export Analytics in XLSX (with all add-on sheets including Most Ordered Products), CSV, PDF, XLS, and JSON
         $xlsxRes = $this->actingAs($admin)
             ->get(route('admin.analytics.export', [
                 'format' => 'xlsx',
@@ -2452,6 +2484,7 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertContains('India States', $sheetTitles);
         $this->assertContains('Top Time Users', $sheetTitles);
         $this->assertContains('User Activity', $sheetTitles);
+        $this->assertContains('Most Ordered Products', $sheetTitles);
 
         $this->actingAs($admin)
             ->get(route('admin.analytics.export', ['format' => 'csv', 'range' => 'weekly']))

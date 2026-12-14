@@ -23,7 +23,9 @@ class TrackLiveVisitor
         }
 
         $existingCookie = (string) $request->cookie('shv_vid', '');
-        $visitorId = $existingCookie !== '' ? $existingCookie : (string) Str::uuid();
+        $visitorId = $existingCookie !== ''
+            ? mb_substr($existingCookie, 0, 64)
+            : ($this->visitorTracking->findRecentVisitorIdForFingerprint($request) ?: (string) Str::uuid());
 
         $this->liveVisitors->recordHit($request, $visitorId);
 
@@ -40,7 +42,7 @@ class TrackLiveVisitor
 
         if ($existingCookie === '') {
             $response->headers->setCookie(
-                cookie('shv_vid', $visitorId, 60 * 24, '/', null, $request->isSecure(), true, false, 'Lax')
+                cookie('shv_vid', $visitorId, 60 * 24 * 90, '/', null, $request->isSecure(), true, false, 'Lax')
             );
         }
 
@@ -53,7 +55,16 @@ class TrackLiveVisitor
             return false;
         }
 
-        if ($request->is('admin', 'admin/*', 'api/*', 'up')) {
+        if ($request->is('admin', 'admin/*', 'api/*', 'up', '.well-known/*', 'wp-*', 'storage/*', 'uploads/*')) {
+            return false;
+        }
+
+        if ($request->route() === null) {
+            return false;
+        }
+
+        $path = strtolower($request->path());
+        if (preg_match('/\.(?:css|js|map|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot|txt|xml|json|php)$/i', $path)) {
             return false;
         }
 

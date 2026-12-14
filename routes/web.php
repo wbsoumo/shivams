@@ -39,7 +39,9 @@ Route::get('/product/{slug}', [CatalogController::class, 'show'])->name('product
 Route::get('/api/search-suggestions', [CatalogController::class, 'searchSuggestions'])->name('products.suggestions');
 Route::post('/api/visitor-ping', function (Request $request, LiveVisitorService $liveVisitors, VisitorTrackingService $visitorTracking) {
     $cookieId = (string) $request->cookie('shv_vid', '');
-    $visitorId = $cookieId !== '' ? $cookieId : (string) Str::uuid();
+    $visitorId = $cookieId !== ''
+        ? mb_substr($cookieId, 0, 64)
+        : ($visitorTracking->findRecentVisitorIdForFingerprint($request) ?: (string) Str::uuid());
     $count = $liveVisitors->recordHit($request, $visitorId);
 
     $viewId = $request->filled('view_id') ? $request->integer('view_id') : null;
@@ -56,7 +58,7 @@ Route::post('/api/visitor-ping', function (Request $request, LiveVisitorService 
 
     if ($cookieId === '') {
         $response->withCookie(
-            cookie('shv_vid', $visitorId, 60 * 24, '/', null, $request->isSecure(), true, false, 'Lax')
+            cookie('shv_vid', $visitorId, 60 * 24 * 90, '/', null, $request->isSecure(), true, false, 'Lax')
         );
     }
 

@@ -80,10 +80,14 @@ class LiveVisitorService
 
     private function isAutomatedBot(string $userAgent): bool
     {
-        if ($userAgent === '') {
-            return false;
+        $trimmed = trim($userAgent);
+        if ($trimmed === '') {
+            return true;
         }
 
-        return (bool) preg_match('/bot|crawl|spider|slurp|mediapartners|lighthouse|pingdom/i', $userAgent);
+        return (bool) preg_match(
+            '/bot|crawl|spider|slurp|mediapartners|lighthouse|pingdom|curl|wget|python|http\.rb|httpx|aiohttp|go-http-client|axios|node-fetch|guzzle|java\/|postman|insomnia|headless|puppeteer|playwright|selenium|phantomjs|whatsapp|facebookexternalhit|facebot|telegram|discord|slack|uptimerobot|statuscake|gtmetrix|pagespeed|ahrefs|semrush|mj12|bytespider|gptbot|claudebot|petalbot|yandex|baidu|sogou|preview|check_http|monitor/i',
+            $trimmed
+        );
     }
 }
