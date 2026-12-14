@@ -45,12 +45,27 @@ class ProductController extends Controller
             $query->where('is_active', $request->input('status') === 'active');
         }
 
-        $products = $query->ordered()->paginate(20)->withQueryString();
+        $sort = (string) $request->input('sort', 'oldest');
+        match ($sort) {
+            'latest' => $query->orderByDesc('created_at')->orderByDesc('id'),
+            'arranged' => $query->ordered(),
+            'name_asc' => $query->orderBy('name')->orderBy('id'),
+            'price_asc' => $query->orderBy('price')->orderBy('id'),
+            'price_desc' => $query->orderByDesc('price')->orderBy('id'),
+            default => $query->orderBy('created_at')->orderBy('id'),
+        };
+
+        if (! in_array($sort, ['oldest', 'latest', 'arranged', 'name_asc', 'price_asc', 'price_desc'], true)) {
+            $sort = 'oldest';
+        }
+
+        $products = $query->paginate(20)->withQueryString();
         $categories = Category::query()->orderBy('sort_order')->get();
 
         return view('admin.products.index', [
             'products' => $products,
             'categories' => $categories,
+            'sort' => $sort,
         ]);
     }
 

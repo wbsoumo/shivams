@@ -41,6 +41,16 @@
                         <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
                     </select>
                 </div>
+                <div class="shv-filter-select" style="flex: 0 1 190px;">
+                    <select name="sort" class="form-control" aria-label="Sort products">
+                        <option value="oldest" {{ ($sort ?? 'oldest') === 'oldest' ? 'selected' : '' }}>Newly Added Last (Default)</option>
+                        <option value="latest" {{ ($sort ?? 'oldest') === 'latest' ? 'selected' : '' }}>Newest First</option>
+                        <option value="arranged" {{ ($sort ?? 'oldest') === 'arranged' ? 'selected' : '' }}>Custom Arrangement</option>
+                        <option value="name_asc" {{ ($sort ?? 'oldest') === 'name_asc' ? 'selected' : '' }}>Name (A–Z)</option>
+                        <option value="price_asc" {{ ($sort ?? 'oldest') === 'price_asc' ? 'selected' : '' }}>WP: Low to High</option>
+                        <option value="price_desc" {{ ($sort ?? 'oldest') === 'price_desc' ? 'selected' : '' }}>WP: High to Low</option>
+                    </select>
+                </div>
                 <button type="submit" class="btn btn-sm btn-dark">Apply Filter</button>
                 <a href="{{ route('admin.products.index') }}" class="btn btn-sm btn-light border">Reset</a>
             </form>

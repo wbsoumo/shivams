@@ -1407,8 +1407,11 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertSame($cable->id, $suggestions[0]['id']);
         $this->assertSame($charger->id, $suggestions[1]['id']);
 
-        $adminHtml = $this->actingAs($admin)->get(route('admin.products.index'))->assertStatus(200)->getContent();
+        $adminHtml = $this->actingAs($admin)->get(route('admin.products.index', ['sort' => 'arranged']))->assertStatus(200)->getContent();
         $this->assertLessThan(strpos($adminHtml, $charger->sku), strpos($adminHtml, $cable->sku));
+
+        $arrangeHtml = $this->actingAs($admin)->get(route('admin.products.arrange'))->assertStatus(200)->getContent();
+        $this->assertLessThan(strpos($arrangeHtml, $charger->sku), strpos($arrangeHtml, $cable->sku));
     }
 
     public function test_stock_quantity_visibility_hidden_by_default_and_controlled_by_admin(): void
@@ -2042,5 +2045,58 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('id="shvHomeCatFilter"', false)
             ->assertSee('id="shvHomeFilterEmpty"', false)
             ->assertSee('No active products found in '.$emptyCategory->name.'.');
+    }
+
+    public function test_admin_products_catalog_defaults_to_newly_added_products_last_with_sort_options(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $category = Category::query()->firstOrFail();
+        $firstExisting = Product::query()->orderBy('created_at')->orderBy('id')->firstOrFail();
+
+        // Add enough products so the newest one sits on page 2 by default (20 per page)
+        Product::factory()->count(15)->create([
+            'category_id' => $category->id,
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+
+        $newestProduct = Product::factory()->create([
+            'category_id' => $category->id,
+            'sku' => 'SHV-NEW-LAST-999',
+            'name' => 'Newest Product Should Appear Last',
+            'is_active' => true,
+            'is_featured' => true,
+            'sort_order' => 1,
+            'created_at' => now()->addMinute(),
+            'updated_at' => now()->addMinute(),
+        ]);
+
+        // Default admin products listing shows oldest first and puts newly added product last
+        $page1 = $this->actingAs($admin)
+            ->get(route('admin.products.index'))
+            ->assertStatus(200)
+            ->assertSee('Newly Added Last (Default)')
+            ->assertSee($firstExisting->sku)
+            ->assertDontSee($newestProduct->sku);
+
+        $this->assertStringContainsString('<option value="oldest" selected>', $page1->getContent());
+
+        $this->actingAs($admin)
+            ->get(route('admin.products.index', ['page' => 2]))
+            ->assertStatus(200)
+            ->assertSee($newestProduct->sku);
+
+        // Switching sort option to Newest First shows the newly added product first on page 1
+        $this->actingAs($admin)
+            ->get(route('admin.products.index', ['sort' => 'latest']))
+            ->assertStatus(200)
+            ->assertSee($newestProduct->sku)
+            ->assertDontSee($firstExisting->sku);
+
+        // Switching sort option to Custom Arrangement respects sort_order=1 first
+        $this->actingAs($admin)
+            ->get(route('admin.products.index', ['sort' => 'arranged']))
+            ->assertStatus(200)
+            ->assertSee($newestProduct->sku);
     }
 }
