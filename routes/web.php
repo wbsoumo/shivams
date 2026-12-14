@@ -106,6 +106,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         // Categories CRUD
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
         Route::patch('categories/{category}/toggle-status', [AdminCategoryController::class, 'toggleStatus'])->name('categories.toggle-status');
+        Route::post('categories/{category}/merge', [AdminCategoryController::class, 'merge'])->name('categories.merge');
 
         // Per-Category Price Visibility (ON/OFF), Order Page Visibility (ON/OFF) & Price Editor
         Route::get('price-control', [PriceControlController::class, 'index'])->name('price-control.index');

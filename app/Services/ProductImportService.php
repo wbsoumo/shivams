@@ -9,6 +9,7 @@ use App\Models\ProductImportItem;
 use App\Models\ProductUpdateLog;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -129,6 +130,7 @@ class ProductImportService
         }
 
         $allProducts = Product::query()->with('category')->get();
+        $allCategories = Category::query()->get();
         $bySku = $allProducts->keyBy(fn (Product $p): string => strtoupper(trim($p->sku)));
 
         // Explicit model_number map + fallback to sku when model_number is empty
@@ -374,11 +376,14 @@ class ProductImportService
                     continue;
                 }
 
+                $rawCategory = trim((string) ($rowAssoc['category'] ?? ''));
+                $matchedCategory = $rawCategory !== '' ? $this->findExistingCategory($rawCategory, $allCategories) : null;
+
                 $newData = [
                     'sku' => $sku,
                     'model_number' => $rawModel !== '' ? $rawModel : null,
                     'name' => $name,
-                    'category' => trim((string) ($rowAssoc['category'] ?? 'General')),
+                    'category' => $rawCategory,
                     'price' => $parsedPrice,
                     'mrp' => $parsedMrp,
                     'warranty' => trim((string) ($rowAssoc['warranty'] ?? '')) ?: null,
@@ -404,6 +409,7 @@ class ProductImportService
                     'new_price' => $parsedPrice,
                     'old_data' => null,
                     'new_data' => $newData,
+                    'category_unmatched' => $rawCategory !== '' && $matchedCategory === null,
                     'changed_fields' => array_keys($detectedFields),
                 ];
             } else {
@@ -427,6 +433,9 @@ class ProductImportService
                     'is_active' => $existing->is_active,
                 ];
 
+                $rawCategory = isset($rowAssoc['category']) ? trim((string) $rowAssoc['category']) : '';
+                $matchedCategory = $rawCategory !== '' ? $this->findExistingCategory($rawCategory, $allCategories) : null;
+
                 $newData = $oldData;
                 if ($verifyBy !== 'model_number' && isset($rowAssoc['model_number']) && trim((string) $rowAssoc['model_number']) !== '') {
                     $newData['model_number'] = trim((string) $rowAssoc['model_number']);
@@ -434,8 +443,8 @@ class ProductImportService
                 if (isset($rowAssoc['name']) && trim((string) $rowAssoc['name']) !== '') {
                     $newData['name'] = trim((string) $rowAssoc['name']);
                 }
-                if (isset($rowAssoc['category']) && trim((string) $rowAssoc['category']) !== '') {
-                    $newData['category'] = trim((string) $rowAssoc['category']);
+                if ($matchedCategory !== null) {
+                    $newData['category'] = $matchedCategory->name;
                 }
                 if ($parsedPrice !== null) {
                     $newData['price'] = $parsedPrice;
@@ -484,6 +493,8 @@ class ProductImportService
                     'new_price' => $newData['price'],
                     'old_data' => $oldData,
                     'new_data' => $newData,
+                    'category_unmatched' => $rawCategory !== '' && $matchedCategory === null,
+                    'unmatched_category' => ($rawCategory !== '' && $matchedCategory === null) ? $rawCategory : null,
                     'changed_fields' => $this->computeChangedFields($oldData, $newData, array_keys($detectedFields)),
                 ];
             }
@@ -1007,7 +1018,21 @@ class ProductImportService
         return in_array($str, ['1', 'true', 'yes', 'y', 'active'], true);
     }
 
+    /**
+     * Resolve an existing category ID by slug or case-insensitive name.
+     * Never auto-creates new categories; unmatched names return null so admin can assign manually.
+     */
     private function resolveCategoryId(?string $categoryName): ?int
+    {
+        return $this->findExistingCategory($categoryName)?->id;
+    }
+
+    /**
+     * Find an existing category by slug or case-insensitive name.
+     *
+     * @param  Collection<int, Category>|null  $categories
+     */
+    private function findExistingCategory(?string $categoryName, $categories = null): ?Category
     {
         $name = trim((string) $categoryName);
         if ($name === '') {
@@ -1015,21 +1040,24 @@ class ProductImportService
         }
 
         $slug = Str::slug($name);
-        $category = Category::query()
-            ->where('slug', $slug)
-            ->orWhereRaw('LOWER(name) = ?', [strtolower($name)])
-            ->first();
+        $lowerName = strtolower($name);
 
-        if (! $category) {
-            $category = Category::query()->create([
-                'name' => $name,
-                'slug' => $slug ?: 'cat-'.Str::random(5),
-                'sort_order' => (int) Category::query()->max('sort_order') + 1,
-                'is_active' => true,
-            ]);
+        if ($categories !== null) {
+            return $categories->first(function (Category $cat) use ($slug, $lowerName): bool {
+                return ($slug !== '' && $cat->slug === $slug) || strtolower($cat->name) === $lowerName;
+            });
         }
 
-        return $category->id;
+        return Category::query()
+            ->where(function ($query) use ($slug, $lowerName): void {
+                if ($slug !== '') {
+                    $query->where('slug', $slug)
+                        ->orWhereRaw('LOWER(name) = ?', [$lowerName]);
+                } else {
+                    $query->whereRaw('LOWER(name) = ?', [$lowerName]);
+                }
+            })
+            ->first();
     }
 
     private function refreshBatchStatus(int $batchId, User $admin): void

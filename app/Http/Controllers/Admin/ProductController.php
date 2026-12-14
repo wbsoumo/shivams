@@ -37,7 +37,9 @@ class ProductController extends Controller
             });
         }
 
-        if ($request->filled('category_id')) {
+        if ($request->input('category_id') === 'uncategorized') {
+            $query->whereNull('category_id');
+        } elseif ($request->filled('category_id')) {
             $query->where('category_id', $request->integer('category_id'));
         }
 

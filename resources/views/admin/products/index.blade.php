@@ -29,8 +29,9 @@
                 <div class="shv-filter-select">
                     <select name="category_id" class="form-control">
                         <option value="">All Categories</option>
+                        <option value="uncategorized" {{ request('category_id') === 'uncategorized' ? 'selected' : '' }}>Uncategorized (No Category)</option>
                         @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                            <option value="{{ $cat->id }}" {{ (string) request('category_id') === (string) $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                         @endforeach
                     </select>
                 </div>

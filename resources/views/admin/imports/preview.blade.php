@@ -218,7 +218,18 @@
                                     <td>
                                         <div class="font-weight-bold">{{ $new['name'] ?? ($old['name'] ?? '') }}</div>
                                         @if(!empty($new['category']))
-                                            <div class="text-muted">Cat: {{ $new['category'] }}</div>
+                                            <div class="text-muted">
+                                                Cat: {{ $new['category'] }}
+                                                @if(!empty($item['category_unmatched']) && empty($item['unmatched_category']))
+                                                    <span class="badge badge-warning ml-1">Unmatched — Category kept empty</span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                        @if(!empty($item['unmatched_category']))
+                                            <div class="text-muted">
+                                                Sheet Cat: {{ $item['unmatched_category'] }}
+                                                <span class="badge badge-warning ml-1">Unmatched — Category kept unchanged</span>
+                                            </div>
                                         @endif
                                         @if(!empty($new['warranty']))
                                             <span class="badge badge-light border">Warranty: {{ $new['warranty'] }}</span>

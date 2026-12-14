@@ -2099,4 +2099,85 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertSee($newestProduct->sku);
     }
+
+    public function test_bulk_import_keeps_unmatched_category_null_without_auto_creating_and_category_merge_works(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $existingCharger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $originalCategoryId = $existingCharger->category_id;
+
+        $csvContent = implode("\n", [
+            'sku,name,category,wp,rp,stock,unit',
+            'SHV-UNMATCHED-1,Mystery Unmatched Charger,AC ANDROID SERIES,120,150,50,Piece',
+            'SHV-CHG-045,Shivam 45W GaN Charger Updated,UNKNOWN SERIES,510,1399,420,Piece',
+        ]);
+        $file = UploadedFile::fake()->createWithContent('unmatched_categories.csv', $csvContent);
+
+        $previewRes = $this->actingAs($admin)
+            ->post(route('admin.imports.preview'), [
+                'file' => $file,
+                'import_mode' => 'mixed',
+            ])
+            ->assertStatus(200)
+            ->assertSee('Unmatched');
+
+        preg_match('/name="token"\s+value="([^"]+)"/', $previewRes->getContent(), $matches);
+        $this->assertNotEmpty($matches[1] ?? null);
+
+        $this->actingAs($admin)
+            ->post(route('admin.imports.confirm-stage'), ['token' => $matches[1]])
+            ->assertRedirect();
+
+        $batch = ImportBatch::query()->latest('id')->firstOrFail();
+        $this->actingAs($admin)
+            ->post(route('admin.imports.batch.approve', $batch))
+            ->assertRedirect();
+
+        // Neither unmatched category was auto-created
+        $this->assertFalse(Category::query()->where('slug', 'ac-android-series')->exists());
+        $this->assertFalse(Category::query()->where('slug', 'unknown-series')->exists());
+
+        // New product has null category_id; existing product keeps its original category_id
+        $newProduct = Product::query()->where('sku', 'SHV-UNMATCHED-1')->firstOrFail();
+        $this->assertNull($newProduct->category_id);
+        $this->assertSame($originalCategoryId, $existingCharger->fresh()->category_id);
+
+        // Admin Products filter "uncategorized" lists only null-category products
+        $this->actingAs($admin)
+            ->get(route('admin.products.index', ['category_id' => 'uncategorized']))
+            ->assertStatus(200)
+            ->assertSee('SHV-UNMATCHED-1')
+            ->assertDontSee('SHV-CHG-045');
+
+        // Admin Category Merge moves products into target category and removes the duplicate category
+        $dupCat = Category::factory()->create(['name' => 'Duplicate Cat', 'slug' => 'duplicate-cat']);
+        $targetCat = Category::query()->where('slug', 'chargers')->firstOrFail();
+        $newProduct->update(['category_id' => $dupCat->id]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.categories.merge', $dupCat), ['target_category_id' => $targetCat->id])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertFalse(Category::query()->where('id', $dupCat->id)->exists());
+        $this->assertSame($targetCat->id, $newProduct->fresh()->category_id);
+
+        // Cleanup migration merges ac-android-series -> ac-android-charger, power-bank -> powerbanks, dc-android-series -> null
+        $acChargerCat = Category::factory()->create(['name' => 'AC Android Charger', 'slug' => 'ac-android-charger']);
+        $acSeriesCat = Category::factory()->create(['name' => 'AC ANDROID SERIES', 'slug' => 'ac-android-series']);
+        $powerBankDupCat = Category::factory()->create(['name' => 'POWER BANK', 'slug' => 'power-bank']);
+        $dcSeriesCat = Category::factory()->create(['name' => 'DC ANDROID SERIES', 'slug' => 'dc-android-series']);
+
+        $acProd = Product::factory()->create(['category_id' => $acSeriesCat->id]);
+        $pbProd = Product::factory()->create(['category_id' => $powerBankDupCat->id]);
+        $dcProd = Product::factory()->create(['category_id' => $dcSeriesCat->id]);
+
+        $migration = require database_path('migrations/2026_12_14_074616_merge_auto_created_categories_into_existing.php');
+        $migration->up();
+
+        $powerbanksCat = Category::query()->where('slug', 'powerbanks')->firstOrFail();
+        $this->assertFalse(Category::query()->whereIn('slug', ['ac-android-series', 'power-bank', 'dc-android-series'])->exists());
+        $this->assertSame($acChargerCat->id, $acProd->fresh()->category_id);
+        $this->assertSame($powerbanksCat->id, $pbProd->fresh()->category_id);
+        $this->assertNull($dcProd->fresh()->category_id);
+    }
 }

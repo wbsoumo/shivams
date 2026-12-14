@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\PriceGroup;
+use App\Models\Product;
 use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -80,6 +82,12 @@ class CategoryController extends Controller
         return view('admin.categories.form', [
             'category' => $category,
             'priceGroups' => PriceGroup::query()->orderBy('sort_order')->get(),
+            'otherCategories' => Category::query()
+                ->where('id', '!=', $category->id)
+                ->withCount('products')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get(),
         ]);
     }
 
@@ -133,5 +141,35 @@ class CategoryController extends Controller
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Category deleted.');
+    }
+
+    /**
+     * Reassign all products from this category into a target category (or null) and delete this category.
+     */
+    public function merge(Request $request, Category $category): RedirectResponse
+    {
+        $validated = $request->validate([
+            'target_category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where(fn ($q) => $q->where('id', '!=', $category->id))],
+        ]);
+
+        $targetId = ! empty($validated['target_category_id']) ? (int) $validated['target_category_id'] : null;
+        $targetCategory = $targetId !== null ? Category::query()->find($targetId) : null;
+        $sourceName = $category->name;
+
+        $movedCount = DB::transaction(function () use ($category, $targetId): int {
+            $updated = Product::query()
+                ->where('category_id', $category->id)
+                ->update(['category_id' => $targetId]);
+
+            $this->mediaService->deleteIfCustom($category->image);
+            $category->delete();
+
+            return $updated;
+        });
+
+        $destinationLabel = $targetCategory ? '"'.$targetCategory->name.'"' : 'Uncategorized (No Category)';
+
+        return redirect()->route('admin.categories.index')
+            ->with('success', "Moved {$movedCount} product(s) from \"{$sourceName}\" into {$destinationLabel} and removed \"{$sourceName}\".");
     }
 }

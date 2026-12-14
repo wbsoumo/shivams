@@ -83,4 +83,29 @@
             </div>
         </div>
     </form>
+
+    @if($category->exists)
+        <div class="card mt-3 border-warning">
+            <div class="card-header bg-white">
+                <h3 class="card-title text-dark"><i class="fas fa-code-branch text-warning mr-1"></i> Merge &amp; Remove This Category</h3>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-3">
+                    Move all products currently in <strong>{{ $category->name }}</strong> into another category (or leave them uncategorized) and delete <strong>{{ $category->name }}</strong>.
+                </p>
+                <form action="{{ route('admin.categories.merge', $category) }}" method="POST" class="d-flex flex-wrap align-items-center" style="gap: 10px;" onsubmit="return confirm('Move all products from {{ addslashes($category->name) }} and permanently delete this category?');">
+                    @csrf
+                    <select name="target_category_id" class="form-control" style="max-width: 340px;">
+                        <option value="">— None (Leave products uncategorized / null) —</option>
+                        @foreach($otherCategories ?? [] as $other)
+                            <option value="{{ $other->id }}">{{ $other->name }} ({{ $other->products_count }} products)</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="btn btn-warning font-weight-bold">
+                        <i class="fas fa-compress-arrows-alt mr-1"></i> Merge Products &amp; Delete Category
+                    </button>
+                </form>
+            </div>
+        </div>
+    @endif
 @endsection
