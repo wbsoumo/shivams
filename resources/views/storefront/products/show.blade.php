@@ -1,6 +1,80 @@
 @extends('layouts.storefront')
 
-@section('title', $product->name.' — '.($siteSettings['site_name'] ?? "Shivam's"))
+@php
+    $autoProductSeo = ($siteSettings['seo_auto_product_meta'] ?? '1') === '1';
+    $siteSuffix = !empty($siteSettings['seo_title_suffix']) ? $siteSettings['seo_title_suffix'] : ($siteSettings['site_name'] ?? "Shivam's");
+    $pdSeoTitle = ($autoProductSeo && !empty($product->meta_title))
+        ? $product->meta_title
+        : ($product->name.' — '.$siteSuffix);
+    $pdSeoDesc = ($autoProductSeo && !empty($product->meta_description))
+        ? $product->meta_description
+        : ($product->short_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $product->description)), 160));
+@endphp
+
+@section('title', $pdSeoTitle)
+@if($autoProductSeo && !empty($pdSeoDesc))
+    @section('meta_description', $pdSeoDesc)
+    @section('og_description', $pdSeoDesc)
+@endif
+@if($autoProductSeo)
+    @section('og_type', 'product')
+    @section('og_title', $pdSeoTitle)
+    @section('og_image', $product->image_url)
+@endif
+@section('canonical_url', route('products.show', $product->slug))
+
+@push('schema_json')
+@php
+    $crawlerPriceData = app(\App\Services\PricingVisibilityService::class)->getPriceDisplayData(null, $product);
+    $pdBreadcrumb = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => array_values(array_filter([
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => route('home'),
+            ],
+            $product->category ? [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => $product->category->name,
+                'item' => route('categories.show', $product->category->slug),
+            ] : null,
+            [
+                '@type' => 'ListItem',
+                'position' => $product->category ? 3 : 2,
+                'name' => $product->name,
+                'item' => route('products.show', $product->slug),
+            ],
+        ])),
+    ];
+    $productSchema = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'image' => [$product->image_url],
+        'description' => $pdSeoDesc ?: $product->name,
+        'sku' => $product->sku,
+        'mpn' => $product->display_model_number,
+        'brand' => [
+            '@type' => 'Brand',
+            'name' => $siteSettings['site_name'] ?? "Shivam's",
+        ],
+        'category' => $product->category?->name,
+        'offers' => ($crawlerPriceData['visible'] ?? false) && $crawlerPriceData['primary'] !== null ? [
+            '@type' => 'Offer',
+            'url' => route('products.show', $product->slug),
+            'priceCurrency' => 'INR',
+            'price' => number_format((float) $crawlerPriceData['primary'], 2, '.', ''),
+            'availability' => $product->stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        ] : null,
+    ]);
+@endphp
+<script type="application/ld+json">{!! json_encode($pdBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 <div class="shv-container my-3 my-md-4 shv-pd-wrap">

@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', "Shivam's Order Catalog — ".($siteSettings['site_name'] ?? "Shivam's"))
+@section('canonical_url', route('order.categories'))
 
 @section('content')
 <div class="shv-order-catalog-page">

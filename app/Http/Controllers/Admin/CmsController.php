@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
+use App\Models\Category;
 use App\Models\HomepageSection;
 use App\Models\PriceGroup;
+use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\WholesaleInquiry;
 use App\Services\MediaUploadService;
@@ -283,12 +285,21 @@ class CmsController extends Controller
     }
 
     /**
-     * Site Settings (Contact info, WhatsApp, Instagram, Price Visibility, Logo).
+     * Site Settings (Contact info, WhatsApp, Instagram, Price Visibility, Logo & SEO Metadata).
      */
     public function settings(): View
     {
+        $categoryCount = Category::query()->active()->count();
+        $productCount = Product::query()->active()->count();
+
         return view('admin.cms.settings', [
             'settings' => SiteSetting::getAllCached(),
+            'sitemapStats' => [
+                'categories' => $categoryCount,
+                'products' => $productCount,
+                'total_urls' => 5 + $categoryCount + $productCount,
+            ],
+            'defaultRobotsTxt' => $this->buildDefaultRobotsTxt(),
         ]);
     }
 
@@ -316,16 +327,46 @@ class CmsController extends Controller
             'site_logo' => ['nullable', 'image', 'max:5120'],
             'selected_logo' => ['nullable', 'string', 'max:255'],
             'category_scroll_speed' => ['nullable', 'integer', 'min:0', 'max:120'],
+
+            // SEO & Multi-App Meta Data
+            'seo_meta_title' => ['nullable', 'string', 'max:180'],
+            'seo_title_suffix' => ['nullable', 'string', 'max:80'],
+            'seo_meta_description' => ['nullable', 'string', 'max:500'],
+            'seo_meta_keywords' => ['nullable', 'string', 'max:500'],
+            'seo_author' => ['nullable', 'string', 'max:120'],
+            'seo_robots_index' => ['nullable', 'in:index,noindex'],
+            'seo_theme_color' => ['nullable', 'string', 'max:20'],
+            'og_title' => ['nullable', 'string', 'max:180'],
+            'og_description' => ['nullable', 'string', 'max:500'],
+            'og_type' => ['nullable', 'in:website,business.business,product'],
+            'og_locale' => ['nullable', 'string', 'max:20'],
+            'twitter_card_type' => ['nullable', 'in:summary_large_image,summary'],
+            'twitter_site' => ['nullable', 'string', 'max:60'],
+            'twitter_creator' => ['nullable', 'string', 'max:60'],
+            'twitter_title' => ['nullable', 'string', 'max:180'],
+            'twitter_description' => ['nullable', 'string', 'max:500'],
+            'seo_google_verification' => ['nullable', 'string', 'max:180'],
+            'seo_bing_verification' => ['nullable', 'string', 'max:180'],
+            'seo_facebook_verification' => ['nullable', 'string', 'max:180'],
+            'seo_ga4_id' => ['nullable', 'string', 'max:60'],
+            'seo_meta_pixel_id' => ['nullable', 'string', 'max:60'],
+            'seo_robots_txt' => ['nullable', 'string', 'max:3000'],
+
+            'site_favicon' => ['nullable', 'file', 'mimes:ico,png,svg,webp,gif,jpg,jpeg', 'max:2048'],
+            'selected_favicon' => ['nullable', 'string', 'max:255'],
+            'site_apple_icon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'selected_apple_icon' => ['nullable', 'string', 'max:255'],
+            'og_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,svg', 'max:5120'],
+            'selected_og_image' => ['nullable', 'string', 'max:255'],
+            'twitter_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,svg', 'max:5120'],
+            'selected_twitter_image' => ['nullable', 'string', 'max:255'],
         ]);
 
-        if ($request->hasFile('site_logo')) {
-            $logoPath = $this->mediaService->upload($request->file('site_logo'), 'settings');
-            SiteSetting::setValue('site_logo', $logoPath, 'branding');
-        } elseif (! empty($validated['selected_logo'])) {
-            SiteSetting::setValue('site_logo', ltrim($validated['selected_logo'], '/'), 'branding');
-        } elseif ($request->boolean('remove_logo')) {
-            SiteSetting::setValue('site_logo', '', 'branding');
-        }
+        $this->saveImageSetting($request, 'site_logo', 'site_logo', 'selected_logo', 'remove_logo', 'branding');
+        $this->saveImageSetting($request, 'site_favicon', 'site_favicon', 'selected_favicon', 'remove_favicon', 'seo');
+        $this->saveImageSetting($request, 'site_apple_icon', 'site_apple_icon', 'selected_apple_icon', 'remove_apple_icon', 'seo');
+        $this->saveImageSetting($request, 'og_image', 'og_image', 'selected_og_image', 'remove_og_image', 'seo');
+        $this->saveImageSetting($request, 'twitter_image', 'twitter_image', 'selected_twitter_image', 'remove_twitter_image', 'seo');
 
         $textKeys = [
             'site_name' => 'branding',
@@ -343,15 +384,47 @@ class CmsController extends Controller
             'price_visibility_mode' => 'pricing',
             'currency_symbol' => 'pricing',
             'default_gst_percent' => 'pricing',
+            'seo_meta_title' => 'seo',
+            'seo_title_suffix' => 'seo',
+            'seo_meta_description' => 'seo',
+            'seo_meta_keywords' => 'seo',
+            'seo_author' => 'seo',
+            'seo_robots_index' => 'seo',
+            'seo_theme_color' => 'seo',
+            'og_title' => 'seo',
+            'og_description' => 'seo',
+            'og_type' => 'seo',
+            'og_locale' => 'seo',
+            'twitter_card_type' => 'seo',
+            'twitter_site' => 'seo',
+            'twitter_creator' => 'seo',
+            'twitter_title' => 'seo',
+            'twitter_description' => 'seo',
+            'seo_google_verification' => 'seo',
+            'seo_bing_verification' => 'seo',
+            'seo_facebook_verification' => 'seo',
+            'seo_ga4_id' => 'seo',
+            'seo_meta_pixel_id' => 'seo',
+            'seo_robots_txt' => 'seo',
         ];
 
         foreach ($textKeys as $key => $group) {
-            SiteSetting::setValue($key, (string) ($validated[$key] ?? ''), $group);
+            if ($key === 'seo_robots_index' && empty($validated[$key])) {
+                SiteSetting::setValue($key, 'index', $group);
+
+                continue;
+            }
+            SiteSetting::setValue($key, trim((string) ($validated[$key] ?? '')), $group);
         }
 
         SiteSetting::setValue('show_floating_social', $request->boolean('show_floating_social') ? '1' : '0', 'social');
         SiteSetting::setValue('allow_orders_without_price_access', $request->boolean('allow_orders_without_price_access') ? '1' : '0', 'pricing');
         SiteSetting::setValue('gst_enabled', $request->boolean('gst_enabled') ? '1' : '0', 'pricing');
+        if ($request->boolean('seo_toggles_submitted')) {
+            SiteSetting::setValue('seo_canonical_enabled', $request->boolean('seo_canonical_enabled') ? '1' : '0', 'seo');
+            SiteSetting::setValue('seo_schema_enabled', $request->boolean('seo_schema_enabled') ? '1' : '0', 'seo');
+            SiteSetting::setValue('seo_auto_product_meta', $request->boolean('seo_auto_product_meta') ? '1' : '0', 'seo');
+        }
         if ($request->boolean('moq_toggle_submitted') || $request->has('moq_required')) {
             SiteSetting::setValue('moq_required', $request->boolean('moq_required') ? '1' : '0', 'pricing');
         }
@@ -368,7 +441,43 @@ class CmsController extends Controller
             SiteSetting::setValue('category_scroll_speed', (string) ($validated['category_scroll_speed'] ?? '22'), 'branding');
         }
 
-        return back()->with('success', 'Website settings updated successfully.');
+        $redirectParams = $request->input('active_tab') === 'seo' ? ['tab' => 'seo'] : [];
+
+        return redirect()->route('admin.cms.settings', $redirectParams)
+            ->with('success', 'Website & Meta Data settings updated successfully.');
+    }
+
+    private function saveImageSetting(
+        Request $request,
+        string $settingKey,
+        string $fileInput,
+        string $selectedInput,
+        string $removeCheckbox,
+        string $group
+    ): void {
+        if ($request->hasFile($fileInput)) {
+            $path = $this->mediaService->upload($request->file($fileInput), 'settings');
+            SiteSetting::setValue($settingKey, $path, $group);
+        } elseif ($request->boolean($removeCheckbox)) {
+            SiteSetting::setValue($settingKey, '', $group);
+        } elseif ($request->filled($selectedInput)) {
+            SiteSetting::setValue($settingKey, ltrim((string) $request->input($selectedInput), '/'), $group);
+        }
+    }
+
+    private function buildDefaultRobotsTxt(): string
+    {
+        return implode("\n", [
+            'User-agent: *',
+            'Disallow: /admin',
+            'Disallow: /cart',
+            'Disallow: /checkout',
+            'Disallow: /account',
+            'Disallow: /login',
+            'Disallow: /register',
+            'Disallow: /api/',
+            'Sitemap: '.url('/sitemap.xml'),
+        ]);
     }
 
     /**

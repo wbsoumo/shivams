@@ -119,6 +119,8 @@ class ProductController extends Controller
             'is_featured' => ['nullable', 'boolean'],
             'is_hot' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
+            'meta_title' => ['nullable', 'string', 'max:180'],
+            'meta_description' => ['nullable', 'string', 'max:320'],
         ]);
 
         $sku = strtoupper(trim($validated['sku']));
@@ -154,6 +156,8 @@ class ProductController extends Controller
             'is_featured' => $request->boolean('is_featured'),
             'is_hot' => $request->boolean('is_hot'),
             'is_active' => $request->boolean('is_active'),
+            'meta_title' => ! empty($validated['meta_title']) ? trim((string) $validated['meta_title']) : null,
+            'meta_description' => ! empty($validated['meta_description']) ? trim((string) $validated['meta_description']) : null,
             'sort_order' => (int) Product::query()->max('sort_order') + 1,
         ]);
 
@@ -212,6 +216,8 @@ class ProductController extends Controller
             'is_featured' => ['nullable', 'boolean'],
             'is_hot' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
+            'meta_title' => ['nullable', 'string', 'max:180'],
+            'meta_description' => ['nullable', 'string', 'max:320'],
         ]);
 
         $oldValues = $product->only(['sku', 'name', 'category_id', 'price', 'mrp', 'warranty', 'stock', 'is_active']);
@@ -245,6 +251,8 @@ class ProductController extends Controller
             'is_featured' => $request->boolean('is_featured'),
             'is_hot' => $request->boolean('is_hot'),
             'is_active' => $request->boolean('is_active'),
+            'meta_title' => ! empty($validated['meta_title']) ? trim((string) $validated['meta_title']) : null,
+            'meta_description' => ! empty($validated['meta_description']) ? trim((string) $validated['meta_description']) : null,
             'sort_order' => (int) Product::query()->max('sort_order') + 1,
         ]);
 

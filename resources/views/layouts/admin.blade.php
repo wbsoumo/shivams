@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Panel') — {{ $siteSettings['site_name'] ?? "Shivam's" }}</title>
+    @if(!empty($siteSettings['site_favicon']))
+        <link rel="icon" href="{{ asset(ltrim($siteSettings['site_favicon'], '/')) }}">
+        <link rel="shortcut icon" href="{{ asset(ltrim($siteSettings['site_favicon'], '/')) }}">
+    @endif
+    @if(!empty($siteSettings['site_apple_icon']))
+        <link rel="apple-touch-icon" href="{{ asset(ltrim($siteSettings['site_apple_icon'], '/')) }}">
+    @endif
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/adminlte/css/adminlte.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin-premium.css') }}">
@@ -246,9 +253,15 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('admin.cms.settings') }}" class="nav-link {{ request()->routeIs('admin.cms.settings*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.cms.settings') }}" class="nav-link {{ request()->routeIs('admin.cms.settings*') && request('tab') !== 'seo' ? 'active' : '' }}">
                             <i class="nav-icon fas fa-cog"></i>
                             <p>Site Settings</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.settings', ['tab' => 'seo']) }}" class="nav-link {{ request()->routeIs('admin.cms.settings*') && request('tab') === 'seo' ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-search-location"></i>
+                            <p>Meta Data &amp; SEO</p>
                         </a>
                     </li>
                 </ul>

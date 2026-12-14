@@ -1,6 +1,41 @@
 @extends('layouts.storefront')
 
-@section('title', ($siteSettings['site_name'] ?? "Shivam's") . ' — Mobile Accessories Wholesale & Retail Ordering')
+@section('title', !empty($siteSettings['seo_meta_title']) ? $siteSettings['seo_meta_title'] : (($siteSettings['site_name'] ?? "Shivam's") . ' — Mobile Accessories Wholesale & Retail Ordering'))
+@section('canonical_url', route('home'))
+
+@push('schema_json')
+@php
+    $orgName = $siteSettings['site_name'] ?? "Shivam's";
+    $orgSameAs = array_values(array_filter([
+        $siteSettings['instagram_url'] ?? '',
+        $siteSettings['whatsapp_channel_url'] ?? '',
+    ]));
+    $orgSchema = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => $orgName,
+        'url' => route('home'),
+        'logo' => !empty($siteSettings['site_logo']) ? asset(ltrim((string) $siteSettings['site_logo'], '/')) : null,
+        'description' => !empty($siteSettings['seo_meta_description']) ? $siteSettings['seo_meta_description'] : ($siteSettings['footer_about'] ?? null),
+        'telephone' => $siteSettings['contact_phone'] ?? null,
+        'email' => $siteSettings['contact_email'] ?? null,
+        'sameAs' => !empty($orgSameAs) ? $orgSameAs : null,
+    ]);
+    $websiteSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => $orgName,
+        'url' => route('home'),
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => route('products.index') . '?q={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
     @foreach($sections as $sectionKey => $section)

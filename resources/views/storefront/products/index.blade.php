@@ -1,6 +1,48 @@
 @extends('layouts.storefront')
 
-@section('title', ($selectedPriceGroup ? $selectedPriceGroup->name.' — ' : ($selectedCategory ? $selectedCategory->name.' — ' : '')).'Products — '.($siteSettings['site_name'] ?? "Shivam's"))
+@php
+    $autoCatSeo = ($siteSettings['seo_auto_product_meta'] ?? '1') === '1';
+    $catSuffix = !empty($siteSettings['seo_title_suffix']) ? $siteSettings['seo_title_suffix'] : ($siteSettings['site_name'] ?? "Shivam's");
+    $resolvedListTitle = $selectedPriceGroup
+        ? ($selectedPriceGroup->name.' — Products — '.$catSuffix)
+        : ($selectedCategory && $autoCatSeo && !empty($selectedCategory->meta_title)
+            ? $selectedCategory->meta_title
+            : (($selectedCategory ? $selectedCategory->name.' — ' : '').'Products — '.$catSuffix));
+    $resolvedListCanonical = $selectedPriceGroup
+        ? route('collections.show', $selectedPriceGroup->slug)
+        : ($selectedCategory ? route('categories.show', $selectedCategory->slug) : route('products.index'));
+@endphp
+
+@section('title', $resolvedListTitle)
+@section('canonical_url', $resolvedListCanonical)
+@if($selectedCategory && $autoCatSeo)
+    @section('og_title', $resolvedListTitle)
+@endif
+@if($selectedCategory && $autoCatSeo && (!empty($selectedCategory->meta_description) || !empty($selectedCategory->description)))
+    @php $catMetaDesc = $selectedCategory->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $selectedCategory->description), 160); @endphp
+    @section('meta_description', $catMetaDesc)
+    @section('og_description', $catMetaDesc)
+@endif
+@if($selectedCategory && $autoCatSeo && !empty($selectedCategory->image))
+    @section('og_image', $selectedCategory->image_url)
+@endif
+
+@push('schema_json')
+@if($selectedCategory)
+@php
+    $catBreadcrumb = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Products', 'item' => route('products.index')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $selectedCategory->name, 'item' => route('categories.show', $selectedCategory->slug)],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($catBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endif
+@endpush
 
 @section('content')
 @php

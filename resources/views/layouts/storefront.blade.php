@@ -7,8 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="visitor-ping-url" content="{{ route('visitor.ping', [], false) }}">
     <meta name="analytics-view-id" content="{{ request()->attributes->get('analytics_view_id', '') }}">
-    <title>@yield('title', ($siteSettings['site_name'] ?? "Shivam's") . ' — Mobile Accessories & Wholesale Ordering')
-    </title>
+    @include('storefront.partials.seo-head')
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet"

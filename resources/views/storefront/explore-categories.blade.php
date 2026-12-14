@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'Shop by Category — ' . ($siteSettings['site_name'] ?? "Shivam's"))
+@section('canonical_url', route('explore.categories'))
 
 @section('content')
     <div class="shv-explore-shell">

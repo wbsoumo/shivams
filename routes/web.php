@@ -18,6 +18,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\SeoController;
 use App\Services\LiveVisitorService;
 use App\Services\VisitorTrackingService;
 use Illuminate\Http\Request;
@@ -27,6 +28,8 @@ use Illuminate\Support\Str;
 // Storefront Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::post('/wholesale-inquiry', [HomeController::class, 'submitInquiry'])->name('wholesale.inquiry');
 
 // Product Catalog & Search

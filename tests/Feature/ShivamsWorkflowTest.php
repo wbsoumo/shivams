@@ -2429,4 +2429,126 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertDontSee('shv-ribbon-hot', false);
     }
+
+    public function test_admin_meta_data_settings_favicon_social_cards_sitemap_and_seo_rendering(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::query()->active()->firstOrFail();
+        $activeProduct = Product::query()->active()->firstOrFail();
+        $inactiveProduct = Product::factory()->create([
+            'category_id' => $category->id,
+            'is_active' => false,
+        ]);
+
+        // Admin Site Settings shows the Meta Data & SEO Settings tab, WhatsApp/X, Favicon, and Sitemap Copy box
+        $this->actingAs($admin)
+            ->get(route('admin.cms.settings', ['tab' => 'seo']))
+            ->assertStatus(200)
+            ->assertSee('Meta Data &amp; SEO Settings', false)
+            ->assertSee('WhatsApp / Open Graph Title')
+            ->assertSee('X (Twitter) Card')
+            ->assertSee('Browser Tab Favicon')
+            ->assertSee('XML Sitemap &amp; Crawlers', false)
+            ->assertSee(url('/sitemap.xml'), false);
+
+        $favicon = UploadedFile::fake()->image('favicon.png', 32, 32);
+        $ogImage = UploadedFile::fake()->image('og-banner.jpg', 1200, 630);
+        $twImage = UploadedFile::fake()->image('tw-banner.jpg', 1200, 628);
+
+        try {
+            $this->actingAs($admin)
+                ->post(route('admin.cms.settings.update'), [
+                    'active_tab' => 'seo',
+                    'site_name' => "Shivam's",
+                    'price_visibility_mode' => 'category_toggle',
+                    'currency_symbol' => '₹',
+                    'seo_toggles_submitted' => '1',
+                    'seo_meta_title' => 'Shivams India Wholesale Hub',
+                    'seo_title_suffix' => 'Shivams B2B',
+                    'seo_meta_description' => 'Fast chargers, cables, earphones and accessories direct from Shivams factory supply.',
+                    'seo_meta_keywords' => 'fast charger, data cable, mobile accessories',
+                    'seo_robots_index' => 'index',
+                    'seo_theme_color' => '#D91E2A',
+                    'seo_canonical_enabled' => '1',
+                    'seo_schema_enabled' => '1',
+                    'seo_auto_product_meta' => '1',
+                    'og_title' => 'Shivams WhatsApp Catalog',
+                    'og_description' => 'Tap to browse wholesale accessories directly on Shivams.',
+                    'og_type' => 'website',
+                    'og_locale' => 'en_IN',
+                    'twitter_card_type' => 'summary_large_image',
+                    'twitter_site' => '@shivamsglobe',
+                    'twitter_title' => 'Shivams Official X Showcase',
+                    'twitter_description' => 'Explore latest mobile accessories on X.',
+                    'seo_google_verification' => 'google-verify-abc123',
+                    'seo_bing_verification' => 'bing-verify-xyz789',
+                    'site_favicon' => $favicon,
+                    'og_image' => $ogImage,
+                    'twitter_image' => $twImage,
+                ])
+                ->assertRedirect(route('admin.cms.settings', ['tab' => 'seo']));
+
+            $faviconPath = SiteSetting::getValue('site_favicon');
+            $ogPath = SiteSetting::getValue('og_image');
+            $twPath = SiteSetting::getValue('twitter_image');
+
+            $this->assertNotEmpty($faviconPath);
+            $this->assertNotEmpty($ogPath);
+            $this->assertNotEmpty($twPath);
+
+            // Homepage renders core SEO, WhatsApp/Open Graph, X/Twitter, Favicon, Verification, Canonical & Organization Schema
+            $homeRes = $this->get(route('home'))->assertStatus(200);
+            $homeRes->assertSee('<title>Shivams India Wholesale Hub</title>', false)
+                ->assertSee('content="Fast chargers, cables, earphones and accessories direct from Shivams factory supply."', false)
+                ->assertSee('name="google-site-verification" content="google-verify-abc123"', false)
+                ->assertSee('name="msvalidate.01" content="bing-verify-xyz789"', false)
+                ->assertSee('<link rel="icon" href="'.asset($faviconPath).'"', false)
+                ->assertSee('<link rel="canonical" href="'.route('home').'"', false)
+                ->assertSee('property="og:title" content="Shivams WhatsApp Catalog"', false)
+                ->assertSee('property="og:image" content="'.asset($ogPath).'"', false)
+                ->assertSee('name="twitter:site" content="@shivamsglobe"', false)
+                ->assertSee('name="twitter:title" content="Shivams Official X Showcase"', false)
+                ->assertSee('name="twitter:image" content="'.asset($twPath).'"', false)
+                ->assertSee('"@type":"Organization"', false)
+                ->assertSee('"@type":"WebSite"', false);
+
+            // Product page auto-overrides + custom meta_title/meta_description & Schema.org Product JSON-LD
+            $activeProduct->update([
+                'meta_title' => 'Custom Product SEO Title',
+                'meta_description' => 'Custom Product WhatsApp & Google snippet description.',
+            ]);
+
+            $pdRes = $this->get(route('products.show', $activeProduct->slug))->assertStatus(200);
+            $pdRes->assertSee('<title>Custom Product SEO Title</title>', false)
+                ->assertSee('content="Custom Product WhatsApp &amp; Google snippet description."', false)
+                ->assertSee('property="og:type" content="product"', false)
+                ->assertSee('<link rel="canonical" href="'.route('products.show', $activeProduct->slug).'"', false)
+                ->assertSee('"@type":"Product"', false)
+                ->assertSee('"@type":"BreadcrumbList"', false);
+
+            // Dynamic XML Sitemap includes active products & categories, excludes inactive products
+            $sitemapRes = $this->get(route('seo.sitemap'))->assertStatus(200);
+            $this->assertStringContainsString('xml', (string) $sitemapRes->headers->get('Content-Type'));
+            $sitemapXml = $sitemapRes->getContent();
+            $this->assertStringContainsString(route('home'), $sitemapXml);
+            $this->assertStringContainsString(route('categories.show', $category->slug), $sitemapXml);
+            $this->assertStringContainsString(route('products.show', $activeProduct->slug), $sitemapXml);
+            $this->assertStringNotContainsString(route('products.show', $inactiveProduct->slug), $sitemapXml);
+
+            // Dynamic robots.txt serves Sitemap URL and switches to Disallow: / on noindex
+            $robotsRes = $this->get(route('seo.robots'))->assertStatus(200);
+            $this->assertStringContainsString('Sitemap: '.url('/sitemap.xml'), $robotsRes->getContent());
+
+            SiteSetting::setValue('seo_robots_index', 'noindex', 'seo');
+            $robotsNoIndex = $this->get(route('seo.robots'))->assertStatus(200);
+            $this->assertStringContainsString('Disallow: /', $robotsNoIndex->getContent());
+            $this->get(route('home'))->assertStatus(200)->assertSee('content="noindex, nofollow"', false);
+        } finally {
+            foreach ([SiteSetting::getValue('site_favicon'), SiteSetting::getValue('og_image'), SiteSetting::getValue('twitter_image')] as $uploadedPath) {
+                if (! empty($uploadedPath) && File::exists(public_path(ltrim($uploadedPath, '/')))) {
+                    File::delete(public_path(ltrim($uploadedPath, '/')));
+                }
+            }
+        }
+    }
 }

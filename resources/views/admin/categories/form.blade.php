@@ -27,9 +27,17 @@
                                 <label>URL Slug (Auto-generated if blank)</label>
                                 <input type="text" name="slug" class="form-control" value="{{ old('slug', $category->slug) }}">
                             </div>
-                            <div class="col-12 form-group mb-0">
+                            <div class="col-12 form-group">
                                 <label>Description</label>
                                 <textarea name="description" rows="3" class="form-control">{{ old('description', $category->description) }}</textarea>
+                            </div>
+                            <div class="col-md-6 form-group mb-md-0">
+                                <label>SEO Meta Title (Optional)</label>
+                                <input type="text" name="meta_title" maxlength="180" class="form-control" value="{{ old('meta_title', $category->meta_title) }}" placeholder="Leave blank to auto-generate from category name">
+                            </div>
+                            <div class="col-md-6 form-group mb-0">
+                                <label>SEO Meta Description (Optional)</label>
+                                <input type="text" name="meta_description" maxlength="320" class="form-control" value="{{ old('meta_description', $category->meta_description) }}" placeholder="Recommended ~150-160 chars for Google & WhatsApp">
                             </div>
                         </div>
                     </div>

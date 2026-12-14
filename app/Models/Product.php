@@ -38,6 +38,8 @@ class Product extends Model
         'is_hot',
         'is_active',
         'sort_order',
+        'meta_title',
+        'meta_description',
     ];
 
     /**

@@ -31,6 +31,7 @@
 @endphp
 
 @section('title', 'About Us — ' . $siteName . ' Mobile Accessories')
+@section('canonical_url', route('about'))
 
 @section('content')
     <div class="shv-container shv-about-page">

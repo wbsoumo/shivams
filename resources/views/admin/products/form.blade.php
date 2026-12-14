@@ -176,6 +176,28 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Card: Search Engine & Social Share SEO (Optional) -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-search text-danger"></i> SEO &amp; Social Share Overrides (Optional)</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <label>Custom Meta Title</label>
+                                <input type="text" name="meta_title" maxlength="180" class="form-control"
+                                    value="{{ old('meta_title', $product->meta_title) }}"
+                                    placeholder="Leave blank to use {{ $product->name ?: 'Product Name' }} automatically">
+                            </div>
+                            <div class="col-md-12 form-group mb-0">
+                                <label>Custom Meta / WhatsApp / X Description</label>
+                                <textarea name="meta_description" rows="2" maxlength="320" class="form-control"
+                                    placeholder="Leave blank to use Short Description / Full Description automatically">{{ old('meta_description', $product->meta_description) }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Right Sidebar Column (4 cols) -->
