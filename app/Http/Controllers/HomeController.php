@@ -46,6 +46,7 @@ class HomeController extends Controller
 
         $products = $productsQuery
             ->paginate(12)
+            ->onEachSide(1)
             ->withQueryString();
 
         if ($request->header('X-Home-Products-Partial') === '1') {

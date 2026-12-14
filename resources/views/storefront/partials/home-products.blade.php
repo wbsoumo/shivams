@@ -52,7 +52,7 @@
     </div>
 
     @if($products->hasPages())
-        <div class="mt-3 mb-0 d-flex justify-content-center">
+        <div class="mt-3 mb-0 d-flex justify-content-center w-100">
             {{ $products->fragment('home-products')->links('vendor.pagination.shivams') }}
         </div>
     @endif

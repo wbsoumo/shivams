@@ -114,7 +114,7 @@ class CatalogController extends Controller
             default => $baseQuery->ordered(),
         };
 
-        $products = $baseQuery->paginate(12)->withQueryString();
+        $products = $baseQuery->paginate(12)->onEachSide(1)->withQueryString();
 
         return view('storefront.products.index', [
             'products' => $products,
@@ -171,7 +171,7 @@ class CatalogController extends Controller
             default => $query->ordered(),
         };
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(12)->onEachSide(1)->withQueryString();
         $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
 
         return view('storefront.products.index', [
@@ -212,7 +212,7 @@ class CatalogController extends Controller
             default => $query->ordered(),
         };
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(12)->onEachSide(1)->withQueryString();
         $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
 
         return view('storefront.products.index', [
