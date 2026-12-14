@@ -156,15 +156,15 @@ class CatalogController extends Controller
             $query->where('is_new_launch', true);
         }
 
+        $searchTerm = null;
         if ($request->filled('q')) {
-            $term = trim((string) $request->input('q'));
-            $query->where(function ($sub) use ($term): void {
-                $sub->where('name', 'like', "%{$term}%")
-                    ->orWhere('sku', 'like', "%{$term}%")
-                    ->orWhere('model_number', 'like', "%{$term}%")
-                    ->orWhere('short_description', 'like', "%{$term}%");
+            $searchTerm = trim((string) $request->input('q'));
+            $query->where(function ($sub) use ($searchTerm): void {
+                $sub->where('name', 'like', "%{$searchTerm}%")
+                    ->orWhere('sku', 'like', "%{$searchTerm}%")
+                    ->orWhere('model_number', 'like', "%{$searchTerm}%")
+                    ->orWhere('short_description', 'like', "%{$searchTerm}%");
             });
-            $this->visitorTracking->recordActivity($request, 'search', 'Searched: '.$term, null, $selectedCategory?->id ?? null, ['q' => $term]);
         }
 
         $sort = (string) $request->input('sort', 'latest');
@@ -176,6 +176,19 @@ class CatalogController extends Controller
         };
 
         $products = $query->paginate(12)->onEachSide(1)->withQueryString();
+        if ($searchTerm !== null) {
+            try {
+                $this->visitorTracking->recordActivity(
+                    $request,
+                    'search',
+                    'Searched: '.$searchTerm,
+                    null,
+                    $selectedCategory?->id ?? null,
+                    ['q' => $searchTerm, 'results_count' => $products->total()]
+                );
+            } catch (\Throwable) {
+            }
+        }
         $categories = Category::query()->active()->withCount(['products' => fn ($q) => $q->where('is_active', true)])->get();
 
         return view('storefront.products.index', [

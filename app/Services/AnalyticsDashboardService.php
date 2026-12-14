@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -60,6 +61,48 @@ class AnalyticsDashboardService
             'title' => 'Conversion Funnel',
             'subtitle' => 'Visitors → Product Views → Add to Cart → Checkout → Orders',
             'icon' => 'fa-filter',
+            'color' => '#7C3AED',
+        ],
+        'top_buyers' => [
+            'title' => 'Top Wholesale Buyers & Repeat Customers',
+            'subtitle' => 'Customers ranked by order frequency, pieces ordered, AOV & revenue',
+            'icon' => 'fa-crown',
+            'color' => '#B45309',
+        ],
+        'low_conversion_products' => [
+            'title' => 'High-Interest / Low-Conversion Products',
+            'subtitle' => 'Products with high views & watch time but low cart adds or zero orders',
+            'icon' => 'fa-exclamation-circle',
+            'color' => '#E11D48',
+        ],
+        'search_queries' => [
+            'title' => 'Top Search Queries & Zero-Result Searches',
+            'subtitle' => 'What models/SKUs buyers search for & unmet demand with 0 results',
+            'icon' => 'fa-search',
+            'color' => '#2563EB',
+        ],
+        'cart_abandonment' => [
+            'title' => 'Cart Abandonment & Active Open Carts',
+            'subtitle' => 'Users & guests with items sitting in cart awaiting order submission',
+            'icon' => 'fa-shopping-cart',
+            'color' => '#EA580C',
+        ],
+        'city_breakdown' => [
+            'title' => 'City-Level Demand Drilldown',
+            'subtitle' => 'City-by-city visitors, views & average engagement within states',
+            'icon' => 'fa-city',
+            'color' => '#0D9488',
+        ],
+        'new_vs_returning' => [
+            'title' => 'New vs Returning Visitors Cohort',
+            'subtitle' => 'First-time visitors vs returning buyers across your selected period',
+            'icon' => 'fa-user-friends',
+            'color' => '#4F46E5',
+        ],
+        'price_access_conversions' => [
+            'title' => 'Price Access Requests vs Orders',
+            'subtitle' => 'Price access approvals, pending requests & conversion into orders',
+            'icon' => 'fa-key',
             'color' => '#7C3AED',
         ],
     ];
@@ -197,6 +240,27 @@ class AnalyticsDashboardService
         }
         if (in_array('conversion_funnel', $enabledAddons, true)) {
             $addonsData['conversion_funnel'] = $this->computeConversionFunnel(clone $baseQuery, $filters);
+        }
+        if (in_array('top_buyers', $enabledAddons, true)) {
+            $addonsData['top_buyers'] = $this->computeTopBuyers($filters);
+        }
+        if (in_array('low_conversion_products', $enabledAddons, true)) {
+            $addonsData['low_conversion_products'] = $this->computeLowConversionProducts(clone $baseQuery, $filters);
+        }
+        if (in_array('search_queries', $enabledAddons, true)) {
+            $addonsData['search_queries'] = $this->computeSearchQueries($filters);
+        }
+        if (in_array('cart_abandonment', $enabledAddons, true)) {
+            $addonsData['cart_abandonment'] = $this->computeCartAbandonment($filters);
+        }
+        if (in_array('city_breakdown', $enabledAddons, true)) {
+            $addonsData['city_breakdown'] = $this->computeCityBreakdown(clone $baseQuery);
+        }
+        if (in_array('new_vs_returning', $enabledAddons, true)) {
+            $addonsData['new_vs_returning'] = $this->computeNewVsReturning(clone $baseQuery, $filters);
+        }
+        if (in_array('price_access_conversions', $enabledAddons, true)) {
+            $addonsData['price_access_conversions'] = $this->computePriceAccessConversions($filters);
         }
 
         return [
@@ -840,6 +904,440 @@ class AnalyticsDashboardService
             ['stage' => 'Added to Cart', 'count' => $cartAdders, 'pct' => round(($cartAdders / $top) * 100, 1)],
             ['stage' => 'Reached Checkout', 'count' => $checkoutVisitors, 'pct' => round(($checkoutVisitors / $top) * 100, 1)],
             ['stage' => 'Orders Placed', 'count' => $ordersPlaced, 'pct' => round(($ordersPlaced / $top) * 100, 1)],
+        ];
+    }
+
+    /**
+     * Add-On 7: Top Wholesale Buyers & Repeat Customers.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array<string, mixed>>
+     */
+    private function computeTopBuyers(array $filters): array
+    {
+        $ordersQuery = Order::query()
+            ->with('user:id,name,shop_name,mobile,city,state')
+            ->whereBetween('created_at', [$filters['start'], $filters['end']]);
+
+        if (($filters['user_id'] ?? '') !== '') {
+            $ordersQuery->where('user_id', (int) $filters['user_id']);
+        }
+        if (($filters['state'] ?? '') !== '') {
+            $ordersQuery->whereRaw('LOWER(COALESCE(state, "")) = ?', [strtolower((string) $filters['state'])]);
+        }
+
+        $orders = $ordersQuery->orderByDesc('created_at')->get();
+        if ($orders->isEmpty()) {
+            return [];
+        }
+
+        $grouped = $orders->groupBy(fn (Order $o): string => $o->user_id ? 'u:'.$o->user_id : 'm:'.$o->mobile);
+
+        return $grouped->map(function ($userOrders): array {
+            /** @var Order $latest */
+            $latest = $userOrders->first();
+            $user = $latest->user;
+            $ordersCount = $userOrders->count();
+            $totalQty = (int) $userOrders->sum('total_quantity');
+            $totalValue = round((float) $userOrders->sum('total_amount'), 2);
+            $location = trim(implode(', ', array_filter([
+                (string) ($latest->city ?: ($user?->city ?? '')),
+                (string) ($latest->state ?: ($user?->state ?? '')),
+            ]))) ?: '—';
+
+            return [
+                'user_id' => $latest->user_id,
+                'customer_name' => $user?->name ?? $latest->customer_name,
+                'shop_name' => $user?->shop_name ?? ($latest->shop_name ?: '—'),
+                'mobile' => $user?->mobile ?? $latest->mobile,
+                'location' => $location,
+                'orders_count' => $ordersCount,
+                'is_repeat' => $ordersCount > 1,
+                'total_quantity' => $totalQty,
+                'total_value' => $totalValue,
+                'avg_order_value' => $ordersCount > 0 ? round($totalValue / $ordersCount, 2) : 0.0,
+                'last_order_at' => $latest->created_at?->format('d M Y, h:i A') ?? '—',
+            ];
+        })
+            ->sortByDesc('total_quantity')
+            ->sortByDesc('orders_count')
+            ->take(25)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Add-On 8: High-Interest / Low-Conversion Products (high views/time, low or zero orders).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array<string, mixed>>
+     */
+    private function computeLowConversionProducts(Builder $query, array $filters): array
+    {
+        $viewRows = (clone $query)
+            ->whereNotNull('product_id')
+            ->selectRaw('product_id, COUNT(*) as views, COUNT(DISTINCT visitor_id) as viewers, COALESCE(SUM(duration_seconds), 0) as total_duration, COALESCE(AVG(duration_seconds), 0) as avg_duration')
+            ->groupBy('product_id')
+            ->orderByDesc('views')
+            ->limit(40)
+            ->get();
+
+        if ($viewRows->isEmpty()) {
+            return [];
+        }
+
+        $productIds = $viewRows->pluck('product_id')->all();
+        $productsById = Product::query()->with('category')->whereIn('id', $productIds)->get()->keyBy('id');
+
+        $cartCounts = VisitorActivity::query()
+            ->where('event_type', 'add_to_cart')
+            ->whereIn('product_id', $productIds)
+            ->whereBetween('occurred_at', [$filters['start'], $filters['end']])
+            ->selectRaw('product_id, COUNT(*) as cart_adds')
+            ->groupBy('product_id')
+            ->pluck('cart_adds', 'product_id');
+
+        $orderedQtyByProduct = OrderItem::query()
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->whereIn('order_items.product_id', $productIds)
+            ->whereBetween('orders.created_at', [$filters['start'], $filters['end']])
+            ->selectRaw('order_items.product_id, COALESCE(SUM(order_items.quantity), 0) as ordered_qty, COUNT(DISTINCT order_items.order_id) as orders_count')
+            ->groupBy('order_items.product_id')
+            ->get()
+            ->keyBy('product_id');
+
+        return $viewRows->map(function ($row) use ($productsById, $cartCounts, $orderedQtyByProduct): array {
+            $product = $productsById->get($row->product_id);
+            $ord = $orderedQtyByProduct->get($row->product_id);
+            $views = (int) $row->views;
+            $viewers = max(1, (int) $row->viewers);
+            $cartAdds = (int) ($cartCounts[$row->product_id] ?? 0);
+            $ordersCount = (int) ($ord->orders_count ?? 0);
+            $orderedQty = (int) ($ord->ordered_qty ?? 0);
+
+            return [
+                'product_id' => (int) $row->product_id,
+                'name' => $product?->name ?? 'Product #'.$row->product_id,
+                'sku' => $product?->sku ?? '—',
+                'category' => $product?->category?->name ?? 'Uncategorized',
+                'stock' => (int) ($product?->stock ?? 0),
+                'views' => $views,
+                'viewers' => (int) $row->viewers,
+                'avg_duration' => (int) round((float) $row->avg_duration),
+                'cart_adds' => $cartAdds,
+                'orders_count' => $ordersCount,
+                'ordered_qty' => $orderedQty,
+                'conversion_pct' => round(($ordersCount / $viewers) * 100, 1),
+            ];
+        })
+            ->sortBy([
+                ['orders_count', 'asc'],
+                ['conversion_pct', 'asc'],
+                ['views', 'desc'],
+            ])
+            ->take(20)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Add-On 9: Top Search Queries & Zero-Result Searches.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array<string, mixed>>
+     */
+    private function computeSearchQueries(array $filters): array
+    {
+        $query = VisitorActivity::query()
+            ->where('event_type', 'search')
+            ->whereBetween('occurred_at', [$filters['start'], $filters['end']]);
+
+        if (($filters['state'] ?? '') !== '') {
+            $query->where('state_name', $filters['state']);
+        }
+        if (($filters['device'] ?? '') !== '') {
+            $query->where('device_type', $filters['device']);
+        }
+        if (($filters['user_id'] ?? '') !== '') {
+            $query->where('user_id', (int) $filters['user_id']);
+        }
+        if (($filters['visitor_id'] ?? '') !== '') {
+            $query->where('visitor_id', $filters['visitor_id']);
+        }
+
+        $events = $query->orderByDesc('occurred_at')->get();
+        if ($events->isEmpty()) {
+            return [];
+        }
+
+        $buckets = [];
+        foreach ($events as $event) {
+            $meta = is_array($event->metadata) ? $event->metadata : [];
+            $term = trim((string) ($meta['q'] ?? preg_replace('/^Searched:\s*/i', '', (string) $event->event_label)));
+            if ($term === '') {
+                continue;
+            }
+            $key = strtolower($term);
+            $resultsCount = isset($meta['results_count']) && is_numeric($meta['results_count'])
+                ? (int) $meta['results_count']
+                : null;
+
+            if (! isset($buckets[$key])) {
+                $buckets[$key] = [
+                    'query' => $term,
+                    'searches_count' => 0,
+                    'searchers' => [],
+                    'zero_result_count' => 0,
+                    'last_results_count' => $resultsCount,
+                    'last_searched_at' => $event->occurred_at?->format('d M Y, h:i A') ?? '—',
+                ];
+            }
+
+            $buckets[$key]['searches_count']++;
+            $buckets[$key]['searchers'][$event->visitor_id] = true;
+            if ($resultsCount === 0) {
+                $buckets[$key]['zero_result_count']++;
+            }
+        }
+
+        return collect($buckets)
+            ->map(fn (array $b): array => [
+                'query' => $b['query'],
+                'searches_count' => $b['searches_count'],
+                'unique_searchers' => count($b['searchers']),
+                'zero_result_count' => $b['zero_result_count'],
+                'last_results_count' => $b['last_results_count'],
+                'last_searched_at' => $b['last_searched_at'],
+            ])
+            ->sortByDesc('searches_count')
+            ->take(25)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Add-On 10: Cart Abandonment & Active Open Carts.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array<string, mixed>>
+     */
+    private function computeCartAbandonment(array $filters): array
+    {
+        $cartQuery = Cart::query()
+            ->with(['user:id,name,shop_name,mobile,city,state', 'items.product:id,name,sku,price'])
+            ->whereHas('items')
+            ->where('updated_at', '<=', $filters['end']);
+
+        if (($filters['user_id'] ?? '') !== '') {
+            $cartQuery->where('user_id', (int) $filters['user_id']);
+        }
+        if (($filters['state'] ?? '') !== '') {
+            $stateLower = strtolower((string) $filters['state']);
+            $cartQuery->whereHas('user', fn (Builder $uq) => $uq->whereRaw('LOWER(COALESCE(state, "")) = ?', [$stateLower]));
+        }
+
+        return $cartQuery
+            ->orderByDesc('updated_at')
+            ->limit(25)
+            ->get()
+            ->map(function (Cart $cart): array {
+                $user = $cart->user;
+                $items = $cart->items->filter(fn ($i) => $i->product !== null);
+                $totalQty = (int) $items->sum('quantity');
+                $estValue = round((float) $items->sum(fn ($i): float => ((float) ($i->product?->price ?? 0)) * (int) $i->quantity), 2);
+                $topItems = $items->take(3)->map(fn ($i): string => ($i->product?->name ?? 'Item').' ('.$i->quantity.')')->implode(', ');
+                $location = $user
+                    ? (trim(implode(', ', array_filter([(string) ($user->city ?? ''), (string) ($user->state ?? '')]))) ?: '—')
+                    : '—';
+
+                return [
+                    'cart_id' => $cart->id,
+                    'user_id' => $user?->id,
+                    'customer_name' => $user ? $user->name : 'Guest Session',
+                    'shop_name' => $user?->shop_name ?? '—',
+                    'mobile' => $user?->mobile ?? '—',
+                    'location' => $location,
+                    'items_count' => $items->count(),
+                    'total_quantity' => $totalQty,
+                    'estimated_value' => $estValue,
+                    'top_items' => $topItems !== '' ? $topItems : '—',
+                    'updated_at' => $cart->updated_at?->format('d M Y, h:i A') ?? '—',
+                ];
+            })
+            ->filter(fn (array $row): bool => $row['items_count'] > 0)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Add-On 11: City-Level Demand Drilldown within States.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function computeCityBreakdown(Builder $query): array
+    {
+        return (clone $query)
+            ->whereNotNull('city_name')
+            ->where('city_name', '!=', '')
+            ->selectRaw('city_name, COALESCE(state_name, "—") as state_label, COUNT(*) as views, COUNT(DISTINCT visitor_id) as visitors, COALESCE(SUM(duration_seconds), 0) as total_duration, COALESCE(AVG(duration_seconds), 0) as avg_duration')
+            ->groupBy('city_name', 'state_label')
+            ->orderByDesc('visitors')
+            ->orderByDesc('views')
+            ->limit(30)
+            ->get()
+            ->map(fn ($r): array => [
+                'city' => (string) $r->city_name,
+                'state' => (string) $r->state_label,
+                'visitors' => (int) $r->visitors,
+                'views' => (int) $r->views,
+                'total_duration' => (int) $r->total_duration,
+                'avg_duration' => (int) round((float) $r->avg_duration),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Add-On 12: New vs Returning Visitors Cohort.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    private function computeNewVsReturning(Builder $query, array $filters): array
+    {
+        $periodRows = (clone $query)->get(['visitor_id', 'duration_seconds', 'viewed_at']);
+        if ($periodRows->isEmpty()) {
+            return [
+                'new_visitors' => 0,
+                'returning_visitors' => 0,
+                'new_pct' => 0.0,
+                'returning_pct' => 0.0,
+                'new_views' => 0,
+                'returning_views' => 0,
+                'new_avg_duration' => 0,
+                'returning_avg_duration' => 0,
+                'series' => [],
+            ];
+        }
+
+        $visitorIds = $periodRows->pluck('visitor_id')->unique()->values()->all();
+        $priorVisitorSet = VisitorPageView::query()
+            ->whereIn('visitor_id', $visitorIds)
+            ->where('viewed_at', '<', $filters['start'])
+            ->distinct()
+            ->pluck('visitor_id')
+            ->flip()
+            ->all();
+
+        $newVisitors = [];
+        $returningVisitors = [];
+        $newViews = 0;
+        $returningViews = 0;
+        $newDurSum = 0;
+        $returningDurSum = 0;
+        $buckets = [];
+        $granularity = $filters['granularity'] ?? 'daily';
+
+        foreach ($periodRows as $row) {
+            $isReturning = isset($priorVisitorSet[$row->visitor_id]);
+            if ($isReturning) {
+                $returningVisitors[$row->visitor_id] = true;
+                $returningViews++;
+                $returningDurSum += (int) $row->duration_seconds;
+            } else {
+                $newVisitors[$row->visitor_id] = true;
+                $newViews++;
+                $newDurSum += (int) $row->duration_seconds;
+            }
+
+            if ($row->viewed_at) {
+                [$bKey, $bLabel] = $this->bucketKeyAndLabel($row->viewed_at, $granularity);
+                if (! isset($buckets[$bKey])) {
+                    $buckets[$bKey] = ['label' => $bLabel, 'new_set' => [], 'ret_set' => []];
+                }
+                if ($isReturning) {
+                    $buckets[$bKey]['ret_set'][$row->visitor_id] = true;
+                } else {
+                    $buckets[$bKey]['new_set'][$row->visitor_id] = true;
+                }
+            }
+        }
+
+        $newCount = count($newVisitors);
+        $retCount = count($returningVisitors);
+        $totalCohorts = max(1, $newCount + $retCount);
+
+        $series = array_values(array_map(fn (array $b): array => [
+            'label' => $b['label'],
+            'new_visitors' => count($b['new_set']),
+            'returning_visitors' => count($b['ret_set']),
+        ], $buckets));
+
+        return [
+            'new_visitors' => $newCount,
+            'returning_visitors' => $retCount,
+            'new_pct' => round(($newCount / $totalCohorts) * 100, 1),
+            'returning_pct' => round(($retCount / $totalCohorts) * 100, 1),
+            'new_views' => $newViews,
+            'returning_views' => $returningViews,
+            'new_avg_duration' => $newViews > 0 ? (int) round($newDurSum / $newViews) : 0,
+            'returning_avg_duration' => $returningViews > 0 ? (int) round($returningDurSum / $returningViews) : 0,
+            'series' => $series,
+        ];
+    }
+
+    /**
+     * Add-On 13: Price Access Requests vs Order Conversions.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    private function computePriceAccessConversions(array $filters): array
+    {
+        $userQuery = User::query()
+            ->where('role', 'customer')
+            ->whereNotNull('price_access_requested_at')
+            ->whereBetween('price_access_requested_at', [$filters['start'], $filters['end']]);
+
+        if (($filters['user_id'] ?? '') !== '') {
+            $userQuery->where('id', (int) $filters['user_id']);
+        }
+        if (($filters['state'] ?? '') !== '') {
+            $userQuery->whereRaw('LOWER(COALESCE(state, "")) = ?', [strtolower((string) $filters['state'])]);
+        }
+
+        $requesters = $userQuery
+            ->withCount('orders')
+            ->withSum('orders', 'total_amount')
+            ->orderByDesc('price_access_requested_at')
+            ->limit(40)
+            ->get();
+
+        $requested = $requesters->count();
+        $approved = $requesters->where('price_access', true)->count();
+        $pending = $requested - $approved;
+        $converted = $requesters->filter(fn (User $u): bool => (int) ($u->orders_count ?? 0) > 0)->count();
+
+        return [
+            'summary' => [
+                'requested' => $requested,
+                'approved' => $approved,
+                'pending' => $pending,
+                'converted' => $converted,
+                'conversion_pct' => $requested > 0 ? round(($converted / $requested) * 100, 1) : 0.0,
+            ],
+            'rows' => $requesters->map(fn (User $u): array => [
+                'user_id' => $u->id,
+                'name' => $u->name,
+                'shop_name' => $u->shop_name ?: '—',
+                'mobile' => $u->mobile ?: '—',
+                'state' => $u->state ?: '—',
+                'status' => $u->price_access ? 'Approved' : 'Pending',
+                'price_tier' => strtoupper((string) ($u->price_tier ?: 'wp')),
+                'requested_at' => $u->price_access_requested_at?->format('d M Y, h:i A') ?? '—',
+                'orders_count' => (int) ($u->orders_count ?? 0),
+                'total_value' => round((float) ($u->orders_sum_total_amount ?? 0), 2),
+            ])->values()->all(),
         ];
     }
 

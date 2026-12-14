@@ -384,6 +384,129 @@ class AnalyticsExportService
             ];
         }
 
+        if (isset($addons['top_buyers'])) {
+            $sections[] = [
+                'sheet' => 'Top Wholesale Buyers',
+                'title' => 'Top Wholesale Buyers & Repeat Customers',
+                'headers' => ['Customer', 'Shop Name', 'Mobile', 'Location', 'Orders', 'Total Qty', 'Avg Order Value', 'Total Value', 'Last Order'],
+                'rows' => array_map(fn (array $b): array => [
+                    $b['customer_name'],
+                    $b['shop_name'],
+                    $b['mobile'],
+                    $b['location'],
+                    (int) $b['orders_count'],
+                    (int) $b['total_quantity'],
+                    (float) $b['avg_order_value'],
+                    (float) $b['total_value'],
+                    $b['last_order_at'],
+                ], $addons['top_buyers']),
+            ];
+        }
+
+        if (isset($addons['low_conversion_products'])) {
+            $sections[] = [
+                'sheet' => 'Low Conversion Products',
+                'title' => 'High-Interest / Low-Conversion Products',
+                'headers' => ['Product', 'SKU', 'Category', 'Stock', 'Viewers', 'Views', 'Avg Time (s)', 'Cart Adds', 'Orders', 'Conversion (%)'],
+                'rows' => array_map(fn (array $l): array => [
+                    $l['name'],
+                    $l['sku'],
+                    $l['category'],
+                    (int) $l['stock'],
+                    (int) $l['viewers'],
+                    (int) $l['views'],
+                    (int) $l['avg_duration'],
+                    (int) $l['cart_adds'],
+                    (int) $l['orders_count'],
+                    (float) $l['conversion_pct'],
+                ], $addons['low_conversion_products']),
+            ];
+        }
+
+        if (isset($addons['search_queries'])) {
+            $sections[] = [
+                'sheet' => 'Search Queries',
+                'title' => 'Top Search Queries & Zero-Result Searches',
+                'headers' => ['Search Query', 'Total Searches', 'Unique Searchers', 'Zero-Result Hits', 'Last Result Count', 'Last Searched'],
+                'rows' => array_map(fn (array $q): array => [
+                    $q['query'],
+                    (int) $q['searches_count'],
+                    (int) $q['unique_searchers'],
+                    (int) $q['zero_result_count'],
+                    $q['last_results_count'] !== null ? (int) $q['last_results_count'] : '—',
+                    $q['last_searched_at'],
+                ], $addons['search_queries']),
+            ];
+        }
+
+        if (isset($addons['cart_abandonment'])) {
+            $sections[] = [
+                'sheet' => 'Open Carts',
+                'title' => 'Cart Abandonment & Active Open Carts',
+                'headers' => ['Customer', 'Shop Name', 'Mobile', 'Location', 'Items', 'Total Qty', 'Est. Value', 'Top Items', 'Last Updated'],
+                'rows' => array_map(fn (array $c): array => [
+                    $c['customer_name'],
+                    $c['shop_name'],
+                    $c['mobile'],
+                    $c['location'],
+                    (int) $c['items_count'],
+                    (int) $c['total_quantity'],
+                    (float) $c['estimated_value'],
+                    $c['top_items'],
+                    $c['updated_at'],
+                ], $addons['cart_abandonment']),
+            ];
+        }
+
+        if (isset($addons['city_breakdown'])) {
+            $sections[] = [
+                'sheet' => 'City Breakdown',
+                'title' => 'City-Level Demand Drilldown',
+                'headers' => ['City', 'State', 'Visitors', 'Views', 'Avg Time (s)', 'Total Time (s)'],
+                'rows' => array_map(fn (array $c): array => [
+                    $c['city'],
+                    $c['state'],
+                    (int) $c['visitors'],
+                    (int) $c['views'],
+                    (int) $c['avg_duration'],
+                    (int) $c['total_duration'],
+                ], $addons['city_breakdown']),
+            ];
+        }
+
+        if (isset($addons['new_vs_returning'])) {
+            $nvr = $addons['new_vs_returning'];
+            $sections[] = [
+                'sheet' => 'New vs Returning',
+                'title' => 'New vs Returning Visitors Cohort',
+                'headers' => ['Cohort', 'Unique Visitors', 'Share (%)', 'Page Views', 'Avg Time (s)'],
+                'rows' => [
+                    ['New Visitors', (int) ($nvr['new_visitors'] ?? 0), (float) ($nvr['new_pct'] ?? 0), (int) ($nvr['new_views'] ?? 0), (int) ($nvr['new_avg_duration'] ?? 0)],
+                    ['Returning Visitors', (int) ($nvr['returning_visitors'] ?? 0), (float) ($nvr['returning_pct'] ?? 0), (int) ($nvr['returning_views'] ?? 0), (int) ($nvr['returning_avg_duration'] ?? 0)],
+                ],
+            ];
+        }
+
+        if (isset($addons['price_access_conversions'])) {
+            $pac = $addons['price_access_conversions'];
+            $sections[] = [
+                'sheet' => 'Price Access Funnel',
+                'title' => 'Price Access Requests vs Orders',
+                'headers' => ['Customer', 'Shop Name', 'Mobile', 'State', 'Status', 'Tier', 'Requested At', 'Orders', 'Order Value'],
+                'rows' => array_map(fn (array $p): array => [
+                    $p['name'],
+                    $p['shop_name'],
+                    $p['mobile'],
+                    $p['state'],
+                    $p['status'],
+                    $p['price_tier'],
+                    $p['requested_at'],
+                    (int) $p['orders_count'],
+                    (float) $p['total_value'],
+                ], $pac['rows'] ?? []),
+            ];
+        }
+
         return $sections;
     }
 }

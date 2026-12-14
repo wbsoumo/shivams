@@ -2453,11 +2453,49 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('State: Maharashtra')
             ->assertSee($product->sku);
 
-        // 5. Add-On Data panels (including Most Ordered Products, Who Viewed Most Time, User Activity Explorer, etc.)
+        // Additional user with price access request, zero-result search, and open cart for the 7 new Add-On panels
+        $prospect = User::factory()->create([
+            'name' => 'Amit Wholesale',
+            'mobile' => '9822334455',
+            'shop_name' => 'Amit Telecom',
+            'state' => 'Bihar',
+            'city' => 'Patna',
+            'price_access' => false,
+            'price_access_requested_at' => now(),
+        ]);
+
+        $this->actingAs($prospect)
+            ->withCookie('shv_vid', 'vid-amit-br')
+            ->withHeaders(['CF-Region' => 'Bihar', 'CF-IPCity' => 'Patna'])
+            ->get(route('products.index', ['q' => 'NonExistentModel999']))
+            ->assertStatus(200);
+
+        $this->actingAs($prospect)
+            ->withCredentials()
+            ->withCookie('shv_vid', 'vid-amit-br')
+            ->postJson(route('cart.add'), ['product_id' => $product->id, 'quantity' => 3])
+            ->assertStatus(200);
+
+        // 5. All Add-On Data panels (original + Most Ordered Products + 7 new Add-On datasets)
         $this->actingAs($admin)
             ->get(route('admin.analytics.index', [
                 'range' => 'monthly',
-                'addons' => ['top_time_users', 'user_activity', 'most_ordered_products', 'category_interest', 'hourly_traffic', 'traffic_sources', 'conversion_funnel'],
+                'addons' => [
+                    'top_time_users',
+                    'user_activity',
+                    'most_ordered_products',
+                    'category_interest',
+                    'hourly_traffic',
+                    'traffic_sources',
+                    'conversion_funnel',
+                    'top_buyers',
+                    'low_conversion_products',
+                    'search_queries',
+                    'cart_abandonment',
+                    'city_breakdown',
+                    'new_vs_returning',
+                    'price_access_conversions',
+                ],
             ]))
             ->assertStatus(200)
             ->assertSee('Add-On: Who Viewed Most Time')
@@ -2468,9 +2506,20 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('Add-On: Category Interest')
             ->assertSee('Add-On: Peak Hours (24h)')
             ->assertSee('Add-On: Traffic Sources')
-            ->assertSee('Add-On: Conversion Funnel');
+            ->assertSee('Add-On: Conversion Funnel')
+            ->assertSee('Add-On: Top Wholesale Buyers')
+            ->assertSee('Add-On: High-Interest / Low-Conversion Products')
+            ->assertSee('Add-On: Top &amp; Zero-Result Searches', false)
+            ->assertSee('NonExistentModel999')
+            ->assertSee('Add-On: Cart Abandonment &amp; Active Open Carts', false)
+            ->assertSee('Amit Wholesale')
+            ->assertSee('Add-On: City-Level Demand')
+            ->assertSee('Mumbai')
+            ->assertSee('Patna')
+            ->assertSee('Add-On: New vs Returning Visitors')
+            ->assertSee('Add-On: Price Access Requests vs Orders');
 
-        // 6. Export Analytics in XLSX (with all add-on sheets including Most Ordered Products), CSV, PDF, XLS, and JSON
+        // 6. Export Analytics in XLSX (with all 14 add-on sheets), CSV, PDF, XLS, and JSON
         $xlsxRes = $this->actingAs($admin)
             ->get(route('admin.analytics.export', [
                 'format' => 'xlsx',
@@ -2485,6 +2534,13 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertContains('Top Time Users', $sheetTitles);
         $this->assertContains('User Activity', $sheetTitles);
         $this->assertContains('Most Ordered Products', $sheetTitles);
+        $this->assertContains('Top Wholesale Buyers', $sheetTitles);
+        $this->assertContains('Low Conversion Products', $sheetTitles);
+        $this->assertContains('Search Queries', $sheetTitles);
+        $this->assertContains('Open Carts', $sheetTitles);
+        $this->assertContains('City Breakdown', $sheetTitles);
+        $this->assertContains('New vs Returning', $sheetTitles);
+        $this->assertContains('Price Access Funnel', $sheetTitles);
 
         $this->actingAs($admin)
             ->get(route('admin.analytics.export', ['format' => 'csv', 'range' => 'weekly']))

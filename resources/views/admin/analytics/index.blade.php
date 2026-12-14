@@ -885,7 +885,308 @@
                 </div>
             </div>
         @endif
+
+        @if(isset($addons['search_queries']))
+            <div class="col-lg-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0"><i class="fas fa-search text-primary"></i> Add-On: Top &amp; Zero-Result Searches</h3>
+                        <button type="button" class="btn btn-xs btn-light border shv-remove-addon" data-addon="search_queries">&times; Remove</button>
+                    </div>
+                    <div class="card-body p-0 table-responsive" style="max-height: 360px; overflow-y: auto;">
+                        <table class="table table-sm table-hover mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>Search Query</th>
+                                    <th class="text-right">Searches</th>
+                                    <th class="text-right">Users</th>
+                                    <th class="text-right">0-Result</th>
+                                    <th class="text-right">Results</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($addons['search_queries'] as $sq)
+                                    <tr>
+                                        <td class="font-weight-bold text-dark">{{ $sq['query'] }}</td>
+                                        <td class="text-right tabular-nums font-weight-bold">{{ $sq['searches_count'] }}</td>
+                                        <td class="text-right tabular-nums">{{ $sq['unique_searchers'] }}</td>
+                                        <td class="text-right tabular-nums">
+                                            @if($sq['zero_result_count'] > 0)
+                                                <span class="badge badge-danger">{{ $sq['zero_result_count'] }}</span>
+                                            @else
+                                                0
+                                            @endif
+                                        </td>
+                                        <td class="text-right tabular-nums">{{ $sq['last_results_count'] !== null ? $sq['last_results_count'] : '—' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5" class="text-center py-4 text-muted">No product searches recorded in this period.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if(isset($addons['city_breakdown']))
+            <div class="col-lg-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0"><i class="fas fa-city" style="color: #0D9488;"></i> Add-On: City-Level Demand</h3>
+                        <button type="button" class="btn btn-xs btn-light border shv-remove-addon" data-addon="city_breakdown">&times; Remove</button>
+                    </div>
+                    <div class="card-body p-0 table-responsive" style="max-height: 360px; overflow-y: auto;">
+                        <table class="table table-sm table-hover mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>City</th>
+                                    <th>State</th>
+                                    <th class="text-right">Visitors</th>
+                                    <th class="text-right">Views</th>
+                                    <th class="text-right">Avg Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($addons['city_breakdown'] as $cb)
+                                    <tr>
+                                        <td class="font-weight-bold text-dark">{{ $cb['city'] }}</td>
+                                        <td>{{ $cb['state'] }}</td>
+                                        <td class="text-right tabular-nums font-weight-bold">{{ $cb['visitors'] }}</td>
+                                        <td class="text-right tabular-nums">{{ $cb['views'] }}</td>
+                                        <td class="text-right tabular-nums">{{ \App\Services\AnalyticsDashboardService::formatDuration($cb['avg_duration']) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5" class="text-center py-4 text-muted">No city-level location data recorded yet.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if(isset($addons['new_vs_returning']))
+            @php $nvr = $addons['new_vs_returning']; @endphp
+            <div class="col-lg-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0"><i class="fas fa-user-friends" style="color: #4F46E5;"></i> Add-On: New vs Returning Visitors</h3>
+                        <button type="button" class="btn btn-xs btn-light border shv-remove-addon" data-addon="new_vs_returning">&times; Remove</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center mb-3">
+                            <div class="col-6">
+                                <div class="p-2 rounded border bg-light">
+                                    <div class="small text-muted font-weight-bold">NEW VISITORS</div>
+                                    <div class="h4 font-weight-bold text-primary mb-0 tabular-nums">{{ $nvr['new_visitors'] }} <small class="text-muted">({{ $nvr['new_pct'] }}%)</small></div>
+                                    <div class="small text-muted">{{ $nvr['new_views'] }} views · Avg {{ \App\Services\AnalyticsDashboardService::formatDuration($nvr['new_avg_duration']) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 rounded border bg-light">
+                                    <div class="small text-muted font-weight-bold">RETURNING VISITORS</div>
+                                    <div class="h4 font-weight-bold text-danger mb-0 tabular-nums">{{ $nvr['returning_visitors'] }} <small class="text-muted">({{ $nvr['returning_pct'] }}%)</small></div>
+                                    <div class="small text-muted">{{ $nvr['returning_views'] }} views · Avg {{ \App\Services\AnalyticsDashboardService::formatDuration($nvr['returning_avg_duration']) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 12px; border-radius: 999px; background: #F1F5F9;">
+                            <div class="progress-bar" style="width: {{ min(100, $nvr['new_pct']) }}%; background: #4F46E5;" title="New {{ $nvr['new_pct'] }}%"></div>
+                            <div class="progress-bar" style="width: {{ min(100, $nvr['returning_pct']) }}%; background: #D91E2A;" title="Returning {{ $nvr['returning_pct'] }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
+
+    @if(isset($addons['top_buyers']))
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0"><i class="fas fa-crown text-warning"></i> Add-On: Top Wholesale Buyers &amp; Repeat Customers</h3>
+                <button type="button" class="btn btn-xs btn-light border shv-remove-addon" data-addon="top_buyers">&times; Remove</button>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-sm table-hover mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Customer &amp; Shop</th>
+                            <th>Mobile</th>
+                            <th>Location</th>
+                            <th class="text-right">Orders</th>
+                            <th class="text-right">Total Qty</th>
+                            <th class="text-right">Avg Order</th>
+                            <th class="text-right">Total Value</th>
+                            <th>Last Order</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($addons['top_buyers'] as $buyer)
+                            <tr>
+                                <td>
+                                    <div class="font-weight-bold text-dark">
+                                        {{ $buyer['customer_name'] }}
+                                        @if($buyer['is_repeat'])
+                                            <span class="badge badge-soft-success ml-1">Repeat</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-muted" style="font-size: 11px;">{{ $buyer['shop_name'] }}</div>
+                                </td>
+                                <td>{{ $buyer['mobile'] }}</td>
+                                <td>{{ $buyer['location'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold">{{ $buyer['orders_count'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold text-danger">{{ number_format($buyer['total_quantity']) }} pcs</td>
+                                <td class="text-right tabular-nums">₹{{ number_format($buyer['avg_order_value'], 2) }}</td>
+                                <td class="text-right tabular-nums font-weight-bold">₹{{ number_format($buyer['total_value'], 2) }}</td>
+                                <td class="text-nowrap">{{ $buyer['last_order_at'] }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="8" class="text-center py-4 text-muted">No orders placed in this period yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
+    @if(isset($addons['low_conversion_products']))
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0"><i class="fas fa-exclamation-circle text-danger"></i> Add-On: High-Interest / Low-Conversion Products</h3>
+                <button type="button" class="btn btn-xs btn-light border shv-remove-addon" data-addon="low_conversion_products">&times; Remove</button>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-sm table-hover mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th class="text-right">Stock</th>
+                            <th class="text-right">Views</th>
+                            <th class="text-right">Avg Time</th>
+                            <th class="text-right">Cart Adds</th>
+                            <th class="text-right">Orders</th>
+                            <th class="text-right">Conv. Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($addons['low_conversion_products'] as $lcp)
+                            <tr>
+                                <td>
+                                    <div class="font-weight-bold text-dark">{{ \Illuminate\Support\Str::limit($lcp['name'], 40) }}</div>
+                                    <code class="small">{{ $lcp['sku'] }}</code>
+                                </td>
+                                <td>{{ $lcp['category'] }}</td>
+                                <td class="text-right tabular-nums">
+                                    <span class="badge {{ $lcp['stock'] > 0 ? 'badge-light border' : 'badge-danger' }}">{{ $lcp['stock'] }}</span>
+                                </td>
+                                <td class="text-right tabular-nums font-weight-bold">{{ $lcp['views'] }}</td>
+                                <td class="text-right tabular-nums">{{ \App\Services\AnalyticsDashboardService::formatDuration($lcp['avg_duration']) }}</td>
+                                <td class="text-right tabular-nums">{{ $lcp['cart_adds'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold text-danger">{{ $lcp['orders_count'] }}</td>
+                                <td class="text-right tabular-nums">{{ $lcp['conversion_pct'] }}%</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="8" class="text-center py-4 text-muted">No product views recorded in this period.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
+    @if(isset($addons['cart_abandonment']))
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0"><i class="fas fa-shopping-cart" style="color: #EA580C;"></i> Add-On: Cart Abandonment &amp; Active Open Carts</h3>
+                <button type="button" class="btn btn-xs btn-light border shv-remove-addon" data-addon="cart_abandonment">&times; Remove</button>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-sm table-hover mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Customer &amp; Shop</th>
+                            <th>Mobile</th>
+                            <th>Location</th>
+                            <th class="text-right">Items</th>
+                            <th class="text-right">Qty</th>
+                            <th class="text-right">Est. Value</th>
+                            <th>Cart Products</th>
+                            <th>Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($addons['cart_abandonment'] as $cartRow)
+                            <tr>
+                                <td>
+                                    <div class="font-weight-bold text-dark">{{ $cartRow['customer_name'] }}</div>
+                                    <div class="text-muted" style="font-size: 11px;">{{ $cartRow['shop_name'] }}</div>
+                                </td>
+                                <td>{{ $cartRow['mobile'] }}</td>
+                                <td>{{ $cartRow['location'] }}</td>
+                                <td class="text-right tabular-nums">{{ $cartRow['items_count'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold text-danger">{{ $cartRow['total_quantity'] }} pcs</td>
+                                <td class="text-right tabular-nums font-weight-bold">₹{{ number_format($cartRow['estimated_value'], 2) }}</td>
+                                <td>{{ \Illuminate\Support\Str::limit($cartRow['top_items'], 50) }}</td>
+                                <td class="text-nowrap">{{ $cartRow['updated_at'] }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="8" class="text-center py-4 text-muted">No active open carts found.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
+    @if(isset($addons['price_access_conversions']))
+        @php $pac = $addons['price_access_conversions']; $pacSum = $pac['summary']; @endphp
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-key" style="color: #7C3AED;"></i> Add-On: Price Access Requests vs Orders
+                    <span class="badge badge-soft-purple ml-2">{{ $pacSum['requested'] }} Req · {{ $pacSum['approved'] }} Approved · {{ $pacSum['converted'] }} Ordered ({{ $pacSum['conversion_pct'] }}%)</span>
+                </h3>
+                <button type="button" class="btn btn-xs btn-light border shv-remove-addon" data-addon="price_access_conversions">&times; Remove</button>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-sm table-hover mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Customer &amp; Shop</th>
+                            <th>Mobile</th>
+                            <th>State</th>
+                            <th>Access Status</th>
+                            <th>Tier</th>
+                            <th>Requested</th>
+                            <th class="text-right">Orders</th>
+                            <th class="text-right">Order Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($pac['rows'] as $pr)
+                            <tr>
+                                <td>
+                                    <div class="font-weight-bold text-dark">{{ $pr['name'] }}</div>
+                                    <div class="text-muted" style="font-size: 11px;">{{ $pr['shop_name'] }}</div>
+                                </td>
+                                <td>{{ $pr['mobile'] }}</td>
+                                <td>{{ $pr['state'] }}</td>
+                                <td><span class="badge {{ $pr['status'] === 'Approved' ? 'badge-soft-success' : 'badge-soft-warning' }}">{{ $pr['status'] }}</span></td>
+                                <td><code>{{ $pr['price_tier'] }}</code></td>
+                                <td class="text-nowrap">{{ $pr['requested_at'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold">{{ $pr['orders_count'] }}</td>
+                                <td class="text-right tabular-nums font-weight-bold">₹{{ number_format($pr['total_value'], 2) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="8" class="text-center py-4 text-muted">No price access requests recorded in this period.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
 
     <!-- + Add-On Data Modal -->
     <div class="modal fade" id="shvAddOnDataModal" tabindex="-1" aria-hidden="true">
