@@ -270,6 +270,7 @@ class AnalyticsDashboardService
             'devices' => $devices,
             'india_states' => $indiaMap['states'],
             'india_points' => $indiaMap['points'],
+            'unknown_location' => $indiaMap['unknown_location'],
             'available_states' => $availableStates,
             'tracked_users' => $trackedUsers,
             'top_pages' => $topPages,
@@ -284,11 +285,11 @@ class AnalyticsDashboardService
     private function baseViewQuery(array $filters): Builder
     {
         $query = VisitorPageView::query()
+            ->where('is_verified', true)
             ->whereBetween('viewed_at', [$filters['start'], $filters['end']]);
 
-        if (($filters['state'] ?? '') !== '') {
-            $query->where('state_name', $filters['state']);
-        }
+        $this->applyStateFilter($query, (string) ($filters['state'] ?? ''));
+
         if (($filters['device'] ?? '') !== '') {
             $query->where('device_type', $filters['device']);
         }
@@ -300,6 +301,21 @@ class AnalyticsDashboardService
         }
 
         return $query;
+    }
+
+    private function applyStateFilter(Builder $query, string $state): void
+    {
+        if ($state === '__unknown__') {
+            $query->where(function (Builder $sub): void {
+                $sub->whereNull('state_name')->orWhere('state_name', '');
+            });
+
+            return;
+        }
+
+        if ($state !== '') {
+            $query->where('state_name', $state);
+        }
     }
 
     /**
@@ -345,10 +361,17 @@ class AnalyticsDashboardService
         $ordersCount = (clone $ordersQuery)->count();
         $ordersRevenue = (float) ((clone $ordersQuery)->sum('total_amount') ?? 0);
 
+        $unverifiedExcluded = VisitorPageView::query()
+            ->where('is_verified', false)
+            ->whereBetween('viewed_at', [$filters['start'], $filters['end']])
+            ->when(($filters['device'] ?? '') !== '', fn (Builder $q) => $q->where('device_type', $filters['device']))
+            ->count();
+
         return [
             'live_visitors' => $this->liveVisitors->activeCount(),
             'total_views' => $totalViews,
             'unique_visitors' => $uniqueVisitors,
+            'unverified_hits_excluded' => $unverifiedExcluded,
             'logged_in_users' => (int) ($agg->logged_in_users ?? 0),
             'total_duration_seconds' => $totalDuration,
             'avg_duration_seconds' => $avgDuration,
@@ -496,7 +519,7 @@ class AnalyticsDashboardService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{states: list<array<string, mixed>>, points: list<array<string, mixed>>}
+     * @return array{states: list<array<string, mixed>>, points: list<array<string, mixed>>, unknown_location: ?array<string, mixed>}
      */
     private function computeIndiaStatesAndPoints(Builder $query, array $filters): array
     {
@@ -523,6 +546,40 @@ class AnalyticsDashboardService
                 'lon' => $row->avg_lon !== null ? round((float) $row->avg_lon, 4) : ($fallback['lon'] ?? null),
             ];
         })->values()->all();
+
+        $unknownAgg = (clone $query)
+            ->where(function (Builder $sub): void {
+                $sub->whereNull('state_name')->orWhere('state_name', '');
+            })
+            ->selectRaw('COUNT(*) as views, COALESCE(SUM(duration_seconds), 0) as total_duration, COALESCE(AVG(duration_seconds), 0) as avg_duration')
+            ->first();
+
+        $unknownLocation = null;
+        if ((int) ($unknownAgg->views ?? 0) > 0) {
+            $mappedVisitorIds = (clone $query)
+                ->whereNotNull('state_name')
+                ->where('state_name', '!=', '')
+                ->distinct()
+                ->pluck('visitor_id')
+                ->all();
+
+            $unknownVisitors = (clone $query)
+                ->where(function (Builder $sub): void {
+                    $sub->whereNull('state_name')->orWhere('state_name', '');
+                })
+                ->when($mappedVisitorIds !== [], fn (Builder $q) => $q->whereNotIn('visitor_id', $mappedVisitorIds))
+                ->distinct('visitor_id')
+                ->count('visitor_id');
+
+            $unknownLocation = [
+                'state' => '__unknown__',
+                'label' => 'Unknown / Outside India',
+                'visitors' => $unknownVisitors,
+                'views' => (int) ($unknownAgg->views ?? 0),
+                'total_duration' => (int) ($unknownAgg->total_duration ?? 0),
+                'avg_duration' => (int) round((float) ($unknownAgg->avg_duration ?? 0)),
+            ];
+        }
 
         // City-level / coordinate points for glowing dots on the India map
         $pointRows = (clone $query)
@@ -558,6 +615,7 @@ class AnalyticsDashboardService
         return [
             'states' => $states,
             'points' => $points,
+            'unknown_location' => $unknownLocation,
         ];
     }
 
@@ -686,9 +744,7 @@ class AnalyticsDashboardService
             ->with(['user:id,name,mobile,shop_name', 'product:id,name,sku', 'category:id,name'])
             ->whereBetween('occurred_at', [$filters['start'], $filters['end']]);
 
-        if (($filters['state'] ?? '') !== '') {
-            $actQuery->where('state_name', $filters['state']);
-        }
+        $this->applyStateFilter($actQuery, (string) ($filters['state'] ?? ''));
         if (($filters['device'] ?? '') !== '') {
             $actQuery->where('device_type', $filters['device']);
         }
@@ -762,6 +818,7 @@ class AnalyticsDashboardService
 
         $viewsByProduct = $productIds !== []
             ? VisitorPageView::query()
+                ->where('is_verified', true)
                 ->whereIn('product_id', $productIds)
                 ->whereBetween('viewed_at', [$filters['start'], $filters['end']])
                 ->selectRaw('product_id, COUNT(*) as views_count')
@@ -885,9 +942,7 @@ class AnalyticsDashboardService
         $productViewers = (clone $query)->whereNotNull('product_id')->distinct('visitor_id')->count('visitor_id');
 
         $actBase = VisitorActivity::query()->whereBetween('occurred_at', [$filters['start'], $filters['end']]);
-        if (($filters['state'] ?? '') !== '') {
-            $actBase->where('state_name', $filters['state']);
-        }
+        $this->applyStateFilter($actBase, (string) ($filters['state'] ?? ''));
         if (($filters['device'] ?? '') !== '') {
             $actBase->where('device_type', $filters['device']);
         }
@@ -1052,9 +1107,7 @@ class AnalyticsDashboardService
             ->where('event_type', 'search')
             ->whereBetween('occurred_at', [$filters['start'], $filters['end']]);
 
-        if (($filters['state'] ?? '') !== '') {
-            $query->where('state_name', $filters['state']);
-        }
+        $this->applyStateFilter($query, (string) ($filters['state'] ?? ''));
         if (($filters['device'] ?? '') !== '') {
             $query->where('device_type', $filters['device']);
         }
@@ -1222,6 +1275,7 @@ class AnalyticsDashboardService
 
         $visitorIds = $periodRows->pluck('visitor_id')->unique()->values()->all();
         $priorVisitorSet = VisitorPageView::query()
+            ->where('is_verified', true)
             ->whereIn('visitor_id', $visitorIds)
             ->where('viewed_at', '<', $filters['start'])
             ->distinct()
@@ -1349,6 +1403,7 @@ class AnalyticsDashboardService
     private function getAvailableStatesList(): array
     {
         $recorded = VisitorPageView::query()
+            ->where('is_verified', true)
             ->whereNotNull('state_name')
             ->where('state_name', '!=', '')
             ->distinct()

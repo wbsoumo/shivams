@@ -27,7 +27,9 @@ class TrackLiveVisitor
             ? mb_substr($existingCookie, 0, 64)
             : ($this->visitorTracking->findRecentVisitorIdForFingerprint($request) ?: (string) Str::uuid());
 
-        $this->liveVisitors->recordHit($request, $visitorId);
+        if ($existingCookie !== '') {
+            $this->liveVisitors->recordHit($request, $visitorId);
+        }
 
         try {
             $view = $this->visitorTracking->recordPageView($request, $visitorId);

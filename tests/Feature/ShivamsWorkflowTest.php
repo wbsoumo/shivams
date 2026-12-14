@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Reel;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Models\VisitorPageView;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -2550,5 +2551,53 @@ class ShivamsWorkflowTest extends TestCase
                 }
             }
         }
+    }
+
+    public function test_analytics_excludes_unverified_js_less_hits_and_reconciles_state_visitors(): void
+    {
+        $admin = User::factory()->admin()->create();
+        VisitorPageView::query()->delete();
+
+        // 1. JS-less single GET (no cookie, no visitor.ping) stays unverified and is excluded from Unique Visitors & Live Visitors
+        $this->get(route('home'))->assertStatus(200);
+        $this->assertEquals(1, VisitorPageView::query()->where('is_verified', false)->count());
+        $this->assertEquals(0, VisitorPageView::query()->where('is_verified', true)->count());
+
+        // 2. Real browser GET + JS heartbeat (with Cloudflare proxy state header) marks session verified
+        $resWb = $this->withUnencryptedCookie('shv_vid', 'wb-human-1')
+            ->withHeaders(['CF-IPCountry' => 'IN', 'CF-Region' => 'West Bengal'])
+            ->get(route('home'))
+            ->assertStatus(200);
+
+        $wbView = VisitorPageView::query()->where('visitor_id', 'wb-human-1')->latest('id')->firstOrFail();
+        $this->withUnencryptedCookie('shv_vid', 'wb-human-1')
+            ->withHeaders(['CF-IPCountry' => 'IN', 'CF-Region' => 'West Bengal'])
+            ->postJson(route('visitor.ping'), ['view_id' => $wbView->id, 'delta_seconds' => 15])
+            ->assertStatus(200);
+
+        // 3. Verified human visitor without resolved GeoIP state still appears under Unknown / Outside India
+        $this->flushHeaders();
+        $this->withUnencryptedCookie('shv_vid', 'unknown-human-2')->get(route('products.index'))->assertStatus(200);
+        $unkView = VisitorPageView::query()->where('visitor_id', 'unknown-human-2')->latest('id')->firstOrFail();
+        $this->withUnencryptedCookie('shv_vid', 'unknown-human-2')
+            ->postJson(route('visitor.ping'), ['view_id' => $unkView->id, 'delta_seconds' => 10])
+            ->assertStatus(200);
+
+        $dashboardRes = $this->actingAs($admin)
+            ->get(route('admin.analytics.index', ['range' => 'today']))
+            ->assertStatus(200);
+
+        // Unique Visitors = 2 (wb-human-1 + unknown-human-2), bot hit excluded, and Unknown row shown in State-Wise Visitors
+        $dashboardRes->assertSee('1 bot hits filtered')
+            ->assertSee('West Bengal')
+            ->assertSee('Unknown / Outside India')
+            ->assertSee('1 Indian state(s)')
+            ->assertSee('+1 unresolved');
+
+        // Clicking __unknown__ filters to only the unresolved visitor
+        $this->actingAs($admin)
+            ->get(route('admin.analytics.index', ['range' => 'today', 'state' => '__unknown__']))
+            ->assertStatus(200)
+            ->assertSee('State: Unknown / Outside India');
     }
 }

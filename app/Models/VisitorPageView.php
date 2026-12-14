@@ -30,6 +30,7 @@ class VisitorPageView extends Model
         'latitude',
         'longitude',
         'duration_seconds',
+        'is_verified',
         'viewed_at',
         'last_active_at',
     ];
@@ -43,6 +44,7 @@ class VisitorPageView extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'duration_seconds' => 'integer',
+            'is_verified' => 'boolean',
             'viewed_at' => 'datetime',
             'last_active_at' => 'datetime',
         ];

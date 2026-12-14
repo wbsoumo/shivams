@@ -162,6 +162,10 @@ class VisitorTrackingService
         $referrer = (string) $request->headers->get('referer', '');
         $deviceType = $this->detectDevice($ua);
         $userId = $request->user()?->id;
+        $hasVerifiedHistory = $visitorId !== '' && VisitorPageView::query()
+            ->where('visitor_id', $visitorId)
+            ->where('is_verified', true)
+            ->exists();
 
         $now = now();
         $view = VisitorPageView::query()->create([
@@ -186,6 +190,7 @@ class VisitorTrackingService
             'latitude' => $geo['latitude'],
             'longitude' => $geo['longitude'],
             'duration_seconds' => 0,
+            'is_verified' => ($userId !== null) || $hasVerifiedHistory,
             'viewed_at' => $now,
             'last_active_at' => $now,
         ]);
@@ -235,6 +240,7 @@ class VisitorTrackingService
             if ($view) {
                 $updates = [
                     'last_active_at' => now(),
+                    'is_verified' => true,
                 ];
 
                 if ($safeDelta > 0) {
@@ -256,6 +262,12 @@ class VisitorTrackingService
                 $view->update($updates);
             }
         }
+
+        VisitorPageView::query()
+            ->where('visitor_id', $visitorId)
+            ->where('is_verified', false)
+            ->where('viewed_at', '>=', now()->subMinutes(30))
+            ->update(['is_verified' => true]);
 
         if ($geo['state_name'] !== null) {
             VisitorPageView::query()

@@ -162,6 +162,7 @@
         $devices = $data['devices'];
         $indiaStates = $data['india_states'];
         $indiaPoints = $data['india_points'];
+        $unknownLocation = $data['unknown_location'] ?? null;
         $topPages = $data['top_pages'];
         $topProducts = $data['top_products'];
         $addons = $data['addons'];
@@ -208,6 +209,11 @@
                             {{ $stName }} @if($stateStatsMap->has($stName)) ({{ $stateStatsMap->get($stName)['visitors'] }}) @endif
                         </option>
                     @endforeach
+                    @if($unknownLocation || $filters['state'] === '__unknown__')
+                        <option value="__unknown__" {{ $filters['state'] === '__unknown__' ? 'selected' : '' }}>
+                            Unknown / Outside India @if($unknownLocation) ({{ $unknownLocation['visitors'] }}) @endif
+                        </option>
+                    @endif
                 </select>
             </div>
 
@@ -244,7 +250,7 @@
 
             @if($filters['state'] !== '' || $filters['visitor_id'] !== '')
                 <span class="badge badge-soft-danger px-2 py-1 ml-auto">
-                    @if($filters['state'] !== '') State: {{ $filters['state'] }} @endif
+                    @if($filters['state'] !== '') State: {{ $filters['state'] === '__unknown__' ? 'Unknown / Outside India' : $filters['state'] }} @endif
                     @if($filters['visitor_id'] !== '') Visitor: #{{ substr($filters['visitor_id'], 0, 8) }} @endif
                 </span>
             @endif
@@ -266,7 +272,12 @@
             <div class="shv-bi-kpi">
                 <div class="shv-bi-kpi-label">Unique Visitors</div>
                 <div class="shv-bi-kpi-val tabular-nums">{{ number_format($kpis['unique_visitors']) }}</div>
-                <div class="shv-bi-kpi-sub">Bounce: {{ $kpis['bounce_rate_pct'] }}%</div>
+                <div class="shv-bi-kpi-sub">
+                    Bounce: {{ $kpis['bounce_rate_pct'] }}%
+                    @if(($kpis['unverified_hits_excluded'] ?? 0) > 0)
+                        · {{ $kpis['unverified_hits_excluded'] }} bot hits filtered
+                    @endif
+                </div>
             </div>
         </div>
         <div class="col-xl-2 col-md-4 col-6 mb-2">
@@ -494,7 +505,12 @@
             <div class="card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h3 class="card-title mb-0"><i class="fas fa-map-pin text-danger"></i> State-Wise Visitors</h3>
-                    <span class="small text-muted">{{ count($indiaStates) }} active state(s)</span>
+                    <span class="small text-muted">
+                        {{ count($indiaStates) }} Indian state(s)
+                        @if($unknownLocation)
+                            · +{{ $unknownLocation['visitors'] }} unresolved
+                        @endif
+                    </span>
                 </div>
                 <div class="card-body p-0 table-responsive" style="max-height: 465px; overflow-y: auto;">
                     <table class="table table-sm table-hover mb-0 small">
@@ -521,12 +537,28 @@
                                     <td class="text-right tabular-nums">{{ \App\Services\AnalyticsDashboardService::formatDuration($stRow['total_duration']) }}</td>
                                 </tr>
                             @empty
-                                <tr>
-                                    <td colspan="5" class="text-center py-5 text-muted">
-                                        No Indian state location data recorded in this period yet. Live visitors automatically enrich state coordinates via heartbeat &amp; proxy headers.
-                                    </td>
-                                </tr>
+                                @if(!$unknownLocation)
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5 text-muted">
+                                            No Indian state location data recorded in this period yet. Live visitors automatically enrich state coordinates via heartbeat &amp; proxy headers.
+                                        </td>
+                                    </tr>
+                                @endif
                             @endforelse
+                            @if($unknownLocation)
+                                <tr class="shv-state-table-row {{ $filters['state'] === '__unknown__' ? 'table-danger' : 'table-light' }}"
+                                    data-state="__unknown__" style="cursor: pointer;">
+                                    <td class="font-weight-bold text-secondary">
+                                        <i class="fas fa-globe text-muted mr-1" style="font-size: 10px;"></i>
+                                        {{ $unknownLocation['label'] }}
+                                        <div class="font-weight-normal text-muted" style="font-size: 11px;">GeoIP pending / Outside India</div>
+                                    </td>
+                                    <td class="text-right tabular-nums font-weight-bold">{{ $unknownLocation['visitors'] }}</td>
+                                    <td class="text-right tabular-nums">{{ $unknownLocation['views'] }}</td>
+                                    <td class="text-right tabular-nums">{{ \App\Services\AnalyticsDashboardService::formatDuration($unknownLocation['avg_duration']) }}</td>
+                                    <td class="text-right tabular-nums">{{ \App\Services\AnalyticsDashboardService::formatDuration($unknownLocation['total_duration']) }}</td>
+                                </tr>
+                            @endif
                         </tbody>
                     </table>
                 </div>
