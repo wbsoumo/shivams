@@ -143,70 +143,15 @@
                 @endif
             </section>
 
-        @elseif($sectionKey === 'featured_products' && $products->isNotEmpty())
+        @elseif($sectionKey === 'featured_products' && ($hasActiveProducts || $products->isNotEmpty() || $selectedCategorySlug !== ''))
             <!-- Unified Products Section (12 Products Per Page) -->
             <section id="home-products" class="shv-container shv-home-products-section">
-                <div class="d-flex flex-wrap align-items-center justify-content-between mb-3" style="gap: 10px;">
-                    <div class="d-flex align-items-center" style="gap: 10px;">
-                        <span class="shv-heading-accent"></span>
-                        <h2 class="h4 font-weight-bold mb-0">Products</h2>
-                    </div>
-                    <a href="{{ route('explore.categories') }}" class="shv-btn-outline shv-view-all-pill">
-                        <i class="fas fa-th-large"></i> View All
-                    </a>
-                </div>
-
-                @if($categories->isNotEmpty())
-                    <div class="shv-cat-filter-wrap mb-3">
-                        <div class="shv-cat-filter-strip" id="shvHomeCatFilter">
-                            <button type="button" class="shv-cat-filter-pill active" data-filter-cat="all">
-                                <i class="fas fa-th-large"></i>
-                                <span>All Products</span>
-                            </button>
-                            @foreach($categories as $cat)
-                                @php
-                                    $catLower = strtolower($cat->name);
-                                    $catIcon = match (true) {
-                                        str_contains($catLower, 'earbud') || str_contains($catLower, 'tws') => 'fa-headphones-alt',
-                                        str_contains($catLower, 'neckband') || str_contains($catLower, 'earphone') => 'fa-headphones',
-                                        str_contains($catLower, 'cable') => 'fa-plug',
-                                        str_contains($catLower, 'charger') => 'fa-bolt',
-                                        str_contains($catLower, 'power') => 'fa-battery-three-quarters',
-                                        str_contains($catLower, 'battery') => 'fa-car-battery',
-                                        str_contains($catLower, 'car') => 'fa-car',
-                                        str_contains($catLower, 'stand') => 'fa-mobile-alt',
-                                        default => 'fa-microchip',
-                                    };
-                                @endphp
-                                <button type="button" class="shv-cat-filter-pill" data-filter-cat="{{ $cat->slug }}"
-                                    data-cat-url="{{ route('categories.show', $cat->slug) }}">
-                                    <i class="fas {{ $catIcon }}"></i>
-                                    <span>{{ $cat->name }}</span>
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                <div class="shv-product-grid" id="shvHomeProductsGrid">
-                    @foreach($products as $product)
-                        @include('storefront.partials.product-card', ['product' => $product])
-                    @endforeach
-                </div>
-
-                <div id="shvHomeFilterEmpty" class="text-center py-4 bg-light rounded mt-3 d-none">
-                    <p class="small text-muted mb-2">No products in this category on page 1.</p>
-                    <a href="{{ route('products.index') }}" id="shvHomeFilterMoreLink" class="shv-btn-red py-2 px-4"
-                        style="font-size: 13px;">
-                        Browse Category Products
-                    </a>
-                </div>
-
-                @if($products->hasPages())
-                    <div class="mt-3 mb-0 d-flex justify-content-center">
-                        {{ $products->fragment('home-products')->links('vendor.pagination.shivams') }}
-                    </div>
-                @endif
+                @include('storefront.partials.home-products', [
+                    'categories' => $categories,
+                    'products' => $products,
+                    'selectedCategorySlug' => $selectedCategorySlug,
+                    'selectedCategory' => $selectedCategory,
+                ])
             </section>
 
         @elseif($sectionKey === 'new_launches')
@@ -404,33 +349,99 @@
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const filterWrap = document.getElementById('shvHomeCatFilter');
-            const grid = document.getElementById('shvHomeProductsGrid');
-            const emptyNotice = document.getElementById('shvHomeFilterEmpty');
-            const emptyMoreLink = document.getElementById('shvHomeFilterMoreLink');
-            if (!filterWrap || !grid) return;
+            const section = document.getElementById('home-products');
+            if (!section) return;
 
-            filterWrap.querySelectorAll('.shv-cat-filter-pill').forEach(function (pill) {
-                pill.addEventListener('click', function () {
-                    const cat = pill.dataset.filterCat || 'all';
-                    filterWrap.querySelectorAll('.shv-cat-filter-pill').forEach(p => p.classList.remove('active'));
-                    pill.classList.add('active');
+            let activeController = null;
 
-                    let visible = 0;
-                    grid.querySelectorAll('.shv-product-card').forEach(function (card) {
-                        const cardCat = card.dataset.categorySlug || '';
-                        const show = cat === 'all' || cardCat === cat;
-                        card.style.display = show ? '' : 'none';
-                        if (show) visible++;
+            async function loadHomeProducts(href, options) {
+                const opts = options || {};
+                const targetUrl = new URL(href, window.location.origin);
+                if (targetUrl.origin !== window.location.origin) {
+                    window.location.assign(href);
+                    return;
+                }
+
+                if (activeController) {
+                    activeController.abort();
+                }
+                activeController = new AbortController();
+
+                const filterStrip = section.querySelector('.shv-cat-filter-wrap');
+                const savedScrollLeft = filterStrip ? filterStrip.scrollLeft : 0;
+                const grid = section.querySelector('#shvHomeProductsGrid');
+                if (grid) {
+                    grid.style.opacity = '0.55';
+                    grid.style.pointerEvents = 'none';
+                }
+
+                try {
+                    const res = await fetch(targetUrl.pathname + targetUrl.search, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-Home-Products-Partial': '1',
+                            'Accept': 'text/html',
+                        },
+                        signal: activeController.signal,
                     });
 
-                    if (emptyNotice) {
-                        emptyNotice.classList.toggle('d-none', visible > 0);
-                        if (emptyMoreLink && pill.dataset.catUrl) {
-                            emptyMoreLink.href = pill.dataset.catUrl;
+                    if (!res.ok) {
+                        window.location.assign(targetUrl.toString());
+                        return;
+                    }
+
+                    const html = await res.text();
+                    section.innerHTML = html;
+
+                    const nextStrip = section.querySelector('.shv-cat-filter-wrap');
+                    if (nextStrip) {
+                        nextStrip.scrollLeft = savedScrollLeft;
+                    }
+
+                    if (typeof window.initShvAjaxCart === 'function') {
+                        window.initShvAjaxCart(section);
+                    }
+
+                    if (opts.pushHistory !== false) {
+                        window.history.pushState(
+                            { homeProductsUrl: targetUrl.toString() },
+                            '',
+                            targetUrl.toString()
+                        );
+                    }
+
+                    if (opts.scrollToSection) {
+                        const top = section.getBoundingClientRect().top + window.scrollY - 76;
+                        if (window.scrollY > top) {
+                            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
                         }
                     }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                    window.location.assign(targetUrl.toString());
+                }
+            }
+
+            section.addEventListener('click', function (e) {
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                    return;
+                }
+
+                const link = e.target.closest('.shv-cat-filter-pill, .shv-home-reset-filter, .shv-pagination a.shv-page-link');
+                if (!link || !section.contains(link)) return;
+
+                e.preventDefault();
+                const isPagination = Boolean(link.closest('.shv-pagination'));
+                loadHomeProducts(link.href, {
+                    pushHistory: true,
+                    scrollToSection: isPagination,
                 });
+            });
+
+            window.addEventListener('popstate', function () {
+                if (window.location.pathname === new URL('{{ route('home') }}', window.location.origin).pathname) {
+                    loadHomeProducts(window.location.href, { pushHistory: false, scrollToSection: false });
+                }
             });
         });
     </script>

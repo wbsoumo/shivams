@@ -411,8 +411,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    document.querySelectorAll('[data-ajax-cart-box]').forEach(function (box) {
-        const form = box.querySelector('[data-ajax-cart-form]');
+    function initAjaxCartBoxes(root) {
+        (root || document).querySelectorAll('[data-ajax-cart-box]').forEach(function (box) {
+            if (box.dataset.cartBound === '1') return;
+            box.dataset.cartBound = '1';
+            const form = box.querySelector('[data-ajax-cart-form]');
         const formQtyInput = form?.querySelector('input[name="quantity"]');
         const stepper = box.querySelector('[data-card-stepper]');
         const cartStatus = box.querySelector('[data-cart-status]');
@@ -591,7 +594,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateInlineQty(clampQty(qtyEl.value));
             });
         }
-    });
+        });
+    }
+
+    window.initShvAjaxCart = initAjaxCartBoxes;
+    initAjaxCartBoxes(document);
 
     // Collapsible One-Line Partner With Shivam's Form
     const partnerToggle = document.getElementById('shvPartnerToggle');

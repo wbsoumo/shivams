@@ -1950,7 +1950,7 @@ class ShivamsWorkflowTest extends TestCase
             ->assertSee('visitor-ping-url', false)
             ->getContent();
         $this->assertStringContainsString(
-            '<a href="' . route('explore.categories') . '" class="shv-btn-outline shv-view-all-pill">',
+            '<a href="'.route('explore.categories').'" class="shv-btn-outline shv-view-all-pill">',
             $homeHtml
         );
 
@@ -1974,5 +1974,73 @@ class ShivamsWorkflowTest extends TestCase
             ->getJson(route('admin.live-visitors'))
             ->assertStatus(200);
         $this->assertGreaterThanOrEqual(2, (int) $liveRes->json('count'));
+    }
+
+    public function test_homepage_category_filter_loads_category_products_beyond_page_one_and_supports_partial_ajax(): void
+    {
+        $otherCategory = Category::query()->firstOrFail();
+        $keypadCategory = Category::factory()->create([
+            'name' => 'Keypad Charger',
+            'slug' => 'keypad-charger',
+            'is_active' => true,
+        ]);
+        $emptyCategory = Category::factory()->create([
+            'name' => 'Empty Category',
+            'slug' => 'empty-category',
+            'is_active' => true,
+        ]);
+
+        // Ensure at least 12 featured products exist ahead of the new Keypad Charger products
+        Product::factory()->count(13)->create([
+            'category_id' => $otherCategory->id,
+            'is_active' => true,
+            'is_featured' => true,
+            'sort_order' => 1,
+        ]);
+
+        // Create 14 active Keypad Charger products (sort_order=0 so they sit after page 1 of All Products)
+        $keypadProducts = Product::factory()->count(14)->create([
+            'category_id' => $keypadCategory->id,
+            'is_active' => true,
+            'is_featured' => true,
+            'sort_order' => 0,
+        ]);
+        $firstKeypad = $keypadProducts->first();
+        $lastKeypad = $keypadProducts->last();
+
+        // Unfiltered page 1 does NOT include the newly added Keypad Charger products
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertDontSee($firstKeypad->sku);
+
+        // Selecting Keypad Charger on homepage queries that category server-side and shows them on page 1
+        $filteredRes = $this->get(route('home', ['category' => $keypadCategory->slug]))
+            ->assertStatus(200)
+            ->assertSee('id="shvHomeProductsGrid"', false)
+            ->assertSee($firstKeypad->sku)
+            ->assertSee('category=keypad-charger&amp;page=2#home-products', false)
+            ->assertDontSee($lastKeypad->sku);
+
+        // AJAX partial endpoint returns just the #home-products inner markup cleanly
+        $this->get(route('home', ['category' => $keypadCategory->slug]), [
+            'X-Home-Products-Partial' => '1',
+            'X-Requested-With' => 'XMLHttpRequest',
+        ])
+            ->assertStatus(200)
+            ->assertSee('id="shvHomeProductsGrid"', false)
+            ->assertSee($firstKeypad->sku)
+            ->assertDontSee('<!DOCTYPE html>', false);
+
+        // Page 2 of Keypad Charger shows the remaining 2 products
+        $this->get(route('home', ['category' => $keypadCategory->slug, 'page' => 2]))
+            ->assertStatus(200)
+            ->assertSee($lastKeypad->sku);
+
+        // Empty category keeps the #home-products section and filter strip visible with empty notice
+        $this->get(route('home', ['category' => $emptyCategory->slug]))
+            ->assertStatus(200)
+            ->assertSee('id="shvHomeCatFilter"', false)
+            ->assertSee('id="shvHomeFilterEmpty"', false)
+            ->assertSee('No active products found in '.$emptyCategory->name.'.');
     }
 }

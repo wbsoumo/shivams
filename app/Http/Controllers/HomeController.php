@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\WholesaleInquiry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -20,8 +21,42 @@ class HomeController extends Controller
     /**
      * Render the responsive homepage following the updated layout & section-by-section product blocks.
      */
-    public function index(): View
+    public function index(Request $request): View|Response
     {
+        $categories = Category::query()->active()->get();
+        $selectedCategorySlug = trim((string) $request->query('category', ''));
+        if ($selectedCategorySlug === 'all') {
+            $selectedCategorySlug = '';
+        }
+
+        $selectedCategory = $selectedCategorySlug !== ''
+            ? $categories->firstWhere('slug', $selectedCategorySlug)
+            : null;
+
+        $productsQuery = Product::query()
+            ->active()
+            ->with(['category.priceGroup', 'priceGroup'])
+            ->ordered();
+
+        if ($selectedCategory !== null) {
+            $productsQuery->where('category_id', $selectedCategory->id);
+        } elseif ($selectedCategorySlug !== '') {
+            $productsQuery->whereRaw('1 = 0');
+        }
+
+        $products = $productsQuery
+            ->paginate(12)
+            ->withQueryString();
+
+        if ($request->header('X-Home-Products-Partial') === '1') {
+            return response()->view('storefront.partials.home-products', [
+                'categories' => $categories,
+                'products' => $products,
+                'selectedCategorySlug' => $selectedCategorySlug,
+                'selectedCategory' => $selectedCategory,
+            ]);
+        }
+
         $sections = HomepageSection::query()
             ->ordered()
             ->where('is_active', true)
@@ -29,17 +64,11 @@ class HomeController extends Controller
             ->keyBy('section_key');
 
         $banners = Banner::query()->forHomepage()->active()->get();
-        $categories = Category::query()->active()->get();
         $priceGroups = PriceGroup::query()->active()->get();
-
-        $products = Product::query()
-            ->active()
-            ->with(['category.priceGroup', 'priceGroup'])
-            ->ordered()
-            ->paginate(12)
-            ->withQueryString();
-
         $reels = Reel::query()->active()->with('product')->get();
+        $hasActiveProducts = $selectedCategorySlug === ''
+            ? $products->isNotEmpty()
+            : Product::query()->active()->exists();
 
         return view('storefront.home', [
             'sections' => $sections,
@@ -48,6 +77,9 @@ class HomeController extends Controller
             'priceGroups' => $priceGroups,
             'products' => $products,
             'reels' => $reels,
+            'selectedCategorySlug' => $selectedCategorySlug,
+            'selectedCategory' => $selectedCategory,
+            'hasActiveProducts' => $hasActiveProducts,
         ]);
     }
 
