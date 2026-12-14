@@ -36,7 +36,7 @@ class HomeController extends Controller
         $productsQuery = Product::query()
             ->active()
             ->with(['category.priceGroup', 'priceGroup'])
-            ->ordered();
+            ->orderedByCategory();
 
         if ($selectedCategory !== null) {
             $productsQuery->where('category_id', $selectedCategory->id);

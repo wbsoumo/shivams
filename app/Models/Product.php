@@ -120,6 +120,26 @@ class Product extends Model
     }
 
     /**
+     * Order products following the category sort order (matching categories dropdown),
+     * placing uncategorized products last, then ordering products within each category.
+     */
+    public function scopeOrderedByCategory(Builder $query, bool $oldestFirstWithinCategory = false): Builder
+    {
+        $query->orderByRaw('CASE WHEN products.category_id IS NULL THEN 1 ELSE 0 END ASC')
+            ->orderByRaw('COALESCE((SELECT c.sort_order FROM categories AS c WHERE c.id = products.category_id), 2147483647) ASC')
+            ->orderByRaw('COALESCE(products.category_id, 2147483647) ASC');
+
+        if ($oldestFirstWithinCategory) {
+            return $query->orderBy('products.created_at')->orderBy('products.id');
+        }
+
+        return $query->orderByRaw('CASE WHEN products.sort_order = 0 THEN 2147483647 ELSE products.sort_order END ASC')
+            ->orderByDesc('products.is_featured')
+            ->orderByDesc('products.is_new_launch')
+            ->orderBy('products.id');
+    }
+
+    /**
      * Wholesale price (WP) stored in price column.
      */
     public function getWholesalePriceAttribute(): float

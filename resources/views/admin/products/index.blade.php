@@ -26,7 +26,7 @@
                 <div class="shv-filter-grow">
                     <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search by product name, model number, or SKU...">
                 </div>
-                <div class="shv-filter-select">
+                <div class="shv-filter-select" style="flex: 0 1 175px;">
                     <select name="category_id" class="form-control">
                         <option value="">All Categories</option>
                         <option value="uncategorized" {{ request('category_id') === 'uncategorized' ? 'selected' : '' }}>Uncategorized (No Category)</option>
@@ -35,21 +35,22 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="shv-filter-select" style="flex: 0 1 150px;">
+                <div class="shv-filter-select" style="flex: 0 1 125px;">
                     <select name="status" class="form-control">
                         <option value="">All Status</option>
                         <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
                         <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
                     </select>
                 </div>
-                <div class="shv-filter-select" style="flex: 0 1 190px;">
+                <div class="shv-filter-select" style="flex: 0 1 180px;">
                     <select name="sort" class="form-control" aria-label="Sort products">
-                        <option value="oldest" {{ ($sort ?? 'oldest') === 'oldest' ? 'selected' : '' }}>Newly Added Last (Default)</option>
-                        <option value="latest" {{ ($sort ?? 'oldest') === 'latest' ? 'selected' : '' }}>Newest First</option>
-                        <option value="arranged" {{ ($sort ?? 'oldest') === 'arranged' ? 'selected' : '' }}>Custom Arrangement</option>
-                        <option value="name_asc" {{ ($sort ?? 'oldest') === 'name_asc' ? 'selected' : '' }}>Name (A–Z)</option>
-                        <option value="price_asc" {{ ($sort ?? 'oldest') === 'price_asc' ? 'selected' : '' }}>WP: Low to High</option>
-                        <option value="price_desc" {{ ($sort ?? 'oldest') === 'price_desc' ? 'selected' : '' }}>WP: High to Low</option>
+                        <option value="category_order" {{ ($sort ?? 'category_order') === 'category_order' ? 'selected' : '' }}>Category Order (Default)</option>
+                        <option value="oldest" {{ ($sort ?? 'category_order') === 'oldest' ? 'selected' : '' }}>Newly Added Last</option>
+                        <option value="latest" {{ ($sort ?? 'category_order') === 'latest' ? 'selected' : '' }}>Newest First</option>
+                        <option value="arranged" {{ ($sort ?? 'category_order') === 'arranged' ? 'selected' : '' }}>Custom Arrangement</option>
+                        <option value="name_asc" {{ ($sort ?? 'category_order') === 'name_asc' ? 'selected' : '' }}>Name (A–Z)</option>
+                        <option value="price_asc" {{ ($sort ?? 'category_order') === 'price_asc' ? 'selected' : '' }}>WP: Low to High</option>
+                        <option value="price_desc" {{ ($sort ?? 'category_order') === 'price_desc' ? 'selected' : '' }}>WP: High to Low</option>
                     </select>
                 </div>
                 <button type="submit" class="btn btn-sm btn-dark">Apply Filter</button>

@@ -1374,10 +1374,12 @@ class ShivamsWorkflowTest extends TestCase
 
         $cable = Product::query()->where('sku', 'SHV-CBL-065')->firstOrFail();
         $charger = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
+        $tws1 = Product::query()->where('sku', 'SHV-TWS-001')->firstOrFail();
+        $tws2 = Product::query()->where('sku', 'SHV-TWS-002')->firstOrFail();
 
         $allIds = Product::query()->ordered()->pluck('id')->all();
-        $remaining = array_values(array_diff($allIds, [$cable->id, $charger->id]));
-        $customOrder = array_merge([$cable->id, $charger->id], $remaining);
+        $remaining = array_values(array_diff($allIds, [$cable->id, $charger->id, $tws2->id, $tws1->id]));
+        $customOrder = array_merge([$cable->id, $charger->id, $tws2->id, $tws1->id], $remaining);
 
         $this->actingAs($admin)
             ->post(route('admin.products.arrange.save'), [
@@ -1388,15 +1390,21 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertSame(1, $cable->fresh()->sort_order);
         $this->assertSame(2, $charger->fresh()->sort_order);
 
-        // Verify exact custom sequence appears first on Homepage, Catalog, Search Suggestions & Admin
+        // Homepage All Products follows Categories dropdown sort (Earbuds -> Chargers -> Cables),
+        // while honoring custom arrangement within each category
         $homeHtml = $this->get(route('home'))->assertStatus(200)->getContent();
         $gridOffset = strpos($homeHtml, 'id="shvHomeProductsGrid"');
         $this->assertNotFalse($gridOffset);
-        $homeCablePos = strpos($homeHtml, $cable->sku, $gridOffset);
-        $homeChargerPos = strpos($homeHtml, $charger->sku, $gridOffset);
-        $this->assertNotFalse($homeCablePos);
+        $homeTws2Pos = strpos($homeHtml, $tws2->display_model_number, $gridOffset);
+        $homeTws1Pos = strpos($homeHtml, $tws1->display_model_number, $gridOffset);
+        $homeChargerPos = strpos($homeHtml, $charger->display_model_number, $gridOffset);
+        $homeCablePos = strpos($homeHtml, $cable->display_model_number, $gridOffset);
+        $this->assertNotFalse($homeTws2Pos);
+        $this->assertNotFalse($homeTws1Pos);
         $this->assertNotFalse($homeChargerPos);
-        $this->assertLessThan($homeChargerPos, $homeCablePos);
+        $this->assertNotFalse($homeCablePos);
+        $this->assertLessThan($homeTws1Pos, $homeTws2Pos);
+        $this->assertLessThan($homeCablePos, $homeChargerPos);
 
         $catalogHtml = $this->get(route('products.index'))->assertStatus(200)->getContent();
         $this->assertLessThan(strpos($catalogHtml, $charger->sku), strpos($catalogHtml, $cable->sku));
@@ -2050,18 +2058,28 @@ class ShivamsWorkflowTest extends TestCase
     public function test_admin_products_catalog_defaults_to_newly_added_products_last_with_sort_options(): void
     {
         $admin = User::query()->where('role', 'admin')->firstOrFail();
-        $category = Category::query()->firstOrFail();
-        $firstExisting = Product::query()->orderBy('created_at')->orderBy('id')->firstOrFail();
+        $firstCategory = Category::query()->orderBy('sort_order')->orderBy('id')->firstOrFail();
+        $lastCategory = Category::query()->orderByDesc('sort_order')->orderByDesc('id')->firstOrFail();
+        $firstInCategory = Product::query()
+            ->where('category_id', $firstCategory->id)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->firstOrFail();
+        $firstInLastCategory = Product::query()
+            ->where('category_id', $lastCategory->id)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->first();
 
-        // Add enough products so the newest one sits on page 2 by default (20 per page)
+        // Add enough products in the last category + first category so page 2 contains newer products
         Product::factory()->count(15)->create([
-            'category_id' => $category->id,
+            'category_id' => $firstCategory->id,
             'is_active' => true,
             'sort_order' => 0,
         ]);
 
         $newestProduct = Product::factory()->create([
-            'category_id' => $category->id,
+            'category_id' => $lastCategory->id,
             'sku' => 'SHV-NEW-LAST-999',
             'name' => 'Newest Product Should Appear Last',
             'is_active' => true,
@@ -2071,18 +2089,19 @@ class ShivamsWorkflowTest extends TestCase
             'updated_at' => now()->addMinute(),
         ]);
 
-        // Default admin products listing shows oldest first and puts newly added product last
+        // Default admin products listing follows Categories dropdown order, with newer products later
         $page1 = $this->actingAs($admin)
             ->get(route('admin.products.index'))
             ->assertStatus(200)
-            ->assertSee('Newly Added Last (Default)')
-            ->assertSee($firstExisting->sku)
+            ->assertSee('Category Order (Default)')
+            ->assertSee($firstInCategory->sku)
             ->assertDontSee($newestProduct->sku);
 
-        $this->assertStringContainsString('<option value="oldest" selected>', $page1->getContent());
+        $this->assertStringContainsString('<option value="category_order" selected>', $page1->getContent());
 
+        // Switching sort option to Newly Added Last puts oldest across all categories first and newest on page 2
         $this->actingAs($admin)
-            ->get(route('admin.products.index', ['page' => 2]))
+            ->get(route('admin.products.index', ['sort' => 'oldest', 'page' => 2]))
             ->assertStatus(200)
             ->assertSee($newestProduct->sku);
 
@@ -2091,13 +2110,27 @@ class ShivamsWorkflowTest extends TestCase
             ->get(route('admin.products.index', ['sort' => 'latest']))
             ->assertStatus(200)
             ->assertSee($newestProduct->sku)
-            ->assertDontSee($firstExisting->sku);
+            ->assertDontSee($firstInCategory->sku);
 
         // Switching sort option to Custom Arrangement respects sort_order=1 first
         $this->actingAs($admin)
             ->get(route('admin.products.index', ['sort' => 'arranged']))
             ->assertStatus(200)
             ->assertSee($newestProduct->sku);
+
+        // Homepage All Products also sorts by Categories dropdown order even when later category has sort_order=1
+        $homeHtml = $this->get(route('home'))->assertStatus(200)->getContent();
+        $gridOffset = strpos($homeHtml, 'id="shvHomeProductsGrid"');
+        $this->assertNotFalse($gridOffset);
+        $this->assertNotFalse(strpos($homeHtml, $firstInCategory->display_model_number, $gridOffset));
+        if ($firstInLastCategory) {
+            $posFirst = strpos($homeHtml, $firstInCategory->display_model_number, $gridOffset);
+            $posLast = strpos($homeHtml, $firstInLastCategory->display_model_number, $gridOffset);
+            if ($posLast !== false) {
+                $this->assertLessThan($posLast, $posFirst);
+            }
+        }
+        $this->assertFalse(strpos($homeHtml, $newestProduct->display_model_number, $gridOffset));
     }
 
     public function test_bulk_import_keeps_unmatched_category_null_without_auto_creating_and_category_merge_works(): void

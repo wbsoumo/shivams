@@ -47,22 +47,23 @@ class ProductController extends Controller
             $query->where('is_active', $request->input('status') === 'active');
         }
 
-        $sort = (string) $request->input('sort', 'oldest');
+        $sort = (string) $request->input('sort', 'category_order');
+        if (! in_array($sort, ['category_order', 'oldest', 'latest', 'arranged', 'name_asc', 'price_asc', 'price_desc'], true)) {
+            $sort = 'category_order';
+        }
+
         match ($sort) {
+            'oldest' => $query->orderBy('created_at')->orderBy('id'),
             'latest' => $query->orderByDesc('created_at')->orderByDesc('id'),
             'arranged' => $query->ordered(),
             'name_asc' => $query->orderBy('name')->orderBy('id'),
             'price_asc' => $query->orderBy('price')->orderBy('id'),
             'price_desc' => $query->orderByDesc('price')->orderBy('id'),
-            default => $query->orderBy('created_at')->orderBy('id'),
+            default => $query->orderedByCategory(true),
         };
 
-        if (! in_array($sort, ['oldest', 'latest', 'arranged', 'name_asc', 'price_asc', 'price_desc'], true)) {
-            $sort = 'oldest';
-        }
-
         $products = $query->paginate(20)->withQueryString();
-        $categories = Category::query()->orderBy('sort_order')->get();
+        $categories = Category::query()->orderBy('sort_order')->orderBy('id')->get();
 
         return view('admin.products.index', [
             'products' => $products,
