@@ -17,28 +17,38 @@
                 </li>
             @endif
 
-            {{-- Pagination Elements --}}
-            @foreach ($elements as $element)
-                {{-- "Three Dots" Separator --}}
-                @if (is_string($element))
-                    <li class="shv-page-item disabled" aria-disabled="true">
-                        <span class="shv-page-link shv-page-dots">{{ $element }}</span>
-                    </li>
-                @endif
+            {{-- Compact Page Window: 1 2 3 ... 11 12 --}}
+            @php
+                $current = (int) $paginator->currentPage();
+                $last = (int) $paginator->lastPage();
+                if ($last <= 6) {
+                    $pagesToShow = range(1, $last);
+                } elseif ($current <= 2) {
+                    $pagesToShow = [1, 2, 3, '...', $last - 1, $last];
+                } elseif ($current === 3) {
+                    $pagesToShow = [1, 2, 3, 4, '...', $last - 1, $last];
+                } elseif ($current >= $last - 1) {
+                    $pagesToShow = [1, 2, '...', $last - 2, $last - 1, $last];
+                } elseif ($current === $last - 2) {
+                    $pagesToShow = [1, 2, '...', $last - 3, $last - 2, $last - 1, $last];
+                } else {
+                    $pagesToShow = [1, '...', $current - 1, $current, $current + 1, '...', $last];
+                }
+            @endphp
 
-                {{-- Array Of Links --}}
-                @if (is_array($element))
-                    @foreach ($element as $page => $url)
-                        @if ($page == $paginator->currentPage())
-                            <li class="shv-page-item active" aria-current="page">
-                                <span class="shv-page-link">{{ $page }}</span>
-                            </li>
-                        @else
-                            <li class="shv-page-item">
-                                <a class="shv-page-link" href="{{ $url }}">{{ $page }}</a>
-                            </li>
-                        @endif
-                    @endforeach
+            @foreach ($pagesToShow as $item)
+                @if ($item === '...')
+                    <li class="shv-page-item disabled" aria-disabled="true">
+                        <span class="shv-page-link shv-page-dots">...</span>
+                    </li>
+                @elseif ($item === $current)
+                    <li class="shv-page-item active" aria-current="page">
+                        <span class="shv-page-link">{{ $item }}</span>
+                    </li>
+                @else
+                    <li class="shv-page-item">
+                        <a class="shv-page-link" href="{{ $paginator->url($item) }}">{{ $item }}</a>
+                    </li>
                 @endif
             @endforeach
 

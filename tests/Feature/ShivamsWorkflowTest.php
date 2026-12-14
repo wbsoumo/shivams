@@ -2561,4 +2561,32 @@ class ShivamsWorkflowTest extends TestCase
             ->assertStatus(200)
             ->assertJsonStructure(['kpis', 'trend', 'devices', 'india_states', 'india_points', 'top_pages', 'top_products']);
     }
+
+    public function test_storefront_pagination_renders_compact_1_2_3_dots_11_12_window(): void
+    {
+        $category = Category::query()->firstOrFail();
+        $existingCount = Product::query()->active()->count();
+        $needed = max(0, (12 * 12) - $existingCount);
+        if ($needed > 0) {
+            Product::factory()->count($needed)->create([
+                'category_id' => $category->id,
+                'is_active' => true,
+            ]);
+        }
+
+        $html = $this->get(route('home'))->assertStatus(200)->getContent();
+        $navStart = strpos($html, 'class="shv-pagination-nav"');
+        $this->assertNotFalse($navStart);
+        $navEnd = strpos($html, '</nav>', $navStart);
+        $this->assertNotFalse($navEnd);
+        $navHtml = substr($html, $navStart, $navEnd - $navStart);
+
+        $this->assertStringContainsString('>2<', $navHtml);
+        $this->assertStringContainsString('>3<', $navHtml);
+        $this->assertStringContainsString('>...</', $navHtml);
+        $this->assertStringContainsString('>11<', $navHtml);
+        $this->assertStringContainsString('>12<', $navHtml);
+        $this->assertStringNotContainsString('>4<', $navHtml);
+        $this->assertStringNotContainsString('>6<', $navHtml);
+    }
 }
