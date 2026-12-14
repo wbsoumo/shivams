@@ -117,6 +117,7 @@ class ProductController extends Controller
             'gallery_files.*' => ['file', 'mimes:jpg,jpeg,png,webp,gif,svg', 'max:10240'],
             'is_new_launch' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
+            'is_hot' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -151,6 +152,7 @@ class ProductController extends Controller
             'gallery' => $gallery,
             'is_new_launch' => $request->boolean('is_new_launch'),
             'is_featured' => $request->boolean('is_featured'),
+            'is_hot' => $request->boolean('is_hot'),
             'is_active' => $request->boolean('is_active'),
             'sort_order' => (int) Product::query()->max('sort_order') + 1,
         ]);
@@ -208,6 +210,7 @@ class ProductController extends Controller
             'gallery_files.*' => ['file', 'mimes:jpg,jpeg,png,webp,gif,svg', 'max:10240'],
             'is_new_launch' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
+            'is_hot' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -240,6 +243,7 @@ class ProductController extends Controller
             'gallery' => $gallery,
             'is_new_launch' => $request->boolean('is_new_launch'),
             'is_featured' => $request->boolean('is_featured'),
+            'is_hot' => $request->boolean('is_hot'),
             'is_active' => $request->boolean('is_active'),
             'sort_order' => (int) Product::query()->max('sort_order') + 1,
         ]);

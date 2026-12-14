@@ -35,6 +35,7 @@ class Product extends Model
         'specifications',
         'is_new_launch',
         'is_featured',
+        'is_hot',
         'is_active',
         'sort_order',
     ];
@@ -53,6 +54,7 @@ class Product extends Model
             'specifications' => 'array',
             'is_new_launch' => 'boolean',
             'is_featured' => 'boolean',
+            'is_hot' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

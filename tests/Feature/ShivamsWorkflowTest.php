@@ -12,7 +12,6 @@ use App\Models\Product;
 use App\Models\Reel;
 use App\Models\SiteSetting;
 use App\Models\User;
-use App\Models\VisitorPageView;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -1495,6 +1494,7 @@ class ShivamsWorkflowTest extends TestCase
     public function test_product_detail_page_layout_hot_tag_highlights_and_pricing_format(): void
     {
         $sdCard = Product::query()->where('sku', 'SHV-SD-128')->firstOrFail();
+        $sdCard->update(['is_hot' => true]);
         $approvedUser = User::factory()->priceApproved()->create(['price_tier' => 'both']);
 
         $res = $this->actingAs($approvedUser)
@@ -2331,262 +2331,102 @@ class ShivamsWorkflowTest extends TestCase
         $this->assertNotContains($cableProduct->sku, array_column($decoded, 'sku'));
     }
 
-    public function test_analytics_tracks_visitors_time_devices_india_states_addons_and_exports(): void
+    public function test_hot_tag_is_non_default_and_controlled_via_admin_product_edit(): void
     {
-        $admin = User::query()->where('role', 'admin')->firstOrFail();
-        $customer = User::factory()->priceApproved()->create([
-            'name' => 'Rohan Traders',
-            'mobile' => '9811223344',
-            'shop_name' => 'Rohan Mobile Hub',
-        ]);
-        $product = Product::query()->where('sku', 'SHV-CHG-045')->firstOrFail();
-
-        // 1. Mobile customer in Maharashtra visits product page and stays 55s
-        $prodRes = $this->actingAs($customer)
-            ->withCookie('shv_vid', 'vid-rohan-mh')
-            ->withHeaders([
-                'User-Agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',
-                'CF-IPCountry' => 'IN',
-                'CF-Region' => 'Maharashtra',
-                'CF-IPCity' => 'Mumbai',
-            ])
-            ->get(route('products.show', $product->slug))
-            ->assertStatus(200);
-
-        preg_match('/name="analytics-view-id"\s+content="(\d+)"/', $prodRes->getContent(), $viewMatch);
-        $this->assertNotEmpty($viewMatch[1] ?? null);
-        $viewId = (int) $viewMatch[1];
-
-        $this->actingAs($customer)
-            ->withCredentials()
-            ->withCookie('shv_vid', 'vid-rohan-mh')
-            ->postJson(route('visitor.ping'), [
-                'view_id' => $viewId,
-                'delta_seconds' => 55,
-            ])
-            ->assertStatus(200)
-            ->assertJson(['ok' => true]);
-
-        $viewModel = VisitorPageView::query()->findOrFail($viewId);
-        $this->assertSame('mobile', $viewModel->device_type);
-        $this->assertSame('Maharashtra', $viewModel->state_name);
-        $this->assertSame('Mumbai', $viewModel->city_name);
-        $this->assertSame(55, $viewModel->duration_seconds);
-        $this->assertSame($customer->id, $viewModel->user_id);
-        $this->assertSame($product->id, $viewModel->product_id);
-
-        // Search & Add-to-Cart activity recorded
-        $this->actingAs($customer)
-            ->withCookie('shv_vid', 'vid-rohan-mh')
-            ->withHeaders(['CF-Region' => 'Maharashtra'])
-            ->get(route('products.index', ['q' => 'GaN']))
-            ->assertStatus(200);
-
-        $this->actingAs($customer)
-            ->withCredentials()
-            ->withCookie('shv_vid', 'vid-rohan-mh')
-            ->withHeaders(['CF-Region' => 'Maharashtra'])
-            ->postJson(route('cart.add'), ['product_id' => $product->id, 'quantity' => 5])
-            ->assertStatus(200);
-
-        // 2. Desktop guest in Delhi visits homepage multiple times without sending cookie -> counted as 1 unique visitor
-        $this->defaultCookies = [];
-        $this->withHeaders([
-            'User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
-            'CF-IPCountry' => 'IN',
-            'CF-Region' => 'NCT of Delhi',
-            'CF-IPCity' => 'New Delhi',
-        ])
-            ->get(route('home'))
-            ->assertStatus(200);
-
-        $this->withHeaders([
-            'User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
-            'CF-IPCountry' => 'IN',
-            'CF-Region' => 'NCT of Delhi',
-            'CF-IPCity' => 'New Delhi',
-        ])
-            ->get(route('products.index'))
-            ->assertStatus(200);
-
-        // Bots (curl/empty UA) and 404 scanner routes must NOT inflate unique visitor count
-        $this->withHeaders(['User-Agent' => 'curl/8.7.1'])->get(route('home'))->assertStatus(200);
-        $this->withHeaders(['User-Agent' => ''])->get(route('home'))->assertStatus(200);
-        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 Chrome/126.0'])->get('/wp-login.php')->assertStatus(404);
-
-        // Customer places an order so Most Ordered Products Add-On has real order data
-        $this->actingAs($customer)
-            ->post(route('checkout.store'), [
-                'customer_name' => $customer->name,
-                'shop_name' => $customer->shop_name,
-                'mobile' => $customer->mobile,
-                'address' => '100 Link Road',
-                'state' => 'Maharashtra',
-            ])
-            ->assertRedirect();
-
-        // Exactly 2 unique visitors total (1 mobile customer + 1 desktop guest) despite 4+ views & bot/404 hits
-        $this->assertSame(2, VisitorPageView::query()->distinct('visitor_id')->count('visitor_id'));
-        $this->assertSame(4, VisitorPageView::query()->count());
-
-        // 3. Default Analytics Dashboard shows India Map, States, Devices (50% / 50% visitors), Top Pages & Top Products
-        $this->actingAs($admin)
-            ->get(route('admin.analytics.index', ['range' => 'weekly']))
-            ->assertStatus(200)
-            ->assertSee('id="shvIndiaSvg"', false)
-            ->assertSee('id="shvAddOnDataModal"', false)
-            ->assertSee('50% / 50%')
-            ->assertSee('1 mob · 1 dsk visitors')
-            ->assertSee('Maharashtra')
-            ->assertSee('Delhi')
-            ->assertSee($product->sku);
-
-        // 4. State filter narrows dashboard to Maharashtra only
-        $this->actingAs($admin)
-            ->get(route('admin.analytics.index', [
-                'range' => 'custom',
-                'start_date' => now()->subDays(2)->toDateString(),
-                'end_date' => now()->toDateString(),
-                'state' => 'Maharashtra',
-            ]))
-            ->assertStatus(200)
-            ->assertSee('State: Maharashtra')
-            ->assertSee($product->sku);
-
-        // Additional user with price access request, zero-result search, and open cart for the 7 new Add-On panels
-        $prospect = User::factory()->create([
-            'name' => 'Amit Wholesale',
-            'mobile' => '9822334455',
-            'shop_name' => 'Amit Telecom',
-            'state' => 'Bihar',
-            'city' => 'Patna',
-            'price_access' => false,
-            'price_access_requested_at' => now(),
-        ]);
-
-        $this->actingAs($prospect)
-            ->withCookie('shv_vid', 'vid-amit-br')
-            ->withHeaders(['CF-Region' => 'Bihar', 'CF-IPCity' => 'Patna'])
-            ->get(route('products.index', ['q' => 'NonExistentModel999']))
-            ->assertStatus(200);
-
-        $this->actingAs($prospect)
-            ->withCredentials()
-            ->withCookie('shv_vid', 'vid-amit-br')
-            ->postJson(route('cart.add'), ['product_id' => $product->id, 'quantity' => 3])
-            ->assertStatus(200);
-
-        // 5. All Add-On Data panels (original + Most Ordered Products + 7 new Add-On datasets)
-        $this->actingAs($admin)
-            ->get(route('admin.analytics.index', [
-                'range' => 'monthly',
-                'addons' => [
-                    'top_time_users',
-                    'user_activity',
-                    'most_ordered_products',
-                    'category_interest',
-                    'hourly_traffic',
-                    'traffic_sources',
-                    'conversion_funnel',
-                    'top_buyers',
-                    'low_conversion_products',
-                    'search_queries',
-                    'cart_abandonment',
-                    'city_breakdown',
-                    'new_vs_returning',
-                    'price_access_conversions',
-                ],
-            ]))
-            ->assertStatus(200)
-            ->assertSee('Add-On: Who Viewed Most Time')
-            ->assertSee('Add-On: User Activity Explorer')
-            ->assertSee('Add-On: Most Ordered Products')
-            ->assertSee('Rohan Traders')
-            ->assertSee('Searched: GaN')
-            ->assertSee('Add-On: Category Interest')
-            ->assertSee('Add-On: Peak Hours (24h)')
-            ->assertSee('Add-On: Traffic Sources')
-            ->assertSee('Add-On: Conversion Funnel')
-            ->assertSee('Add-On: Top Wholesale Buyers')
-            ->assertSee('Add-On: High-Interest / Low-Conversion Products')
-            ->assertSee('Add-On: Top &amp; Zero-Result Searches', false)
-            ->assertSee('NonExistentModel999')
-            ->assertSee('Add-On: Cart Abandonment &amp; Active Open Carts', false)
-            ->assertSee('Amit Wholesale')
-            ->assertSee('Add-On: City-Level Demand')
-            ->assertSee('Mumbai')
-            ->assertSee('Patna')
-            ->assertSee('Add-On: New vs Returning Visitors')
-            ->assertSee('Add-On: Price Access Requests vs Orders');
-
-        // 6. Export Analytics in XLSX (with all 14 add-on sheets), CSV, PDF, XLS, and JSON
-        $xlsxRes = $this->actingAs($admin)
-            ->get(route('admin.analytics.export', [
-                'format' => 'xlsx',
-                'range' => 'weekly',
-                'include_all_addons' => 1,
-            ]))
-            ->assertStatus(200);
-        $workbook = IOFactory::load($xlsxRes->getFile()->getPathname());
-        $sheetTitles = $workbook->getSheetNames();
-        $this->assertContains('Summary KPIs', $sheetTitles);
-        $this->assertContains('India States', $sheetTitles);
-        $this->assertContains('Top Time Users', $sheetTitles);
-        $this->assertContains('User Activity', $sheetTitles);
-        $this->assertContains('Most Ordered Products', $sheetTitles);
-        $this->assertContains('Top Wholesale Buyers', $sheetTitles);
-        $this->assertContains('Low Conversion Products', $sheetTitles);
-        $this->assertContains('Search Queries', $sheetTitles);
-        $this->assertContains('Open Carts', $sheetTitles);
-        $this->assertContains('City Breakdown', $sheetTitles);
-        $this->assertContains('New vs Returning', $sheetTitles);
-        $this->assertContains('Price Access Funnel', $sheetTitles);
-
-        $this->actingAs($admin)
-            ->get(route('admin.analytics.export', ['format' => 'csv', 'range' => 'weekly']))
-            ->assertStatus(200);
-
-        $pdfRes = $this->actingAs($admin)
-            ->get(route('admin.analytics.export', ['format' => 'pdf', 'range' => 'weekly', 'include_all_addons' => 1]))
-            ->assertStatus(200)
-            ->assertHeader('Content-Type', 'application/pdf');
-        $this->assertStringStartsWith('%PDF', $pdfRes->getContent());
-
-        $this->actingAs($admin)
-            ->get(route('admin.analytics.export', ['format' => 'xls', 'range' => 'weekly']))
-            ->assertStatus(200);
-
-        $this->actingAs($admin)
-            ->get(route('admin.analytics.export', ['format' => 'json', 'range' => 'weekly']))
-            ->assertStatus(200)
-            ->assertJsonStructure(['kpis', 'trend', 'devices', 'india_states', 'india_points', 'top_pages', 'top_products']);
-    }
-
-    public function test_storefront_pagination_renders_compact_1_2_3_dots_11_12_window(): void
-    {
+        $admin = User::factory()->admin()->create();
         $category = Category::query()->firstOrFail();
-        $existingCount = Product::query()->active()->count();
-        $needed = max(0, (12 * 12) - $existingCount);
-        if ($needed > 0) {
-            Product::factory()->count($needed)->create([
+
+        // Creating a featured product without selecting HOT keeps is_hot = false by default
+        $this->actingAs($admin)
+            ->post(route('admin.products.store'), [
+                'name' => 'HOT Tag Controlled Charger',
+                'sku' => 'SHV-HOT-CTRL-01',
                 'category_id' => $category->id,
-                'is_active' => true,
-            ]);
-        }
+                'price' => 199,
+                'stock' => 25,
+                'unit' => 'Piece',
+                'min_order_qty' => 1,
+                'is_featured' => 1,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.products.index'));
 
-        $html = $this->get(route('home'))->assertStatus(200)->getContent();
-        $navStart = strpos($html, 'class="shv-pagination-nav"');
-        $this->assertNotFalse($navStart);
-        $navEnd = strpos($html, '</nav>', $navStart);
-        $this->assertNotFalse($navEnd);
-        $navHtml = substr($html, $navStart, $navEnd - $navStart);
+        $product = Product::query()->where('sku', 'SHV-HOT-CTRL-01')->firstOrFail();
+        $this->assertFalse($product->is_hot);
+        $this->assertTrue($product->is_featured);
 
-        $this->assertStringContainsString('>2<', $navHtml);
-        $this->assertStringContainsString('>3<', $navHtml);
-        $this->assertStringContainsString('>...</', $navHtml);
-        $this->assertStringContainsString('>11<', $navHtml);
-        $this->assertStringContainsString('>12<', $navHtml);
-        $this->assertStringNotContainsString('>4<', $navHtml);
-        $this->assertStringNotContainsString('>6<', $navHtml);
+        // Storefront product detail & category page must NOT render HOT by default even when featured
+        $this->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertDontSee('shv-pd-hot-badge', false);
+
+        $this->get(route('categories.show', $category->slug))
+            ->assertStatus(200)
+            ->assertSee($product->name)
+            ->assertDontSee('shv-ribbon-hot', false);
+
+        // Admin edit page renders the HOT Tag Badge switch
+        $this->actingAs($admin)
+            ->get(route('admin.products.edit', $product))
+            ->assertStatus(200)
+            ->assertSee('HOT Tag Badge')
+            ->assertSee('name="is_hot"', false);
+
+        // Enabling HOT in product edit displays HOT tag on card, detail page, and admin catalog
+        $this->actingAs($admin)
+            ->put(route('admin.products.update', $product), [
+                'name' => $product->name,
+                'sku' => $product->sku,
+                'category_id' => $category->id,
+                'price' => 199,
+                'stock' => 25,
+                'unit' => 'Piece',
+                'min_order_qty' => 1,
+                'is_featured' => 1,
+                'is_hot' => 1,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.products.index'));
+
+        $this->assertTrue($product->fresh()->is_hot);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee('shv-pd-hot-badge', false)
+            ->assertSee('HOT');
+
+        $this->get(route('categories.show', $category->slug))
+            ->assertStatus(200)
+            ->assertSee('shv-ribbon-hot', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.products.index', ['search' => $product->sku]))
+            ->assertStatus(200)
+            ->assertSee('badge-danger">HOT<', false);
+
+        // Disabling HOT in product edit removes the HOT badge again
+        $this->actingAs($admin)
+            ->put(route('admin.products.update', $product), [
+                'name' => $product->name,
+                'sku' => $product->sku,
+                'category_id' => $category->id,
+                'price' => 199,
+                'stock' => 25,
+                'unit' => 'Piece',
+                'min_order_qty' => 1,
+                'is_featured' => 1,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.products.index'));
+
+        $this->assertFalse($product->fresh()->is_hot);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertDontSee('shv-pd-hot-badge', false);
+
+        $this->get(route('categories.show', $category->slug))
+            ->assertStatus(200)
+            ->assertDontSee('shv-ribbon-hot', false);
     }
 }

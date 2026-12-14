@@ -25,7 +25,7 @@
                         $featureHighlights = $product->feature_highlights;
                     @endphp
                     <div class="shv-product-detail-stage text-center">
-                        @if($product->is_featured)
+                        @if($product->is_hot)
                             <span class="shv-pd-hot-badge"><i class="fas fa-fire"></i> HOT</span>
                         @elseif($product->is_new_launch)
                             <span class="shv-pd-hot-badge"><i class="fas fa-bolt"></i> NEW</span>

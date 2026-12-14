@@ -104,9 +104,10 @@
                             <td class="tabular-nums">{{ $product->stock }} {{ $product->unit }}</td>
                             <td>
                                 <div class="d-flex flex-wrap" style="gap: 4px;">
+                                    @if($product->is_hot)<span class="badge badge-danger">HOT</span>@endif
                                     @if($product->is_new_launch)<span class="badge badge-soft-purple">New</span>@endif
                                     @if($product->is_featured)<span class="badge badge-soft-info">Featured</span>@endif
-                                    @if(!$product->is_new_launch && !$product->is_featured)<span class="text-muted small">—</span>@endif
+                                    @if(!$product->is_hot && !$product->is_new_launch && !$product->is_featured)<span class="text-muted small">—</span>@endif
                                 </div>
                             </td>
                             <td>

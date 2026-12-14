@@ -200,12 +200,19 @@
                             <div class="small text-muted">Featured in the New Launches section.</div>
                         </div>
 
-                        <div class="custom-control custom-switch mb-0">
+                        <div class="custom-control custom-switch mb-3">
                             <input type="checkbox" class="custom-control-input" id="is_featured" name="is_featured"
                                 value="1" {{ old('is_featured', $product->is_featured) ? 'checked' : '' }}>
                             <label class="custom-control-label font-weight-bold" for="is_featured">Featured on
                                 Homepage</label>
                             <div class="small text-muted">Shown in the homepage Featured grid.</div>
+                        </div>
+
+                        <div class="custom-control custom-switch mb-0">
+                            <input type="checkbox" class="custom-control-input" id="is_hot" name="is_hot"
+                                value="1" {{ old('is_hot', $product->is_hot) ? 'checked' : '' }}>
+                            <label class="custom-control-label font-weight-bold" for="is_hot">HOT Tag Badge</label>
+                            <div class="small text-muted">Show the red HOT ribbon on product cards and detail page.</div>
                         </div>
                     </div>
                 </div>

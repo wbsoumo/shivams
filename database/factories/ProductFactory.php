@@ -36,6 +36,7 @@ class ProductFactory extends Factory
             'warranty' => '6 Months',
             'is_new_launch' => false,
             'is_featured' => false,
+            'is_hot' => false,
             'is_active' => true,
         ];
     }

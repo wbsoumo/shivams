@@ -14,10 +14,10 @@
 <div class="shv-product-card" data-category-slug="{{ $product->category?->slug ?? '' }}">
     <a href="{{ route('products.show', $product->slug) }}" class="shv-product-img-wrap">
         <img src="{{ $product->image_url }}" alt="{{ $product->name }}" decoding="async">
-        @if($product->is_new_launch)
-            <span class="shv-corner-ribbon shv-ribbon-new">NEW</span>
-        @elseif($product->is_featured)
+        @if($product->is_hot)
             <span class="shv-corner-ribbon shv-ribbon-hot">HOT</span>
+        @elseif($product->is_new_launch)
+            <span class="shv-corner-ribbon shv-ribbon-new">NEW</span>
         @endif
 
         <span class="shv-stock-badge {{ $product->stock > 0 ? 'in-stock' : 'out-of-stock' }}">
