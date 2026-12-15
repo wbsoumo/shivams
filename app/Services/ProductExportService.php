@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\SiteSetting;
+use App\Services\Concerns\SanitizesSpreadsheetCells;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -19,6 +20,8 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ProductExportService
 {
+    use SanitizesSpreadsheetCells;
+
     /**
      * All customizable product fields available for export.
      *
@@ -259,7 +262,7 @@ class ProductExportService
                 } elseif (in_array($type, ['number', 'integer'], true) && is_numeric($value)) {
                     $sheet->setCellValue($cellRef, $type === 'integer' ? (int) $value : (float) $value);
                 } else {
-                    $sheet->setCellValueExplicit($cellRef, (string) $value, DataType::TYPE_STRING);
+                    $sheet->setCellValueExplicit($cellRef, $this->sanitizeSpreadsheetCell((string) $value), DataType::TYPE_STRING);
                 }
             }
             $rowNumber++;

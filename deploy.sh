@@ -31,9 +31,11 @@ ln -s "$SHARED_DIR/storage" storage
 
 # 3. Sync public assets into ~/public_html (keeping ~/public_html and uploads/ intact)
 mkdir -p "$PUBLIC_HTML/uploads"
+rm -f "$PUBLIC_HTML/setup-db.php"
 
 if [ -d public/uploads ]; then
     cp -rn public/uploads/. "$PUBLIC_HTML/uploads/" 2>/dev/null || true
+    cp -f public/uploads/.htaccess "$PUBLIC_HTML/uploads/.htaccess" 2>/dev/null || true
 fi
 
 for item in public/* public/.[!.]* public/..?*; do

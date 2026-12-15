@@ -30,7 +30,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
-Route::post('/wholesale-inquiry', [HomeController::class, 'submitInquiry'])->name('wholesale.inquiry');
+Route::post('/wholesale-inquiry', [HomeController::class, 'submitInquiry'])
+    ->middleware('throttle:inquiry')
+    ->name('wholesale.inquiry');
 
 // Product Catalog & Search
 Route::get('/order-now', [CatalogController::class, 'orderCategories'])->name('order.categories');
@@ -39,7 +41,9 @@ Route::get('/collection/{slug}', [CatalogController::class, 'collection'])->name
 Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
 Route::get('/category/{slug}', [CatalogController::class, 'category'])->name('categories.show');
 Route::get('/product/{slug}', [CatalogController::class, 'show'])->name('products.show');
-Route::get('/api/search-suggestions', [CatalogController::class, 'searchSuggestions'])->name('products.suggestions');
+Route::get('/api/search-suggestions', [CatalogController::class, 'searchSuggestions'])
+    ->middleware('throttle:catalog-search')
+    ->name('products.suggestions');
 Route::post('/api/visitor-ping', function (Request $request, LiveVisitorService $liveVisitors, VisitorTrackingService $visitorTracking) {
     $cookieId = (string) $request->cookie('shv_vid', '');
     $visitorId = $cookieId !== ''
@@ -66,7 +70,7 @@ Route::post('/api/visitor-ping', function (Request $request, LiveVisitorService 
     }
 
     return $response;
-})->name('visitor.ping');
+})->middleware('throttle:visitor-ping')->name('visitor.ping');
 
 // Cart Routes
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -76,9 +80,9 @@ Route::delete('/cart/item/{cartItem}', [CartController::class, 'remove'])->name(
 
 // Customer Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth-login')->name('login.submit');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth-register')->name('register.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Customer Account & Order Checkout (Authenticated)
@@ -102,7 +106,7 @@ Route::middleware(['auth'])->group(function (): void {
 // Admin Authentication
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:auth-login')->name('login.submit');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     // Protected AdminLTE 3 Panel Routes

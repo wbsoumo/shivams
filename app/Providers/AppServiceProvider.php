@@ -11,8 +11,11 @@ use App\Models\User;
 use App\Services\CartService;
 use App\Services\LiveVisitorService;
 use App\Services\PricingVisibilityService;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +36,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFour();
+
+        RateLimiter::for('auth-login', function (Request $request): Limit {
+            $loginKey = strtolower(trim((string) ($request->input('login') ?: $request->input('email', ''))));
+
+            return Limit::perMinute(10)->by($loginKey.'|'.$request->ip());
+        });
+
+        RateLimiter::for('auth-register', fn (Request $request): Limit => Limit::perMinutes(10, 10)->by($request->ip()));
+        RateLimiter::for('inquiry', fn (Request $request): Limit => Limit::perMinutes(10, 10)->by($request->ip()));
+        RateLimiter::for('visitor-ping', fn (Request $request): Limit => Limit::perMinute(90)->by($request->ip()));
+        RateLimiter::for('catalog-search', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
 
         View::composer(['layouts.storefront', 'storefront.*'], function ($view): void {
             if (! Schema::hasTable('site_settings')) {

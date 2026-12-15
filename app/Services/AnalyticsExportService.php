@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Concerns\SanitizesSpreadsheetCells;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -16,6 +17,8 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class AnalyticsExportService
 {
+    use SanitizesSpreadsheetCells;
+
     /**
      * @var array<string, array{label: string, extension: string, mime: string}>
      */
@@ -115,7 +118,7 @@ class AnalyticsExportService
                 if (is_int($val) || is_float($val)) {
                     $sheet->setCellValue($cellRef, $val);
                 } else {
-                    $sheet->setCellValueExplicit($cellRef, (string) ($val ?? ''), DataType::TYPE_STRING);
+                    $sheet->setCellValueExplicit($cellRef, $this->sanitizeSpreadsheetCell((string) ($val ?? '')), DataType::TYPE_STRING);
                 }
             }
             $rowNum++;
@@ -153,7 +156,7 @@ class AnalyticsExportService
         foreach ($rows as $row) {
             foreach ($row as $colIndex => $val) {
                 $cellRef = Coordinate::stringFromColumnIndex($colIndex + 1).$startRow;
-                $sheet->setCellValueExplicit($cellRef, (string) ($val ?? ''), DataType::TYPE_STRING);
+                $sheet->setCellValueExplicit($cellRef, $this->sanitizeSpreadsheetCell((string) ($val ?? '')), DataType::TYPE_STRING);
             }
             $startRow++;
         }

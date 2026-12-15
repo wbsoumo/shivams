@@ -147,7 +147,7 @@ class AccountController extends Controller
 
         $validated = $request->validate([
             'current_password' => ['required', 'string'],
-            'password' => ['required', 'confirmed', Password::min(6)],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
         if (! Hash::check($validated['current_password'], $user->password)) {

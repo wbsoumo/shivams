@@ -13,6 +13,7 @@ use App\Models\Reel;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\VisitorPageView;
+use App\Services\MediaUploadService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -2599,5 +2600,80 @@ class ShivamsWorkflowTest extends TestCase
             ->get(route('admin.analytics.index', ['range' => 'today', 'state' => '__unknown__']))
             ->assertStatus(200)
             ->assertSee('State: Unknown / Outside India');
+    }
+
+    public function test_security_hardening_headers_rate_limits_svg_sanitization_and_export_safety(): void
+    {
+        // 1. setup-db.php must not exist in public web root & uploads/.htaccess protects uploads/
+        $this->assertFileDoesNotExist(public_path('setup-db.php'));
+        $this->assertFileExists(public_path('uploads/.htaccess'));
+
+        // 2. Security headers applied on storefront and admin pages
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        // 3. Password minimum length is 8 characters
+        $this->post(route('register.submit'), [
+            'name' => 'Short Pass User',
+            'mobile' => '9876543210',
+            'password' => 'abc123',
+            'password_confirmation' => 'abc123',
+        ])->assertSessionHasErrors('password');
+
+        // 4. Rate limiter blocks brute-force login attempts
+        for ($i = 0; $i < 10; $i++) {
+            $this->post(route('admin.login.submit'), [
+                'email' => 'brute@shivamsglobe.com',
+                'password' => 'wrongpass123',
+            ])->assertStatus(302);
+        }
+        $this->post(route('admin.login.submit'), [
+            'email' => 'brute@shivamsglobe.com',
+            'password' => 'wrongpass123',
+        ])->assertStatus(429);
+
+        // 5. Malicious SVG script/event payload is stripped by MediaUploadService
+        $dirtySvg = UploadedFile::fake()->createWithContent(
+            'evil.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect width="10" height="10" onload="alert(2)"/></svg>'
+        );
+        $mediaService = app(MediaUploadService::class);
+        $storedPath = $mediaService->upload($dirtySvg, 'settings');
+        try {
+            $cleanSvg = File::get(public_path($storedPath));
+            $this->assertStringNotContainsString('<script', $cleanSvg);
+            $this->assertStringNotContainsString('onload', $cleanSvg);
+        } finally {
+            $mediaService->deleteIfCustom($storedPath);
+        }
+
+        // 6. JSON-LD escapes closing </script> tags & CSV export neutralizes leading formula characters
+        $category = Category::query()->active()->firstOrFail();
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => '=SUM(1,2) </script><script>alert(9)</script>',
+            'sku' => 'SHV-SEC-01',
+            'is_active' => true,
+        ]);
+
+        $pdHtml = $this->get(route('products.show', $product->slug))->assertStatus(200)->getContent();
+        $this->assertStringNotContainsString('</script><script>alert(9)', $pdHtml);
+        $this->assertStringContainsString('\u003C/script\u003E', $pdHtml);
+
+        $admin = User::factory()->admin()->create();
+        $csvRes = $this->actingAs($admin)
+            ->post(route('admin.products.export.download'), [
+                'format' => 'csv',
+                'category_scope' => 'selected',
+                'categories' => [(string) $category->id],
+                'fields' => ['sku', 'name'],
+                'header_style' => 'import',
+            ])
+            ->assertStatus(200);
+        $csvContent = File::get($csvRes->getFile()->getPathname());
+        $this->assertStringContainsString("'=SUM(1,2)", $csvContent);
     }
 }

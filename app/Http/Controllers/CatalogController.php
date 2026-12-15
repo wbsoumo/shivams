@@ -65,7 +65,7 @@ class CatalogController extends Controller
             ->with(['category.priceGroup', 'priceGroup']);
 
         if ($request->filled('q')) {
-            $term = trim((string) $request->input('q'));
+            $term = mb_substr(trim((string) $request->input('q')), 0, 100);
             $baseQuery->where(function ($sub) use ($term): void {
                 $sub->where('name', 'like', "%{$term}%")
                     ->orWhere('sku', 'like', "%{$term}%")
@@ -158,7 +158,7 @@ class CatalogController extends Controller
 
         $searchTerm = null;
         if ($request->filled('q')) {
-            $searchTerm = trim((string) $request->input('q'));
+            $searchTerm = mb_substr(trim((string) $request->input('q')), 0, 100);
             $query->where(function ($sub) use ($searchTerm): void {
                 $sub->where('name', 'like', "%{$searchTerm}%")
                     ->orWhere('sku', 'like', "%{$searchTerm}%")
@@ -213,7 +213,7 @@ class CatalogController extends Controller
             ->with(['category.priceGroup', 'priceGroup']);
 
         if ($request->filled('q')) {
-            $term = trim((string) $request->input('q'));
+            $term = mb_substr(trim((string) $request->input('q')), 0, 100);
             $query->where(function ($sub) use ($term): void {
                 $sub->where('name', 'like', "%{$term}%")
                     ->orWhere('sku', 'like', "%{$term}%")
@@ -284,7 +284,7 @@ class CatalogController extends Controller
      */
     public function searchSuggestions(Request $request): JsonResponse
     {
-        $term = trim((string) $request->input('q', ''));
+        $term = mb_substr(trim((string) $request->input('q', '')), 0, 100);
         if (mb_strlen($term) < 2) {
             return response()->json([]);
         }

@@ -29,6 +29,10 @@ class MediaUploadService
         $filename = date('YmdHis').'_'.Str::random(10).'.'.$extension;
         $file->move($targetDir, $filename);
 
+        if ($extension === 'svg') {
+            $this->sanitizeSvgFile($targetDir.'/'.$filename);
+        }
+
         if ($oldRelativePath && $this->isDeletableUpload($oldRelativePath)) {
             $oldFullPath = public_path(ltrim($oldRelativePath, '/'));
             if (File::exists($oldFullPath)) {
@@ -76,5 +80,69 @@ class MediaUploadService
         return str_starts_with($normalized, 'uploads/')
             && ! str_starts_with($normalized, 'uploads/seed/')
             && ! str_starts_with($normalized, 'uploads/placeholders/');
+    }
+
+    /**
+     * Strip active scripts, inline event handlers, and unsafe URIs from uploaded SVGs.
+     */
+    private function sanitizeSvgFile(string $fullPath): void
+    {
+        $raw = File::get($fullPath);
+        if (! is_string($raw) || trim($raw) === '') {
+            return;
+        }
+
+        $dom = new \DOMDocument;
+        $prevUseErrors = libxml_use_internal_errors(true);
+        $loaded = @$dom->loadXML($raw, LIBXML_NONET | LIBXML_NOBLANKS);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevUseErrors);
+
+        if (! $loaded || ! $dom->documentElement) {
+            // Fall back to safe empty SVG wrapper if XML cannot be parsed safely
+            File::put($fullPath, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>');
+
+            return;
+        }
+
+        $blockedTags = ['script', 'foreignObject', 'iframe', 'object', 'embed', 'applet', 'base', 'meta', 'link'];
+        foreach ($blockedTags as $tag) {
+            $nodes = $dom->getElementsByTagName($tag);
+            for ($i = $nodes->length - 1; $i >= 0; $i--) {
+                $node = $nodes->item($i);
+                $node?->parentNode?->removeChild($node);
+            }
+        }
+
+        $xpath = new \DOMXPath($dom);
+        foreach ($xpath->query('//*') ?: [] as $element) {
+            if (! $element instanceof \DOMElement || ! $element->hasAttributes()) {
+                continue;
+            }
+            $toRemove = [];
+            foreach ($element->attributes as $attr) {
+                $attrName = strtolower($attr->nodeName);
+                $attrVal = strtolower(trim($attr->nodeValue));
+                if (str_starts_with($attrName, 'on')) {
+                    $toRemove[] = $attr->nodeName;
+
+                    continue;
+                }
+                if (in_array($attrName, ['href', 'xlink:href', 'src'], true)) {
+                    $compact = preg_replace('/\s+/', '', $attrVal) ?? $attrVal;
+                    if (str_starts_with($compact, 'javascript:') || str_starts_with($compact, 'vbscript:') || (str_starts_with($compact, 'data:') && ! str_starts_with($compact, 'data:image/png;base64,') && ! str_starts_with($compact, 'data:image/jpeg;base64,'))) {
+                        $toRemove[] = $attr->nodeName;
+                    }
+                }
+            }
+            foreach ($toRemove as $attrName) {
+                $element->removeAttribute($attrName);
+            }
+        }
+
+        $cleanXml = $dom->saveXML();
+        if (is_string($cleanXml) && $cleanXml !== '') {
+            File::put($fullPath, $cleanXml);
+        }
     }
 }

@@ -452,23 +452,25 @@ class VisitorTrackingService
      */
     private function resolveGeoFromHeadersOrCache(Request $request, ?string $ip, bool $allowExternalLookup): array
     {
-        $headerCountry = trim((string) ($request->header('CF-IPCountry') ?: $request->header('X-Geo-Country', '')));
-        $headerRegion = trim((string) ($request->header('CF-Region') ?: $request->header('X-Geo-Region', '')));
-        $headerCity = trim((string) ($request->header('CF-IPCity') ?: $request->header('X-Geo-City', '')));
-        $headerLat = $request->header('CF-IPLatitude');
-        $headerLon = $request->header('CF-IPLongitude');
+        if ($request->isFromTrustedProxy()) {
+            $headerCountry = trim((string) ($request->header('CF-IPCountry') ?: $request->header('X-Geo-Country', '')));
+            $headerRegion = trim((string) ($request->header('CF-Region') ?: $request->header('X-Geo-Region', '')));
+            $headerCity = trim((string) ($request->header('CF-IPCity') ?: $request->header('X-Geo-City', '')));
+            $headerLat = $request->header('CF-IPLatitude');
+            $headerLon = $request->header('CF-IPLongitude');
 
-        if ($headerRegion !== '') {
-            $normalizedState = $this->normalizeIndianState($headerRegion);
-            $coords = self::INDIA_STATE_COORDS[$normalizedState ?? ''] ?? null;
+            if ($headerRegion !== '') {
+                $normalizedState = $this->normalizeIndianState($headerRegion);
+                $coords = self::INDIA_STATE_COORDS[$normalizedState ?? ''] ?? null;
 
-            return [
-                'country_code' => $headerCountry !== '' ? strtoupper($headerCountry) : 'IN',
-                'state_name' => $normalizedState,
-                'city_name' => $headerCity !== '' ? $headerCity : null,
-                'latitude' => is_numeric($headerLat) ? (float) $headerLat : ($coords['lat'] ?? null),
-                'longitude' => is_numeric($headerLon) ? (float) $headerLon : ($coords['lon'] ?? null),
-            ];
+                return [
+                    'country_code' => $headerCountry !== '' ? strtoupper($headerCountry) : 'IN',
+                    'state_name' => $normalizedState,
+                    'city_name' => $headerCity !== '' ? $headerCity : null,
+                    'latitude' => is_numeric($headerLat) ? (float) $headerLat : ($coords['lat'] ?? null),
+                    'longitude' => is_numeric($headerLon) ? (float) $headerLon : ($coords['lon'] ?? null),
+                ];
+            }
         }
 
         if ($ip === null || $ip === '') {
@@ -527,9 +529,11 @@ class VisitorTrackingService
 
     private function resolveClientIp(Request $request): ?string
     {
-        $forwarded = trim((string) $request->header('CF-Connecting-IP', ''));
-        if ($forwarded !== '' && filter_var($forwarded, FILTER_VALIDATE_IP)) {
-            return $forwarded;
+        if ($request->isFromTrustedProxy()) {
+            $forwarded = trim((string) $request->header('CF-Connecting-IP', ''));
+            if ($forwarded !== '' && filter_var($forwarded, FILTER_VALIDATE_IP)) {
+                return $forwarded;
+            }
         }
 
         $ip = $request->ip();

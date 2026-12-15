@@ -98,7 +98,7 @@ class AuthController extends Controller
             'city' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'pincode' => ['nullable', 'string', 'max:20'],
-            'password' => ['required', 'confirmed', Password::min(6)],
+            'password' => ['required', 'confirmed', Password::min(8)],
             'request_price_access' => ['nullable', 'boolean'],
         ], [
             'email.required_without' => 'Please enter either an email address or a mobile number.',
